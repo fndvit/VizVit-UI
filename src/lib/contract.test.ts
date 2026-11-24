@@ -109,7 +109,8 @@ const CONTRACT_MODULES = [
 	'forms/types.ts',
 	'utils/paths.ts',
 	'utils/document-title.ts',
-	'components/ui/figure/paths.ts'
+	'components/ui/figure/paths.ts',
+	'components/ui/tile-shapes.ts'
 ] as const;
 
 describe('the contract subpath', () => {

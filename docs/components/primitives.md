@@ -137,6 +137,29 @@ Toggle chip group; clicking the active chip unselects it.
 Props: `chips: {value, label}[]`, `selected: string | null`, `label` (group
 aria-label), `onchange(value | null)`.
 
+## LabelledBlock
+
+A block with its name down its edge: a `VerticalLabel`, a rule, and whatever
+the block holds — a list of agreements under AGREEMENTS, a service's sentence
+beside EMPOWER. The label comes first in the document whichever side it is
+drawn on, and reads towards the block (up on the left, down on the right).
+Props: `label` (with `**bold**` runs), `side?` (`left` | `right`), `tone?`
+(`navy` | `magenta` | `teal` — the label's and the rule's hue; `magenta` is
+the brand pink and `teal` is `--color-teal`, both chosen to read at AA as
+small text), `href?` (makes the label a link), `children`.
+
+## PageDecor
+
+A page's margin décor: clusters of `TileMosaic` tiles pinned down the left
+and right edges, from a named preset — `who-we-are`, `what-we-do`,
+`transparency`, `get-involved`, `timeline`, `project`
+(`PAGE_DECOR_PRESETS`; each cluster is a side, a percent down the page, a
+few cells and a fixed seed). `aria-hidden`, deterministic, and code rather
+than CMS data. It fills its nearest positioned ancestor, so the host wraps
+the page's body in a `position: relative` box and puts it first inside;
+only the tiles feel the pointer. A tile is `--vit-decor-tile` wide; below
+900px it is not drawn. Props: `preset`.
+
 ## Pagination
 
 Previous/next paging as real links (works without JS, crawlable). Renders
@@ -227,6 +250,18 @@ active adapter it offers a source editor with live preview.
 Props: `body: string`, `edit?: EditDescriptor`. Parse with the exported
 `renderBody(body)` if you need the blocks yourself.
 
+## StickySectionTitle
+
+A section whose title stays with it: once the heading has scrolled away, the
+same words stand on their side at the left edge, pinned for as long as the
+section is on screen. The heading is the host's (the `heading` snippet — its
+own element, level and edit affordance) and stays the section's one name;
+the pinned label is `aria-hidden`. CSS only: a sticky rail, and a
+scroll-driven fade on the heading's view timeline — where those are not
+supported the label is there from the start, and under reduced motion it
+appears in one step. Pinned below `--vit-splash-offset`. No rail below
+900px. Props: `label`, `heading`, `children`.
+
 ## TileMosaic
 
 The brand's geometric mosaic: a grid of squares, quarter and half circles,
@@ -249,6 +284,43 @@ after another — the paces are `--vit-tile-turn` (260ms) and
 felt by an unseen, still cell, never by the shape that turns, so nothing
 flickers; none of it moves under `prefers-reduced-motion`.
 
+## Scatter
+
+A list laid off the grid — each item on its own columns and nudged down by
+its own amount, the way the design scatters the mission's points, the
+services, the board. The places come from a named preset (`trio`, `quintet`,
+`cast`, `tiles` — `SCATTER_PRESETS`, runs of `{ col, span, shift }` on a
+twelve-column grid) and an item's index, so the server and the browser agree
+and no row stores a position; a list longer than the run goes round it
+again (`scatterPlace(preset, index)`). A real `ul` (or `ol`) in the items'
+order; one column with no nudges below 720px. Props: `items`, `preset`,
+`item` (a snippet taking the item and its index), `key?`, `as?` (`ul` |
+`ol`), `label?`.
+
+## SegmentedToggle
+
+A choice between a few options side by side in one pill — «Timeline format:
+Expanded | Short». A radio group: one tab stop, the arrows move the choice
+(wrapping), Home and End jump to the ends. Props: `options` (`{ value,
+label }[]`), `value`, `label` (the group's accessible name and its visible
+caption), `caption?` (`false` keeps the caption for assistive technology
+only), `onchange(value)`.
+
+## ShapeMarker
+
+One tile of the brand's mosaic as an icon: the square beside a mission
+point, the node on a timeline's rail. Drawn from the geometry `TileMosaic`
+scatters (`tile-shapes`: `tileShape`, `tileTurn`, `TILE_KINDS`), so there is
+one owner for the shapes. `aria-hidden`; sized by `--vit-marker-size`.
+Props: `marker` (a name from `SHAPE_MARKERS` — `<shape>-<tone>`, shapes
+`square` | `quarter` | `disc` | `hatch` | `triangle`, tones `navy` |
+`magenta` | `cream`), `turn?` (quarter turns, 0–3).
+
+The names are a **stored vocabulary** — a page item's `marker` — so
+`SHAPE_MARKERS`, `MARKER_SHAPES`, `MARKER_TONES`, `isShapeMarker` and
+`shapeMarkerParts` are also on `./content` and `./contract`, for a host's
+zod enum and CHECK constraint.
+
 ## SearchInput
 
 Debounced `role="search"` box with echo-detection (a caller writing the
@@ -261,3 +333,13 @@ Props: `placeholder`, `label`, `onsearch(query)`, `value?`, `id?`,
 Share links (X, LinkedIn) plus copy-to-clipboard with an announced
 confirmation. Props: `title`, `url?` (defaults to the config URL),
 `writeClipboard?`, `copiedResetMs?`.
+
+## VerticalLabel
+
+A short label set on its side — AGREEMENTS down the edge of a list, «Back to
+**What we do**» up the page's margin. Turned by the writing mode, so the box
+it takes in the layout is the box it is drawn in. Upper-case by default;
+`**runs**` render bold. With an `href` it is a link with a drawn arrow — a
+site path through `Link`, an external URL as `rel="external noopener"`
+(`linkDoor`, `ArrowLink`'s rule). Sized by `--text-xs`. Props: `text`,
+`reads?` (`up` | `down`), `caps?` (true), `href?`.

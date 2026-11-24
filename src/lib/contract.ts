@@ -108,6 +108,20 @@ export type {
 } from './components/ui/figure/paths.js';
 export type { TeamMemberData } from './content/types.js';
 
+// The marker vocabulary a row stores (a page item's `marker`, an area's):
+// which mosaic tile, in which hue. The DRAWING stays on `./primitives`
+// (`ShapeMarker`); what comes through is the tuple a host's zod enum and
+// CHECK constraint bind to, and the guard over an unknown value. A
+// zero-import leaf, like the figure vocabulary above.
+export {
+	MARKER_SHAPES,
+	MARKER_TONES,
+	SHAPE_MARKERS,
+	isShapeMarker,
+	shapeMarkerParts
+} from './components/ui/tile-shapes.js';
+export type { MarkerShape, MarkerTone, ShapeMarkerName } from './components/ui/tile-shapes.js';
+
 // The weeklies URL contract, both halves: the values a param stands for when
 // absent, the names it travels as, and the parse that reads one back. The read
 // half had three spellings across two repositories and this package's own test,

@@ -51,6 +51,15 @@ export { default as WeeklyPage } from './components/pages/WeeklyPage.svelte';
 // them. `./contract` names the component-free ones a second time, by design.
 export { plainInline, renderBody, renderInline } from './content/richtext.js';
 export type { InlineRun, RichTextBlock } from './content/richtext.js';
+// The marker vocabulary content rows store (`ShapeMarker` draws it, on `./primitives`).
+export {
+	MARKER_SHAPES,
+	MARKER_TONES,
+	SHAPE_MARKERS,
+	isShapeMarker,
+	shapeMarkerParts
+} from './components/ui/tile-shapes.js';
+export type { MarkerShape, MarkerTone, ShapeMarkerName } from './components/ui/tile-shapes.js';
 export { GET_INVOLVED_REASON_KEYS, PAGE_COPY_KEYS } from './content/pages.js';
 export type { CopyEditFor, CopyKey, PageCopy, PageId } from './content/pages.js';
 export {

@@ -17,9 +17,18 @@ export { default as IconButton } from './components/ui/IconButton.svelte';
 // The collage and the brand mosaic: décor and composition, no domain.
 export { default as ImageCollage } from './components/ui/ImageCollage.svelte';
 export { default as InlineText } from './components/ui/InlineText.svelte';
+export { default as LabelledBlock } from './components/ui/LabelledBlock.svelte';
 export { default as Link } from './components/ui/Link.svelte';
 export { default as Logo } from './components/ui/Logo.svelte';
 export { default as Modal } from './components/ui/Modal.svelte';
+// A page's margin décor, from presets — `TileMosaic` clusters, no CMS data.
+export { default as PageDecor } from './components/ui/PageDecor.svelte';
+export {
+	PAGE_DECOR_PRESETS,
+	PAGE_DECOR_PRESET_NAMES,
+	pageDecor
+} from './components/ui/page-decor-presets.js';
+export type { DecorCluster, PageDecorPreset } from './components/ui/page-decor-presets.js';
 // The figure, in parts: the drawing and the callout arithmetic, the line
 // body, the head's three modes, and the person that composes them.
 export { default as FigureBody } from './components/ui/figure/FigureBody.svelte';
@@ -54,6 +63,41 @@ export type {
 } from './components/ui/figure/paths.js';
 export { default as Pagination } from './components/ui/Pagination.svelte';
 export { default as RichText } from './components/ui/RichText.svelte';
+// A list laid off the grid, from presets — index-driven, no stored positions.
+export { default as Scatter } from './components/ui/Scatter.svelte';
+export {
+	SCATTER_COLUMNS,
+	SCATTER_PRESETS,
+	SCATTER_PRESET_NAMES,
+	scatterPlace
+} from './components/ui/scatter-presets.js';
+export type { ScatterPlace, ScatterPreset } from './components/ui/scatter-presets.js';
 export { default as SearchInput } from './components/ui/SearchInput.svelte';
+export { default as SegmentedToggle } from './components/ui/SegmentedToggle.svelte';
+// One mosaic tile as an icon, and the geometry it shares with `TileMosaic`.
+// The marker NAMES are a stored vocabulary, so they are on `./contract` too.
+export { default as ShapeMarker } from './components/ui/ShapeMarker.svelte';
+export {
+	MARKER_SHAPES,
+	MARKER_TONES,
+	SHAPE_MARKERS,
+	TILE_HATCH,
+	TILE_KINDS,
+	TILE_UNIT,
+	isShapeMarker,
+	markerTile,
+	shapeMarkerParts,
+	tileShape,
+	tileTurn
+} from './components/ui/tile-shapes.js';
+export type {
+	MarkerShape,
+	MarkerTone,
+	ShapeMarkerName,
+	TileKind,
+	TileShape
+} from './components/ui/tile-shapes.js';
 export { default as ShareRow } from './components/ui/ShareRow.svelte';
+export { default as StickySectionTitle } from './components/ui/StickySectionTitle.svelte';
 export { default as TileMosaic } from './components/ui/TileMosaic.svelte';
+export { default as VerticalLabel } from './components/ui/VerticalLabel.svelte';

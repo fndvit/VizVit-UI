@@ -12,6 +12,9 @@
 	--color-cream: #f6f1e7;
 	/* The splash mosaic's fourth hue, beside navy, magenta and cream. */
 	--color-wine: #9b2f5c;
+	/* The teal of a labelled block (`LabelledBlock`): the old brand teal
+	   (`--series-1`) deepened until small text in it reads at AA on white. */
+	--color-teal: #007a8f;
 	/* The design's plum — the wine deepened with ink — under a tinted photo
 	   (`ThemeCollage`) and the collage's hover mask (`ImageCollage`). */
 	--color-plum: #662542;
@@ -53,6 +56,8 @@
 	/* Typography */
 	--font-sans: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
 	--font-serif: Georgia, 'Times New Roman', serif;
+	/* The size of a label set on its side (`VerticalLabel`). */
+	--text-xs: 0.75rem;
 	--text-sm: 0.875rem;
 	--text-base: 1rem;
 	--text-lg: 1.25rem;
@@ -165,4 +170,10 @@
 	--vit-placement-handles: none;
 	--vit-placement-touch: auto;
 	--vit-placement-cursor: auto;
+
+	/* Brand tiles as icons and as margin décor (`./primitives`) */
+	/* One marker's side (`ShapeMarker`); a list sets it once for its items. */
+	--vit-marker-size: 1.5rem;
+	/* One tile's side in a page's margin clusters (`PageDecor`). */
+	--vit-decor-tile: 4.5rem;
 }

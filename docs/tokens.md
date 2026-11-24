@@ -25,6 +25,7 @@ classes re-declared, as the website does — see the header of that file).
 | `--color-magenta`                                 | `#e87ba4`                               | accent                                                                                                                                                                                                 |
 | `--color-cream`                                   | `#f6f1e7`                               | warm band background, decor shapes                                                                                                                                                                     |
 | `--color-wine`                                    | `#9b2f5c`                               | the splash mosaic's fourth hue (`TileMosaic`)                                                                                                                                                          |
+| `--color-teal`                                    | `#007a8f`                               | the teal of a labelled block (`LabelledBlock`): `--series-1` deepened until small text reads at AA on white                                                                                            |
 | `--vit-brand-mark`                                | `#ff006a`                               | the ViT mark's pink (`BrandMark`: nav logo, splash)                                                                                                                                                    |
 | `--vit-splash-offset`                             | `3.75rem`                               | the nav's height, which `SplashHero` subtracts                                                                                                                                                         |
 | `--vit-rail-top` / `-step` / `-stack` / `-bottom` | `4rem` / `2.5rem` / `1.5rem` / `5.5rem` | the timeline rail's geometry (`TimelineAreas`): CSS places the nodes by them, JS reads them                                                                                                            |
@@ -46,12 +47,12 @@ read it, so every theme must define it even without charts.
 
 ## Typography
 
-| Token                                                                                  | Website value                       |
-| -------------------------------------------------------------------------------------- | ----------------------------------- |
-| `--font-sans`                                                                          | system-ui stack                     |
-| `--font-serif`                                                                         | `Georgia, 'Times New Roman', serif` |
-| `--text-sm` / `--text-base` / `--text-lg` / `--text-xl` / `--text-2xl` / `--text-hero` | `0.875rem` … `clamp(…)`             |
-| `--leading-tight` / `--leading-body`                                                   | `1.15` / `1.6`                      |
+| Token                                                                                                | Website value                                                    |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `--font-sans`                                                                                        | system-ui stack                                                  |
+| `--font-serif`                                                                                       | `Georgia, 'Times New Roman', serif`                              |
+| `--text-xs` / `--text-sm` / `--text-base` / `--text-lg` / `--text-xl` / `--text-2xl` / `--text-hero` | `0.75rem` … `clamp(…)` (`--text-xs` is a `VerticalLabel`'s size) |
+| `--leading-tight` / `--leading-body`                                                                 | `1.15` / `1.6`                                                   |
 
 ## Spacing, shape, layout
 
@@ -92,6 +93,18 @@ component, so a theme may omit them.
 | `--vit-placement-handles`           | `none`             | `Placeable`: the handles' `display`; a canvas sets `flex` while it places by position         |
 | `--vit-placement-touch`             | `auto`             | `Placeable`: `touch-action`; a canvas sets `none` so a finger drags instead of scrolling      |
 | `--vit-placement-cursor`            | `auto`             | `Placeable`: the hover cursor; a canvas sets `grab`                                           |
+
+## Brand tiles
+
+Read by `ShapeMarker` and `PageDecor` (`./primitives`).
+
+| Token               | Website value | Role                                                        |
+| ------------------- | ------------- | ----------------------------------------------------------- |
+| `--vit-marker-size` | `1.5rem`      | one marker's side; set on a list to size every marker in it |
+| `--vit-decor-tile`  | `4.5rem`      | one tile's side in a page's margin clusters                 |
+
+`StickySectionTitle` pins its label below `--vit-splash-offset` (the nav's
+height), the token `SplashHero` already reads.
 
 ## Not part of the contract
 
