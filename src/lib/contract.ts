@@ -140,6 +140,19 @@ export {
 	transparencyHref
 } from './utils/milestone-list-contract.js';
 export type { MilestoneListFilters } from './utils/milestone-list-contract.js';
+// The /timeline page's URL contract and the two vocabularies its rows store
+// (the kind, how much of the date is known) — what a host's query schema, zod
+// enums and CHECK constraints derive from.
+export {
+	TIMELINE_DEFAULT_FORMAT,
+	TIMELINE_FORMATS,
+	TIMELINE_PARAMS,
+	TIMELINE_PATH,
+	timelineHref
+} from './utils/milestone-list-contract.js';
+export type { TimelineFilters, TimelineFormat } from './utils/milestone-list-contract.js';
+export { DATE_PRECISIONS, MILESTONE_KINDS } from './content/types.js';
+export type { DatePrecision, MilestoneKind, MilestoneProjectLink } from './content/types.js';
 export type {
 	WeeklyListFilters,
 	WeeklyListPage,

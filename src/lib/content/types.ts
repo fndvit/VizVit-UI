@@ -145,6 +145,46 @@ export const MILESTONE_CATEGORIES = [
 ] as const;
 export type MilestoneCategory = (typeof MILESTONE_CATEGORIES)[number];
 
+/**
+ * What KIND of thing a timeline entry is, in DISPLAY ORDER — the /timeline
+ * page's chips and the colour of an entry's title. A second axis beside
+ * `category`, not a replacement: the category says which AREA of the
+ * foundation's work an entry belongs to (the lab, education, the tools) and
+ * is what an area's «To our … timeline» link filters by; the kind says what
+ * happened (a collaboration shipped, a passion project, a talk somewhere).
+ * An entry may have none — the foundation being constituted is neither.
+ *
+ * A tuple for the reason `MILESTONE_CATEGORIES` is one: a host's enum and
+ * its CHECK constraint derive from it.
+ */
+export const MILESTONE_KINDS = ['collaboration', 'passion', 'appearance'] as const;
+export type MilestoneKind = (typeof MILESTONE_KINDS)[number];
+
+/**
+ * How much of `occurredOn` is KNOWN, in order of decreasing precision. The
+ * column is a date, so an entry whose day (or month) nobody recorded still
+ * stores one — the first of the month, the first of January — and this says
+ * how much of it to print: «05/11/2026», «novembre de 2026», «2026».
+ */
+export const DATE_PRECISIONS = ['day', 'month', 'year'] as const;
+export type DatePrecision = (typeof DATE_PRECISIONS)[number];
+
+/**
+ * The project an entry is about, already resolved by the host: the two
+ * destinations the rail offers under it («Go to the … project», «behind the
+ * scenes») instead of one hand-typed `linkUrl`. Either may be missing — a
+ * project with no live site, or one with no story yet.
+ */
+export interface MilestoneProjectLink {
+	/** The project's row — what a CMS's project select shows as chosen. */
+	id: number;
+	title: string;
+	/** The project's own site (`projects.external_url`); null when it has none. */
+	externalUrl: string | null;
+	/** The project's page on this site (`/what-we-do/<slug>`); null when it has no story. */
+	storyPath: string | null;
+}
+
 /** One timeline milestone. */
 export interface MilestoneData {
 	id: number;
@@ -156,6 +196,17 @@ export interface MilestoneData {
 	body: string | null;
 	imageUrls: string[];
 	linkUrl: string | null;
+	/**
+	 * What the /timeline rail reads beyond the card. All optional, with the
+	 * defaults the rail applies (no kind, no place, a known day, no project),
+	 * so a host that has not migrated yet — and the home page's slice, which
+	 * renders none of them — owes nothing.
+	 */
+	kind?: MilestoneKind | null;
+	/** Where it happened — «Bologna, Italy» — one locale applied. */
+	location?: string | null;
+	datePrecision?: DatePrecision;
+	project?: MilestoneProjectLink | null;
 }
 
 /**

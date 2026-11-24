@@ -72,6 +72,9 @@ export const PAGE_COPY_KEYS = {
 		'careers_intro'
 	],
 	transparency: ['heading', 'intro'],
+	// The /timeline page's own heading («What have we been up to?»). Its chips
+	// and its format switch are interface wording (`UiMessages`), not copy.
+	timeline: ['heading'],
 	legal: ['heading', 'body']
 } as const satisfies Record<string, readonly string[]>;
 
