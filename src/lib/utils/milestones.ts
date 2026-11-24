@@ -142,7 +142,51 @@ export function timelineYears<M extends Pick<MilestoneData, 'occurredOn'>>(
 	return years;
 }
 
+/**
+ * The month an entry stands in, counted from year 0 — or null when the row
+ * only knows its year (`datePrecision: 'year'`): such an entry is in no
+ * month, so it is consecutive with nothing.
+ */
+function monthOf(milestone: Pick<MilestoneData, 'occurredOn' | 'datePrecision'>): number | null {
+	if (milestone.datePrecision === 'year') return null;
+	return Number(milestone.occurredOn.slice(0, 4)) * 12 + Number(milestone.occurredOn.slice(5, 7));
+}
+
+/**
+ * One year's entries as the year scrubber dots them: in RUNS of consecutive
+ * months. Two neighbouring entries share a run when they fall in the same
+ * month or in months next to each other; a month or more with nothing in it
+ * ends the run, and the scrubber leaves a space there — so the column of
+ * dots is a picture of when the year was busy, not only of how busy it was.
+ * An entry that only knows its year is a run of its own.
+ *
+ * The order is the rail's (`timelineYears`: newest first), so the dots read
+ * down the scrubber the way the entries read down the page.
+ */
+export function timelineDotGroups<M extends Pick<MilestoneData, 'occurredOn' | 'datePrecision'>>(
+	milestones: readonly M[]
+): { year: string; groups: M[][] }[] {
+	return timelineYears(milestones).map(({ year, entries }) => {
+		const groups: M[][] = [];
+		let previous: number | null = null;
+		for (const { milestone } of entries) {
+			const month = monthOf(milestone);
+			const joins =
+				groups.length > 0 && month !== null && previous !== null && previous - month <= 1;
+			if (joins) groups[groups.length - 1].push(milestone);
+			else groups.push([milestone]);
+			previous = month;
+		}
+		return { year, groups };
+	});
+}
+
 /** The id a year's band carries on the rail — what the year scrubber's links point at. */
 export function timelineYearId(year: string): string {
 	return `timeline-year-${year}`;
+}
+
+/** The id an entry carries on the rail — what a scrubber dot points at. */
+export function timelineEntryId(id: number | string): string {
+	return `timeline-entry-${id}`;
 }

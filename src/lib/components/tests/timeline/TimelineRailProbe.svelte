@@ -6,7 +6,7 @@
 	import type { TimelineFormat } from '../../../utils/milestone-list-contract.js';
 	import TimelineRail from '../../timeline/TimelineRail.svelte';
 	import type { MilestoneEditMap } from '../../timeline/TimelineMilestone.svelte';
-	import YearScrubber from '../../timeline/YearScrubber.svelte';
+	import YearScrubber, { type ScrubberYear } from '../../timeline/YearScrubber.svelte';
 
 	/** The rail (and, asked for, its scrubber) under a test-owned adapter. */
 	interface Props {
@@ -16,7 +16,9 @@
 		collection?: CollectionRef;
 		editFor?: (milestone: MilestoneData) => MilestoneEditMap | undefined;
 		adapter?: EditAdapter | null;
-		years?: { year: string; count: number }[];
+		years?: ScrubberYear[];
+		/** Room above the rail, so its years start below the screen's foot. */
+		lead?: string;
 	}
 
 	let {
@@ -26,7 +28,8 @@
 		collection,
 		editFor,
 		adapter = null,
-		years = undefined
+		years = undefined,
+		lead = undefined
 	}: Props = $props();
 
 	// Context is set once at init, on purpose — tests swap adapters by remounting.
@@ -34,5 +37,6 @@
 	if (adapter) setEditAdapter(adapter, EDIT_CHROME);
 </script>
 
+{#if lead}<div style:height={lead}></div>{/if}
 <TimelineRail {milestones} {format} {open} {collection} {editFor} />
 {#if years}<YearScrubber {years} label="Anys" />{/if}

@@ -168,34 +168,73 @@ read-more (external URLs detected and rendered as bare anchors). Props:
 The /timeline page's drawing of the milestones: one vertical line, the
 entries on alternating sides of it, NEWEST first (it sorts — `timelineYears`
 — so a host loads one list for this and for `Timeline`), under a band per
-year. A band is a native `<details>` carrying `timelineYearId(year)`; the
-newest opens, `open="all"` opens every one, and a host that can add rows gets
-them all open. One column on a narrow screen, the rail at the left edge.
-Props: `milestones: MilestoneData[]`, `format?: 'expanded' | 'short'`,
+year carrying `timelineYearId(year)`.
+
+The years UNFOLD AS THE READER SCROLLS. The server's document has every year
+open (no JavaScript, print, crawlers). Once the script runs — and not under
+reduced motion — the years below the newest fold to their line and each opens,
+its entries arriving one after another, as its line nears the foot of the
+screen; an opened year stays open. A folded year is never out of reach: the
+scrubber, an anchor in the URL (`#timeline-year-2024`, `#timeline-entry-12`)
+and keyboard focus moving inside all open it and every year above it at once
+(`timelinereveal`, a bubbling event dispatched on anything inside a band).
+`open="all"` never folds — a filter's and an editing host's.
+
+One column on a narrow screen, the rail at the left edge. Props:
+`milestones: MilestoneData[]`, `format?: 'expanded' | 'short'`,
 `open?: 'newest' | 'all'`, `editFor?`, `collection?` (add slot before each
 entry and at the end, removes; no reorder — the date is the order).
 
 ## TimelineEntry
 
-One entry of the rail: the date at the precision the row knows
-(`formatDateAt`: «05/11/2026», «abril del 2026», «2025») and its place, the
-title in its kind's colour (`MILESTONE_KIND_COLOR`; the kind is also spelled
-out for assistive technology), the `ShapeMarker` of its area on the rail
-(`MILESTONE_CATEGORY_MARKER`). `expanded` adds the text, an `ImageCollage` of
-`imageUrls` and where it leads: an entry with a `project` offers «Go to the
-… project» (its `externalUrl`) and «behind the scenes» (its `storyPath`);
-any other keeps its `linkUrl` under `common_readMore`. `short` prints date
-and title only. Props: `milestone`, `side?`, `format?`,
-`edit?: MilestoneEditMap` (`title`, `body`, `location` inline; `occurredOn`,
-`datePrecision`, `kind`, `category`, `project`, `linkUrl`, `image`, `status`
-in the panel — `project`'s `options` are the host's).
+One entry of the rail, carrying `timelineEntryId(id)`: the date at the
+precision the row knows (`formatDateAt`: «05/11/2026», «abril del 2026»,
+«2025») and its place, the title in its kind's colour
+(`MILESTONE_KIND_COLOR`; the kind is also spelled out for assistive
+technology), the `ShapeMarker` of its area on the rail
+(`MILESTONE_CATEGORY_MARKER`) — above the rail's line and its own connector,
+which stops at its edge on the title's middle.
+
+`expanded` adds the pictures as an `EntryCollage` and, ON DEMAND, the text and
+where it leads: under the pointer, on keyboard focus (an entry with something
+to show is a tab stop), or after a tap, which toggles it. They are in the
+document all along. Showing them moves nothing outside the entry: the entry
+reserves one block (`--entry-stage`) and the collage gives up the room the
+text takes, animated. An entry with no picture keeps its text's own room and
+fades it in. An editing host shows everything. Where it leads: an entry with
+a `project` offers «Go to the … project» (its `externalUrl`) and «behind the
+scenes» (its `storyPath`); any other keeps its `linkUrl` under
+`common_readMore`. `short` prints date and title only.
+
+Props: `milestone`, `side?`, `format?`, `edit?: MilestoneEditMap` (`title`,
+`body`, `location` inline; `occurredOn`, `datePrecision`, `kind`, `category`,
+`project`, `linkUrl`, `image`, `status` in the panel — `project`'s `options`
+are the host's). A `timelinearrive` event dispatched on it plays a brief
+highlight (the scrubber does, on a jump).
+
+## EntryCollage
+
+A timeline entry's pictures as an irregular collage: up to four
+square-cornered prints of different sizes, set off from one another, some
+overlapping — never a grid. The arrangement is drawn from `seed` (the entry's
+id; `entryCollage`, several compositions per count, mirrored on alternate
+draws), so an entry keeps its own and its neighbour wears another. It fills
+the box it is given both ways and crops each picture to its print (`cover`),
+so it follows a box that shrinks. Props: `images: { url, alt? }[]`, `seed?`.
+The home timeline's fixed, linked composition stays `ImageCollage`.
 
 ## YearScrubber
 
-The rail in miniature: `years: { year, count }[]` as in-page links to the
-bands, a dot per entry (eight at most), `aria-current` on the year in view.
-Following a link opens the band it lands on. `label` names the navigation.
-Where it stands is the parent's layout.
+The rail in miniature: `years: ScrubberYear[]` (`{ year, groups }`, each group
+a run of `ScrubberDot`s `{ id, label }`) — a link per year and A DOT PER ENTRY,
+the dots of entries in the same or in consecutive months close together and a
+space where a month or more went by with nothing (`timelineDotGroups` makes
+the runs; an entry that only knows its year is a run of its own). Every dot
+is a link named by its `label` that opens the year it lands in, scrolls there
+smoothly (instantly under reduced motion), moves focus to the entry and plays
+its highlight; the entry at the middle of the screen has the current dot and
+its year the current year. `label` names the navigation. Where it stands is
+the parent's layout.
 
 ## TeamMemberCard
 

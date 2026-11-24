@@ -110,14 +110,24 @@ draft?, label, marker, title, body, highlight, href }`. `marker` is a
     `milestones`). A chip per kind, the Expanded / Short switch
     (`SegmentedToggle`), the rail and the year scrubber. An area link's
     `?category=` shows as a pressed chip that clears it.
-  - **`TimelineRail`** — the rail: newest first, a `<details>` band per year
-    (the newest open; `open="all"` for every one), entries on alternating
-    sides, one column when narrow; `format`, `editFor`, `collection`.
-  - **`TimelineEntry`** — one entry: date at its precision · place, the title
-    in its kind's colour, a `ShapeMarker` for its area on the rail, and in
-    `expanded` its text, an `ImageCollage` and its links.
-  - **`YearScrubber`** — the rail's years as in-page links with a dot per
-    entry; follows the reader and opens the band a link lands on.
+  - **`TimelineRail`** — the rail: newest first, a band per year, entries on
+    alternating sides, one column when narrow; `format`, `editFor`,
+    `collection`. The years unfold as the reader scrolls (every year open in
+    the server's document and under reduced motion); an anchor, the scrubber
+    or keyboard focus opens a folded year at once (`timelinereveal`);
+    `open="all"` never folds.
+  - **`TimelineEntry`** — one entry (`timelineEntryId(id)`): date at its
+    precision · place, the title in its kind's colour, a `ShapeMarker` for its
+    area above the rail's line and its own connector, and in `expanded` an
+    `EntryCollage`, with the text and the links shown on hover, focus or tap
+    without moving anything: the collage gives up the room, animated.
+  - **`EntryCollage`** — an entry's pictures as an irregular collage of up to
+    four square-cornered prints, the arrangement drawn from the entry's id
+    (`entryCollage`); it fills and follows the box it is given.
+  - **`YearScrubber`** — the rail's years as links and a dot per entry, in
+    runs of consecutive months (`timelineDotGroups`, `ScrubberYear`,
+    `ScrubberDot`); a dot takes the reader to its entry — the year opens, a
+    smooth scroll, focus, a brief highlight — and the current one is marked.
 - **Timeline vocabulary and URL contract** on `./content` and `./contract`:
   `MILESTONE_KINDS` (`collaboration`, `passion`, `appearance`),
   `DATE_PRECISIONS` (`day`, `month`, `year`), the types `MilestoneKind`,

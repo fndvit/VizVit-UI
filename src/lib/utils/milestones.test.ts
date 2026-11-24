@@ -7,6 +7,8 @@ import {
 	MILESTONE_KIND_COLOR,
 	areaMarker,
 	matchesTimelineFilter,
+	timelineDotGroups,
+	timelineEntryId,
 	timelineYears
 } from './milestones.js';
 
@@ -80,5 +82,75 @@ describe('areaMarker', () => {
 	it('gives a free section the default, which is a drawable tile', () => {
 		expect(areaMarker({ category: null })).toBe(AREA_DEFAULT_MARKER);
 		expect(isShapeMarker(AREA_DEFAULT_MARKER)).toBe(true);
+	});
+});
+
+describe('timelineDotGroups', () => {
+	const at = (occurredOn: string, datePrecision?: 'day' | 'month' | 'year') => ({
+		occurredOn,
+		datePrecision
+	});
+	const shape = (rows: ReturnType<typeof at>[]) =>
+		timelineDotGroups(rows).map(({ year, groups }) => ({
+			year,
+			groups: groups.map((group) => group.map((row) => row.occurredOn))
+		}));
+
+	it('runs together the entries of the same or of consecutive months, and breaks at an empty month', () => {
+		// Five in 2026: three in a row (June, May, May), a gap, then two (February, January).
+		const rows = [
+			at('2026-01-20'),
+			at('2026-05-02'),
+			at('2026-06-11'),
+			at('2026-02-03'),
+			at('2026-05-30')
+		];
+
+		expect(shape(rows)).toEqual([
+			{
+				year: '2026',
+				groups: [
+					['2026-06-11', '2026-05-30', '2026-05-02'],
+					['2026-02-03', '2026-01-20']
+				]
+			}
+		]);
+	});
+
+	it('a gap of exactly one empty month is a break; neighbouring months are not', () => {
+		expect(shape([at('2026-07-01'), at('2026-05-01')])[0]?.groups).toHaveLength(2);
+		expect(shape([at('2026-07-01'), at('2026-06-30')])[0]?.groups).toHaveLength(1);
+	});
+
+	it('never runs across years: each year dots its own', () => {
+		expect(shape([at('2026-01-10'), at('2025-12-20')])).toEqual([
+			{ year: '2026', groups: [['2026-01-10']] },
+			{ year: '2025', groups: [['2025-12-20']] }
+		]);
+	});
+
+	it('an entry that only knows its year stands alone, and breaks the run it falls in', () => {
+		const between = shape([at('2026-03-01'), at('2026-02-15', 'year'), at('2026-02-10')])[0]
+			?.groups;
+		expect(between).toEqual([['2026-03-01'], ['2026-02-15'], ['2026-02-10']]);
+
+		const after = shape([at('2026-03-01'), at('2026-02-10'), at('2026-01-01', 'year')])[0]?.groups;
+		expect(after).toEqual([['2026-03-01', '2026-02-10'], ['2026-01-01']]);
+	});
+
+	it('a month-precision entry runs like a dated one', () => {
+		expect(shape([at('2026-04-01', 'month'), at('2026-03-15')])[0]?.groups).toHaveLength(1);
+	});
+
+	it('dots every entry exactly once', () => {
+		const rows = [at('2026-01-20'), at('2025-05-02'), at('2026-06-11'), at('2024-02-03', 'year')];
+		const dotted = timelineDotGroups(rows).flatMap(({ groups }) => groups.flat());
+		expect(dotted).toHaveLength(rows.length);
+	});
+});
+
+describe('timelineEntryId', () => {
+	it('names an entry by its row', () => {
+		expect(timelineEntryId(12)).toBe('timeline-entry-12');
 	});
 });

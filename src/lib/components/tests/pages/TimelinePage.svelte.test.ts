@@ -30,13 +30,11 @@ describe('TimelinePage, read-only', () => {
 		expect(page.querySelectorAll('.rail article')).toHaveLength(sampleTimeline.length);
 		expect(page.querySelectorAll('.chips button')).toHaveLength(MILESTONE_KINDS.length);
 		expect(textOf(page, '[role="radio"]')).toEqual(['Ampliat', 'Breu']);
-		expect(textOf(page, 'nav a')).toEqual(['2026', '2025', '2024']);
-		// Unfiltered: the newest year alone is open.
-		expect([...page.querySelectorAll('details')].map((band) => band.open)).toEqual([
-			true,
-			false,
-			false
-		]);
+		expect(textOf(page, 'nav a.year-link')).toEqual(['2026', '2025', '2024']);
+		// A dot per entry, each named by its entry.
+		const dots = [...page.querySelectorAll('nav a.dot')];
+		expect(dots).toHaveLength(sampleTimeline.length);
+		expect(dots[0]?.getAttribute('aria-label')).toBe(`${sampleTimeline[0].title}, 05/11/2026`);
 	});
 
 	it('filters from the server-parsed query, opens every year it keeps, and shows the area as a chip to clear', async () => {
@@ -54,7 +52,9 @@ describe('TimelinePage, read-only', () => {
 			'Xerrada a Visualizing Climate 2026',
 			'Hackathon: humans in the loop'
 		]);
-		expect([...page.querySelectorAll('details')].every((band) => band.open)).toBe(true);
+		// A filter never folds a year: what it keeps may all be old.
+		await new Promise((resolve) => setTimeout(resolve, 150));
+		expect(page.querySelector('[data-folded]')).toBeNull();
 		expect(page.querySelector('.rail .body')).toBeNull();
 
 		await browser.getByRole('button', { name: 'Educació ×' }).click();

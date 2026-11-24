@@ -18,10 +18,11 @@
 		MILESTONE_CATEGORY_MARKER,
 		MILESTONE_KIND_COLOR,
 		milestoneCategoryLabel,
-		milestoneKindLabel
+		milestoneKindLabel,
+		timelineEntryId
 	} from '../../utils/milestones.js';
 	import { linkDoor } from '../../utils/paths.js';
-	import ImageCollage from '../ui/ImageCollage.svelte';
+	import EntryCollage from './EntryCollage.svelte';
 	import InlineText from '../ui/InlineText.svelte';
 	import Link from '../ui/Link.svelte';
 	import ShapeMarker from '../ui/ShapeMarker.svelte';
@@ -29,9 +30,24 @@
 
 	/**
 	 * ONE entry of the /timeline rail: its date and place, its title in the
-	 * colour of its kind, and — in the `expanded` format — its text, its
-	 * pictures as a collage and where it leads. `short` prints the date and
-	 * the title alone: the same list, scannable.
+	 * colour of its kind, and — in the `expanded` format — its pictures as an
+	 * irregular collage (`EntryCollage`). `short` prints the date and the
+	 * title alone: the same list, scannable.
+	 *
+	 * The TEXT and where the entry leads are there on demand: under the
+	 * pointer, on keyboard focus (an entry with something to say is a tab
+	 * stop), or after a tap, which toggles it. They are in the document all
+	 * along, so a screen reader reads them in place. Showing them moves
+	 * NOTHING outside the entry: the entry reserves one block (its `stage`),
+	 * and the collage gives up the room the text takes, shrinking as the text
+	 * grows in — the pictures re-crop to their smaller prints. An entry with
+	 * no picture reserves its text's own room and only fades it in. An
+	 * editing host shows everything, always.
+	 *
+	 * The entry carries `timelineEntryId(id)`, the anchor a year scrubber's
+	 * dot points at; arriving through one plays a brief highlight
+	 * (`timelinearrive`, dispatched on the entry by whoever brought the
+	 * reader here).
 	 *
 	 * The node on the rail is the mosaic tile of the entry's AREA
 	 * (`MILESTONE_CATEGORY_MARKER`); the title's colour is its KIND's
@@ -85,6 +101,43 @@
 
 	const pictures = $derived(milestone.imageUrls.map((url) => ({ url })));
 
+	/** Is there anything the entry holds back until asked? */
+	const reveals = $derived(expanded && (Boolean(milestone.body) || hasLinks));
+	/** A tap's (or a click's) toggle — the pointer and the focus show it without one. */
+	let pinned = $state(false);
+	/** Set for the length of the highlight a scrubber dot's jump plays. */
+	let arrived = $state(false);
+	let root = $state<HTMLElement>();
+
+	$effect(() => {
+		const entry = root;
+		if (!entry) return;
+		const arrive = () => {
+			// Off, then on in the next frame: a second jump to the same entry
+			// plays the highlight again.
+			arrived = false;
+			requestAnimationFrame(() => (arrived = true));
+		};
+		entry.addEventListener('timelinearrive', arrive);
+		return () => entry.removeEventListener('timelinearrive', arrive);
+	});
+
+	const interactive = (target: EventTarget | null): boolean =>
+		target instanceof Element &&
+		target.closest('a, button, input, select, textarea, [contenteditable]') !== null;
+
+	function toggle(event: MouseEvent): void {
+		if (!reveals || editing || interactive(event.target)) return;
+		pinned = !pinned;
+	}
+
+	function toggleByKey(event: KeyboardEvent): void {
+		if (!reveals || editing || event.target !== event.currentTarget) return;
+		if (event.key !== 'Enter' && event.key !== ' ') return;
+		event.preventDefault();
+		pinned = !pinned;
+	}
+
 	/** The selects' choices; a host's own `options` win (the ProjectCard rule). */
 	const panelRows = $derived(
 		[
@@ -135,10 +188,24 @@
 	);
 </script>
 
-<article class={`entry ${side} ${format}`} style={`--entry-color: ${color}`}>
-	<span class="node" aria-hidden="true">
-		<ShapeMarker marker={MILESTONE_CATEGORY_MARKER[milestone.category]} />
-	</span>
+<!-- A tab stop where there is text to show: focus is the keyboard's hover.
+     The click is the touch screen's — a pointer already has the hover. -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+<article
+	bind:this={root}
+	id={timelineEntryId(milestone.id)}
+	class={`entry ${side} ${format}`}
+	class:pinned
+	class:editing
+	class:arrived
+	style={`--entry-color: ${color}`}
+	tabindex={reveals && !editing ? 0 : undefined}
+	onclick={toggle}
+	onkeydown={toggleByKey}
+	onanimationend={(event) => {
+		if (event.target === event.currentTarget) arrived = false;
+	}}
+>
 	<EditFrame spec={frameSpec}>
 		{#snippet panel()}
 			<EditPanel rows={panelRows} />
@@ -158,60 +225,73 @@
 				{#snippet children(text, attrs)}<h3 {...attrs}>{text}</h3>{/snippet}
 			</Editable>
 			<span class="connector" aria-hidden="true"></span>
+			<span class="node" aria-hidden="true">
+				<ShapeMarker marker={MILESTONE_CATEGORY_MARKER[milestone.category]} />
+			</span>
 		</div>
-		{#if expanded}
-			{#if milestone.body}
-				<Editable edit={edit?.body} value={milestone.body}>
-					{#snippet children(text, attrs)}<p class="body" {...attrs}>{text}</p>{/snippet}
-				</Editable>
-			{/if}
-			{#if pictures.length > 0}
-				<div class="pictures"><ImageCollage images={pictures} /></div>
-			{/if}
-			{#if hasLinks}
-				<p class="links">
-					{#if project}
-						{#if projectDoor === 'external' && project.externalUrl}
-							<a class="to-project" href={project.externalUrl} rel="external noopener"
-								><InlineText
-									text={msg.timeline_goToProject({ project: `**${project.title}**` })}
-								/></a
-							>
-						{:else if projectDoor === 'internal' && project.externalUrl}
-							<Link class="to-project" href={project.externalUrl}
-								><InlineText
-									text={msg.timeline_goToProject({ project: `**${project.title}**` })}
-								/></Link
-							>
-						{/if}
-						{#if project.storyPath}
-							<ActionLabel
-								edit={config.messageEdit?.('timeline_behindTheScenes')}
-								value={msg.timeline_behindTheScenes()}
-							>
-								{#snippet control()}
-									<Link class="to-story" href={project.storyPath ?? ''}
-										>{msg.timeline_behindTheScenes()}</Link
-									>
-								{/snippet}
-							</ActionLabel>
-						{/if}
-					{:else}
-						<ActionLabel
-							edit={config.messageEdit?.('common_readMore')}
-							value={msg.common_readMore()}
-						>
-							{#snippet control()}
-								{#if linkDoorOf === 'external'}
-									<a href={milestone.linkUrl} rel="external noopener">{msg.common_readMore()}</a>
-								{:else if milestone.linkUrl}
-									<Link href={milestone.linkUrl}>{msg.common_readMore()}</Link>
-								{/if}
-							{/snippet}
-						</ActionLabel>
-					{/if}
-				</p>
-			{/if}
+		{#if expanded && (reveals || pictures.length > 0)}
+			<div class="stage" class:with-pictures={pictures.length > 0}>
+				{#if reveals}
+					<div class="reveal">
+						<div class="reveal-inner">
+							{#if milestone.body}
+								<Editable edit={edit?.body} value={milestone.body}>
+									{#snippet children(text, attrs)}<p class="body" {...attrs}>{text}</p>{/snippet}
+								</Editable>
+							{/if}
+							{#if hasLinks}
+								<p class="links">
+									{#if project}
+										{#if projectDoor === 'external' && project.externalUrl}
+											<a class="to-project" href={project.externalUrl} rel="external noopener"
+												><InlineText
+													text={msg.timeline_goToProject({ project: `**${project.title}**` })}
+												/></a
+											>
+										{:else if projectDoor === 'internal' && project.externalUrl}
+											<Link class="to-project" href={project.externalUrl}
+												><InlineText
+													text={msg.timeline_goToProject({ project: `**${project.title}**` })}
+												/></Link
+											>
+										{/if}
+										{#if project.storyPath}
+											<ActionLabel
+												edit={config.messageEdit?.('timeline_behindTheScenes')}
+												value={msg.timeline_behindTheScenes()}
+											>
+												{#snippet control()}
+													<Link class="to-story" href={project.storyPath ?? ''}
+														>{msg.timeline_behindTheScenes()}</Link
+													>
+												{/snippet}
+											</ActionLabel>
+										{/if}
+									{:else}
+										<ActionLabel
+											edit={config.messageEdit?.('common_readMore')}
+											value={msg.common_readMore()}
+										>
+											{#snippet control()}
+												{#if linkDoorOf === 'external'}
+													<a href={milestone.linkUrl} rel="external noopener"
+														>{msg.common_readMore()}</a
+													>
+												{:else if milestone.linkUrl}
+													<Link href={milestone.linkUrl}>{msg.common_readMore()}</Link>
+												{/if}
+											{/snippet}
+										</ActionLabel>
+									{/if}
+								</p>
+							{/if}
+						</div>
+					</div>
+				{/if}
+				{#if pictures.length > 0}
+					<div class="pictures"><EntryCollage images={pictures} seed={milestone.id} /></div>
+				{/if}
+			</div>
 		{/if}
 	</EditFrame>
 </article>
@@ -222,27 +302,21 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-1);
+		/* The block an expanded entry with pictures reserves: the collage
+		   alone at rest, the text and a smaller collage when asked. */
+		--entry-stage: 17rem;
+		/* The node's side, and half the gutter `TimelineRail` leaves for the
+		   rail (3rem of its 6rem; 1.25rem of its 2.5rem inset when narrow). */
+		--entry-node: 1.75rem;
+		--entry-reach: 3rem;
+		--entry-ease: cubic-bezier(0.3, 0.8, 0.3, 1);
+		/* Clear of the fixed nav when a scrubber dot brings the reader here. */
+		scroll-margin-block: calc(var(--vit-splash-offset) + var(--space-5));
 	}
 
-	/* The node sits ON the rail: the rail runs down the gutter between the
-	   two columns, half a gutter (3rem of `TimelineRail`'s 6rem) away from
-	   the entry's inner edge — 1.25rem of its 2.5rem inset when narrow. */
-	.node {
-		position: absolute;
-		top: 1.35rem;
-		display: block;
-		line-height: 0;
-		--vit-marker-size: 1.75rem;
-	}
-
-	.left .node {
-		right: -3rem;
-		transform: translateX(50%);
-	}
-
-	.right .node {
-		left: -3rem;
-		transform: translateX(-50%);
+	.entry:focus-visible {
+		outline: 2px solid var(--color-brand);
+		outline-offset: var(--space-2);
 	}
 
 	.meta {
@@ -251,8 +325,10 @@
 		color: var(--color-ink-secondary);
 	}
 
-	/* The title, and the hairline that ties it to its node. */
+	/* The title, the hairline that ties it to its node, and the node — all
+	   three on the title's own middle, whatever lines it wraps to. */
 	.title-row {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
@@ -266,7 +342,31 @@
 		color: var(--entry-color);
 	}
 
+	/* The node sits ON the rail, above the rail's line and its own
+	   connector: the lines pass behind it and stop at its edge. */
+	.node {
+		position: absolute;
+		top: 50%;
+		z-index: 2;
+		display: block;
+		line-height: 0;
+		--vit-marker-size: var(--entry-node);
+	}
+
+	.left .node {
+		right: calc(-1 * var(--entry-reach));
+		transform: translate(50%, -50%);
+	}
+
+	.right .node {
+		left: calc(-1 * var(--entry-reach));
+		transform: translate(-50%, -50%);
+	}
+
+	/* From the title to the node's near edge — never under it. */
 	.connector {
+		position: relative;
+		z-index: 1;
 		flex: 1 1 var(--space-4);
 		min-width: var(--space-4);
 		height: 1px;
@@ -274,22 +374,70 @@
 	}
 
 	.left .connector {
-		margin-right: -3rem;
+		margin-right: calc(-1 * var(--entry-reach) + var(--entry-node) / 2);
 	}
 
 	/* On the right the title starts where the date does, so its line lies
 	   in the gutter instead of pushing the title along. */
-	.right .title-row {
-		position: relative;
-	}
-
 	.right .connector {
 		position: absolute;
-		top: 0.75em;
-		left: -3rem;
-		width: calc(3rem - var(--space-2));
+		top: 50%;
+		left: calc(-1 * var(--entry-reach) + var(--entry-node) / 2);
+		width: calc(var(--entry-reach) - var(--entry-node) / 2 - var(--space-2));
 		min-width: 0;
-		font-size: var(--text-lg);
+	}
+
+	/* The reserved block. With pictures its height is fixed and the two
+	   parts share it; without, it is as tall as its text. */
+	.stage {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.stage.with-pictures {
+		height: var(--entry-stage);
+	}
+
+	/* The text: a grid row that grows from nothing to its content — an
+	   animatable height — and takes the room from the collage below. */
+	.reveal {
+		display: grid;
+		grid-template-rows: 0fr;
+		flex: 0 1 auto;
+		min-height: 0;
+		opacity: 0;
+		transition:
+			grid-template-rows 0.5s var(--entry-ease),
+			opacity 0.3s ease;
+	}
+
+	/* No collage to borrow from: the room is the text's own, kept all along. */
+	.stage:not(.with-pictures) .reveal {
+		grid-template-rows: 1fr;
+	}
+
+	.reveal-inner {
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.entry.pinned .reveal,
+	.entry.editing .reveal,
+	.entry:focus-visible .reveal,
+	.entry:has(:focus-visible) .reveal {
+		grid-template-rows: 1fr;
+		opacity: 1;
+		transition-delay: 0s, 0.12s;
+	}
+
+	/* A pointer that can hover shows it by hovering; a touch screen's
+	   sticky hover would never let a second tap put it away. */
+	@media (hover: hover) {
+		.entry:hover .reveal {
+			grid-template-rows: 1fr;
+			opacity: 1;
+			transition-delay: 0s, 0.12s;
+		}
 	}
 
 	.body {
@@ -298,13 +446,36 @@
 		max-width: 34rem;
 	}
 
+	/* What is left of the stage: the collage fills it and follows it. It
+	   keeps a floor, so a long text is the one that gives way. */
 	.pictures {
+		flex: 1 1 0;
+		min-height: 45%;
 		margin-top: var(--space-2);
-		max-width: 28rem;
+		max-width: 30rem;
+	}
+
+	.right .pictures {
+		margin-right: auto;
+	}
+
+	/* Editing: everything shown, nothing borrowed — the collage keeps the
+	   whole stage and the text stands above it. */
+	.entry.editing .stage.with-pictures {
+		height: auto;
+	}
+
+	.entry.editing .pictures {
+		flex: none;
+		height: var(--entry-stage);
+	}
+
+	.entry.editing .reveal-inner {
+		overflow: visible;
 	}
 
 	.links {
-		margin: var(--space-2) 0 0;
+		margin: var(--space-1) 0 0;
 		font-size: var(--text-sm);
 		display: flex;
 		flex-wrap: wrap;
@@ -325,14 +496,79 @@
 		font-weight: 700;
 	}
 
+	/* Arriving from a scrubber dot: the node swells and the title is
+	   underlined across, once. */
+	.entry.arrived {
+		animation: entry-arrived 1.1s ease both;
+	}
+
+	.entry.arrived .node {
+		animation: node-arrived 0.9s var(--entry-ease) both;
+	}
+
+	.entry.arrived h3 {
+		background: linear-gradient(currentcolor, currentcolor) no-repeat 0 100% / 0 2px;
+		animation: title-arrived 1.1s var(--entry-ease) both;
+	}
+
+	/* Carries no change of its own: its end is what clears the state. */
+	@keyframes entry-arrived {
+		from,
+		to {
+			outline-color: transparent;
+		}
+	}
+
+	@keyframes node-arrived {
+		0%,
+		100% {
+			scale: 1;
+		}
+
+		40% {
+			scale: 1.7;
+		}
+	}
+
+	@keyframes title-arrived {
+		0% {
+			background-size: 0 2px;
+		}
+
+		55%,
+		80% {
+			background-size: 100% 2px;
+		}
+
+		100% {
+			background-size: 100% 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.reveal {
+			transition: none;
+		}
+
+		.entry.arrived,
+		.entry.arrived .node,
+		.entry.arrived h3 {
+			animation-duration: 0.01s;
+		}
+	}
+
 	/* One column: the rail runs down the left edge and every entry hangs
 	   off it, whichever side it would stand on. */
 	@media (max-width: 720px) {
+		.entry {
+			--entry-reach: 1.25rem;
+		}
+
 		.left .node,
 		.right .node {
-			left: -1.25rem;
+			left: calc(-1 * var(--entry-reach));
 			right: auto;
-			transform: translateX(-50%);
+			transform: translate(-50%, -50%);
 		}
 
 		.connector {

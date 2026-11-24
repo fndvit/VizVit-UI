@@ -13,13 +13,23 @@
 	 * The foundation's history as a RAIL: one vertical line down the middle,
 	 * the entries hanging off it on alternating sides, newest first, under a
 	 * band per year. The /timeline page's drawing — `Timeline` keeps the
-	 * horizontal track of the home slice and the transparency list.
+	 * horizontal track of the home slice.
 	 *
-	 * Each year is a native disclosure (`<details>`): the newest opens, the
-	 * older ones are their line until asked for, and it works before any
-	 * script runs. `open="all"` opens every year — what an editing host and a
-	 * print want. A year's band carries `timelineYearId(year)`, the anchor
-	 * the year scrubber links to.
+	 * The years UNFOLD AS THE READER SCROLLS. The document the server sends
+	 * has every year open — that is what a reader without JavaScript, a
+	 * print and a crawler get. Once the script runs (and the reader has not
+	 * asked for reduced motion) the years below the newest fold to their
+	 * line, and each opens — its entries arriving one after another — as its
+	 * line nears the bottom of the screen. Nothing is clicked. A year that has
+	 * opened stays open.
+	 *
+	 * A folded year is never out of reach: the scrubber, an anchor in the URL
+	 * (`#timeline-year-2024`, `#timeline-entry-12`) and keyboard focus moving
+	 * into one all open it — and every year above it — at once, without the
+	 * animation, so what the reader is taken to does not move under them.
+	 * `timelinereveal`, dispatched on a year's band or anything inside it and
+	 * bubbling here, is that request. `open="all"` never folds: what a filter
+	 * and an editing host want.
 	 *
 	 * The order is NOT the host's: `timelineYears` sorts newest first, so
 	 * the one list a host loads serves this and the oldest-first track.
@@ -47,34 +57,130 @@
 	const config = getUiConfig();
 	const list = collectionEditing<MilestoneData, MilestoneEditMap>(() => ({ collection, editFor }));
 	const years = $derived(timelineYears(milestones));
-	// A host that can add rows needs every year reachable without a click.
+	// A host that can add rows needs every year reachable at once.
 	const allOpen = $derived(open === 'all' || list.add !== undefined);
+
+	let root = $state<HTMLElement>();
+	/** True once the script folds years: never on the server, never under reduced motion. */
+	let folding = $state(false);
+	/** The years the reader has reached (or been taken to). */
+	let unfolded = $state<Record<string, boolean>>({});
+	/** Set for one frame around an on-demand unfold, so it does not animate. */
+	let instant = $state(false);
+
+	const isFolded = (year: string, index: number): boolean =>
+		folding && !allOpen && index > 0 && !unfolded[year];
+
+	/** Opens `year` and every year above it, at once: the reader is being taken there. */
+	function revealThrough(year: string): void {
+		const index = years.findIndex((group) => group.year === year);
+		if (index < 0) return;
+		const pending = years.slice(0, index + 1).filter((group, at) => isFolded(group.year, at));
+		if (pending.length === 0) return;
+		instant = true;
+		for (const group of pending) unfolded[group.year] = true;
+		requestAnimationFrame(() => requestAnimationFrame(() => (instant = false)));
+	}
+
+	const yearOf = (target: EventTarget | null): string | undefined =>
+		target instanceof Element
+			? (target.closest<HTMLElement>('[data-year]')?.dataset.year ?? undefined)
+			: undefined;
+
+	$effect(() => {
+		const rail = root;
+		// Read here so the effect re-runs — and re-observes — when a filter changes the bands.
+		const bands = years.length;
+		if (!rail || allOpen || bands === 0) return;
+		if (typeof IntersectionObserver === 'undefined') return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+		folding = true;
+
+		// A band opens when its line comes within a sixth of the screen's foot.
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					const year = yearOf(entry.target);
+					if (entry.isIntersecting && year) unfolded[year] = true;
+				}
+			},
+			{ rootMargin: '0px 0px -16% 0px' }
+		);
+		for (const band of rail.querySelectorAll('[data-year]')) observer.observe(band);
+
+		const onReveal = (event: Event) => {
+			const year = yearOf(event.target);
+			if (year) revealThrough(year);
+		};
+		// An anchor in the URL: open what it names, then land on it again —
+		// the browser's own jump ran before anything was folded.
+		const revealHash = () => {
+			const id = decodeURIComponent(window.location.hash.slice(1));
+			const target = id ? document.getElementById(id) : null;
+			const year = target && rail.contains(target) ? yearOf(target) : undefined;
+			if (!target || !year) return;
+			revealThrough(year);
+			requestAnimationFrame(() => requestAnimationFrame(() => target.scrollIntoView()));
+		};
+
+		rail.addEventListener('timelinereveal', onReveal);
+		rail.addEventListener('focusin', onReveal);
+		window.addEventListener('hashchange', revealHash);
+		revealHash();
+
+		return () => {
+			observer.disconnect();
+			rail.removeEventListener('timelinereveal', onReveal);
+			rail.removeEventListener('focusin', onReveal);
+			window.removeEventListener('hashchange', revealHash);
+		};
+	});
 </script>
 
-<div class={`rail ${format}`} role="region" aria-label={config.messages.timeline_label()}>
+<div
+	bind:this={root}
+	class={`rail ${format}`}
+	class:folding={folding && !allOpen}
+	class:instant
+	role="region"
+	aria-label={config.messages.timeline_label()}
+>
 	{#each years as group, yearIndex (group.year)}
-		<details class="year" id={timelineYearId(group.year)} open={allOpen || yearIndex === 0}>
-			<summary>
+		{@const folded = isFolded(group.year, yearIndex)}
+		<section
+			class="year"
+			class:folded
+			class:arriving={folding && !allOpen && yearIndex > 0 && !folded}
+			id={timelineYearId(group.year)}
+			data-year={group.year}
+			data-folded={folded ? '' : undefined}
+		>
+			<header>
 				<h2>{group.year}</h2>
 				<span class="rule" aria-hidden="true"></span>
-			</summary>
-			<ol>
-				{#each group.entries as entry, index (entry.milestone.id)}
-					{@const before = list.addBefore(entry.milestone.id)}
-					<li class={entry.side} style:grid-row={`${index + 1} / span 2`}>
-						{#if before}
-							<div class="add-slot"><AddSlot op={before} /></div>
-						{/if}
-						<TimelineEntry
-							milestone={entry.milestone}
-							side={entry.side}
-							{format}
-							edit={list.mapFor(entry.milestone)}
-						/>
-					</li>
-				{/each}
-			</ol>
-		</details>
+			</header>
+			<div class="fold">
+				<div class="fold-inner">
+					<ol>
+						{#each group.entries as entry, index (entry.milestone.id)}
+							{@const before = list.addBefore(entry.milestone.id)}
+							<li class={entry.side} style={`grid-row: ${index + 1} / span 2; --n: ${index}`}>
+								{#if before}
+									<div class="add-slot"><AddSlot op={before} /></div>
+								{/if}
+								<TimelineEntry
+									milestone={entry.milestone}
+									side={entry.side}
+									{format}
+									edit={list.mapFor(entry.milestone)}
+								/>
+							</li>
+						{/each}
+					</ol>
+				</div>
+			</div>
+		</section>
 	{/each}
 	{#if list.add}
 		<div class="add-slot end"><AddSlot op={list.add} /></div>
@@ -84,12 +190,15 @@
 <style>
 	.rail {
 		position: relative;
+		--rail-ease: cubic-bezier(0.3, 0.8, 0.3, 1);
 	}
 
-	/* The rail itself, behind everything that hangs off it. */
+	/* The rail itself, behind everything that hangs off it — an entry's
+	   node included (`TimelineEntry` lifts it above this line). */
 	.rail::before {
 		content: '';
 		position: absolute;
+		z-index: 0;
 		top: 0;
 		bottom: 0;
 		left: 50%;
@@ -99,27 +208,19 @@
 
 	.year {
 		position: relative;
+		/* Clear of the fixed nav when the scrubber brings the reader here. */
+		scroll-margin-top: calc(var(--vit-splash-offset) + var(--space-3));
 	}
 
-	summary {
+	header {
 		display: flex;
 		align-items: center;
 		gap: var(--space-3);
-		cursor: pointer;
-		list-style: none;
 		padding-block: var(--space-2);
 	}
 
-	summary::-webkit-details-marker {
-		display: none;
-	}
-
-	summary:focus-visible {
-		outline: 2px solid var(--color-brand);
-		outline-offset: 4px;
-	}
-
 	h2 {
+		position: relative;
 		margin: 0;
 		font-size: var(--text-xl);
 		font-weight: 300;
@@ -130,6 +231,34 @@
 	.rule {
 		flex: 1;
 		border-top: 1px dotted var(--color-axis);
+	}
+
+	/* The year's entries, as a row that can be nothing or its content: an
+	   animatable height. Open unless the script has folded it. */
+	.fold {
+		display: grid;
+		grid-template-rows: 1fr;
+	}
+
+	.fold-inner {
+		min-height: 0;
+	}
+
+	.folding .fold {
+		transition: grid-template-rows 0.9s var(--rail-ease);
+	}
+
+	.folding .fold-inner {
+		overflow: hidden;
+	}
+
+	.folded .fold {
+		grid-template-rows: 0fr;
+	}
+
+	/* Taken there, not scrolled to: it is simply open. */
+	.instant .fold {
+		transition: none;
 	}
 
 	ol {
@@ -156,6 +285,29 @@
 		padding-right: var(--space-6);
 	}
 
+	/* A year the reader has scrolled to: its entries arrive one after
+	   another, from just below their places. */
+	.arriving li {
+		animation: entry-in 0.7s var(--rail-ease) both;
+		animation-delay: calc(0.15s + min(var(--n), 8) * 0.11s);
+	}
+
+	.instant .arriving li {
+		animation: none;
+	}
+
+	@keyframes entry-in {
+		from {
+			opacity: 0;
+			translate: 0 2rem;
+		}
+
+		to {
+			opacity: 1;
+			translate: 0 0;
+		}
+	}
+
 	.short ol {
 		row-gap: var(--space-3);
 	}
@@ -176,7 +328,7 @@
 			left: 1.25rem;
 		}
 
-		summary {
+		header {
 			padding-left: 2.5rem;
 		}
 

@@ -36,6 +36,8 @@ export type { MilestoneEditMap } from './components/timeline/TimelineMilestone.s
 export { default as TimelineRail } from './components/timeline/TimelineRail.svelte';
 export { default as TimelineEntry } from './components/timeline/TimelineEntry.svelte';
 export { default as YearScrubber } from './components/timeline/YearScrubber.svelte';
+export type { ScrubberDot, ScrubberYear } from './components/timeline/YearScrubber.svelte';
+export { default as EntryCollage } from './components/timeline/EntryCollage.svelte';
 // The home timeline: the three areas as a scrolly, and one area of it.
 export { default as TimelineAreas } from './components/timeline/TimelineAreas.svelte';
 export { default as TimelineArea } from './components/timeline/TimelineArea.svelte';
@@ -156,6 +158,8 @@ export {
 	matchesTimelineFilter,
 	milestoneCategoryLabel,
 	milestoneKindLabel,
+	timelineDotGroups,
+	timelineEntryId,
 	timelineYearId,
 	timelineYears
 } from './utils/milestones.js';

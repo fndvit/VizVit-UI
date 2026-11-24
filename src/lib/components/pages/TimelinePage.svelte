@@ -36,8 +36,9 @@
 		matchesTimelineFilter,
 		milestoneCategoryLabel,
 		milestoneKindLabel,
-		timelineYears
+		timelineDotGroups
 	} from '../../utils/milestones.js';
+	import { formatDateAt } from '../../utils/dates.js';
 	import { createUrlFilters } from '../../utils/url-filters.svelte.js';
 	import PageShell from '../layout/PageShell.svelte';
 	import TimelineRail from '../timeline/TimelineRail.svelte';
@@ -67,8 +68,10 @@
 	 * one, the page shows it as a pressed chip of its own, and pressing it
 	 * clears it.
 	 *
-	 * A filter opens every year — the entries it keeps may all be old ones —
-	 * and so does an editing host (`TimelineRail`).
+	 * The years unfold as the reader scrolls (`TimelineRail`); the scrubber's
+	 * dots — one per entry, in runs of consecutive months — jump to an entry
+	 * and open its year on the way. A filter keeps every year open — the
+	 * entries it keeps may all be old ones — and so does an editing host.
 	 */
 	interface Props {
 		content: PageCopy<'timeline'>;
@@ -107,8 +110,22 @@
 		milestones.filter((milestone) => matchesTimelineFilter(milestone, filters.values))
 	);
 	const isFiltered = $derived(filters.values.kind !== null || filters.values.category !== null);
+	// The scrubber's dots: a run per stretch of consecutive months, each dot
+	// named by its entry — the title, and the date as the rail prints it.
 	const years = $derived(
-		timelineYears(filtered).map(({ year, entries }) => ({ year, count: entries.length }))
+		timelineDotGroups(filtered).map(({ year, groups }) => ({
+			year,
+			groups: groups.map((group) =>
+				group.map((milestone) => ({
+					id: milestone.id,
+					label: `${milestone.title}, ${formatDateAt(
+						milestone.occurredOn,
+						milestone.datePrecision ?? 'day',
+						config.locale()
+					)}`
+				}))
+			)
+		}))
 	);
 
 	const isKind = (value: string | null): value is MilestoneKind =>
@@ -175,7 +192,7 @@
 					collection={edit?.milestones}
 				/>
 			</div>
-			{#if years.length > 1}
+			{#if filtered.length > 1}
 				<div class="scrubber-slot">
 					<YearScrubber {years} label={msg.timeline_yearsLabel()} />
 				</div>
