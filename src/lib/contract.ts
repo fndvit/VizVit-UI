@@ -149,7 +149,7 @@ export type {
 // The page-copy vocabulary: which blocks each static page reads. A host's
 // `+page.server.ts` builds `PageCopy<P>` from it and a CMS's producer binds
 // its own per-page format table to it, both on the server.
-export { GET_INVOLVED_REASON_KEYS, PAGE_COPY_KEYS } from './content/pages.js';
+export { PAGE_COPY_KEYS } from './content/pages.js';
 export type { CopyEditFor, CopyKey, PageCopy, PageId } from './content/pages.js';
 // The two other page formats, declared the same way: which picture slots and
 // which item lists each page has. A host's repository answers them and a CMS

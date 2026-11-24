@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-	GET_INVOLVED_REASON_KEYS,
 	PAGE_COPY_KEYS,
 	PAGE_ITEM_SECTIONS,
 	PAGE_MEDIA_KEYS,
@@ -45,25 +44,15 @@ describe('PAGE_COPY_KEYS', () => {
 	});
 });
 
-describe('GET_INVOLVED_REASON_KEYS', () => {
-	it('is spread into the get-involved page IN ORDER, so the list renders in declared sequence', () => {
+describe("the get-involved page's copy", () => {
+	it("carries the contact sub-page's two blocks: the form moved, its words stayed this page's rows", () => {
 		const keys: readonly string[] = PAGE_COPY_KEYS['get-involved'];
-		const first = keys.indexOf(GET_INVOLVED_REASON_KEYS[0]);
-		expect(first).toBeGreaterThan(-1);
-		expect(keys.slice(first, first + GET_INVOLVED_REASON_KEYS.length)).toEqual([
-			...GET_INVOLVED_REASON_KEYS
-		]);
+		expect(keys).toEqual(expect.arrayContaining(['contact_heading', 'contact_intro']));
 	});
 
-	it('every reason is a key of that page and of no other', () => {
-		for (const [page, keys] of Object.entries(PAGE_COPY_KEYS)) {
-			const present = GET_INVOLVED_REASON_KEYS.filter((key) =>
-				(keys as readonly string[]).includes(key)
-			);
-			expect(present.length, page).toBe(
-				page === 'get-involved' ? GET_INVOLVED_REASON_KEYS.length : 0
-			);
-		}
+	it('no longer declares the reasons or the funding band — the services are page items now', () => {
+		const keys: readonly string[] = PAGE_COPY_KEYS['get-involved'];
+		expect(keys.filter((key) => /^(reason|funding)_/.test(key))).toEqual([]);
 	});
 });
 

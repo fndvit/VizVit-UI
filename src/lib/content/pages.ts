@@ -22,22 +22,6 @@ import type { PictureData } from './types.js';
  * `UiMessages` and ships with the build.
  */
 
-/**
- * The "why get in touch" blocks, rendered as one list on /get-involved.
- *
- * Named because a run of keys being a *group* is a fact about the copy, and it
- * needs the same single owner the keys themselves have: the page used to
- * restate these five, so adding a sixth reason here and to the seed left the
- * page silently ignoring it — no type error, no failing test.
- */
-export const GET_INVOLVED_REASON_KEYS = [
-	'reason_collaborate',
-	'reason_event',
-	'reason_press',
-	'reason_brand',
-	'reason_other'
-] as const;
-
 export const PAGE_COPY_KEYS = {
 	home: [
 		'hero_title',
@@ -62,14 +46,18 @@ export const PAGE_COPY_KEYS = {
 		'collaborators_heading'
 	],
 	weeklies: ['intro'],
+	// /get-involved and its /get-involved/contact sub-page share one page id:
+	// the contact form moved out of the page, its two blocks did not move out
+	// of the page's copy (the `contact_*` rows are the ones it always had).
 	'get-involved': [
-		'contact_heading',
-		'contact_intro',
-		...GET_INVOLVED_REASON_KEYS,
-		'funding_heading',
-		'funding_body',
+		'services_heading',
+		'services_intro',
+		'support_heading',
+		'support_body',
 		'careers_heading',
-		'careers_intro'
+		'careers_intro',
+		'contact_heading',
+		'contact_intro'
 	],
 	transparency: ['heading', 'intro'],
 	legal: ['heading', 'body']

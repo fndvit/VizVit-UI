@@ -42,6 +42,8 @@ export { default as WhatWeDoPage } from './components/pages/WhatWeDoPage.svelte'
 export type { WhatWeDoPageEdit } from './components/pages/WhatWeDoPage.svelte';
 export { default as GetInvolvedPage } from './components/pages/GetInvolvedPage.svelte';
 export type { GetInvolvedPageEdit } from './components/pages/GetInvolvedPage.svelte';
+export { default as ContactPage } from './components/pages/ContactPage.svelte';
+export type { ContactPageEdit } from './components/pages/ContactPage.svelte';
 export { default as TransparencyPage } from './components/pages/TransparencyPage.svelte';
 export type { TransparencyPageEdit } from './components/pages/TransparencyPage.svelte';
 export { default as LegalPage } from './components/pages/LegalPage.svelte';
@@ -63,7 +65,7 @@ export {
 	shapeMarkerParts
 } from './components/ui/tile-shapes.js';
 export type { MarkerShape, MarkerTone, ShapeMarkerName } from './components/ui/tile-shapes.js';
-export { GET_INVOLVED_REASON_KEYS, PAGE_COPY_KEYS } from './content/pages.js';
+export { PAGE_COPY_KEYS } from './content/pages.js';
 export type { CopyEditFor, CopyKey, PageCopy, PageId } from './content/pages.js';
 export { PAGE_ITEM_SECTIONS, PAGE_MEDIA_KEYS } from './content/pages.js';
 export type { ItemPageId, ItemSection, MediaKey, MediaPageId, PageMedia } from './content/pages.js';
