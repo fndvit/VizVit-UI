@@ -188,6 +188,7 @@
 											width={TILE_HATCH.size}
 											height={TILE_HATCH.size}
 											patternUnits="userSpaceOnUse"
+											patternTransform="scale(1.8)"
 										>
 											<path
 												class={`stripes tone-${tileTone}`}
@@ -201,7 +202,7 @@
 								<g class="turn" style={`--tile-turn: ${tile.turn * 90}deg`}>
 									{#if tileDrawing.tag === 'rect'}
 										<rect
-											class={`shape tone-${tileTone}`}
+											class={tileDrawing.hatched ? 'shape' : `shape tone-${tileTone}`}
 											width={tileDrawing.size}
 											height={tileDrawing.size}
 											fill={tileDrawing.hatched

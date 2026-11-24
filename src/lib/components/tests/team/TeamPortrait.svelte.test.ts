@@ -56,6 +56,12 @@ describe('TeamPortrait', () => {
 		expect(again?.getAttribute('data-ground')).toBe(drawn?.getAttribute('data-ground'));
 	});
 
+	it('a hatched tile keeps its stripes: the hue paints the stripes, never the whole square', () => {
+		render(TeamPortrait, { member: { ...member, tile: 'hatch-navy' } });
+		const shape = document.querySelector('.tile .shape');
+		expect(shape && getComputedStyle(shape).fill).toMatch(/^url\(/);
+	});
+
 	it('the photo is a cut-out: whole, in greyscale, rising above its tile, with no ground of its own', () => {
 		render(TeamPortrait, { member });
 		const img = document.querySelector<HTMLElement>('.picture img');
