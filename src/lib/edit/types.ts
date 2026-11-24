@@ -35,7 +35,10 @@ export type EditableEntity =
 	| 'timeline_areas'
 	// The redesign's page items: a page's lists of small blocks (mission points,
 	// services, call-to-action links) — `FeatureList`.
-	| 'page_items';
+	| 'page_items'
+	// /transparency's public documents (agreements, grants, contracts) —
+	// `DocumentList`.
+	| 'documents';
 
 /**
  * The identity of one editable string in the content model: a page copy

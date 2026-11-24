@@ -26,6 +26,19 @@ renamed to its version and a new, empty one takes its place — see
 - **Two required wording keys**: `projects_storyKicker` («Entre bastidors»)
   and `projects_backToWhatWeDo` («Torna a **Què fem**»). A host adds both to
   its catalog.
+- **`DocumentList`** (`./content`) — /transparency's financial reports: the
+  website's `documents` as one labelled column per category, with
+  `DocumentEditMap` and a per-category add slot. **`DOCUMENT_CATEGORIES`**
+  (agreement, grant, contract), `DocumentCategory` and `DocumentData` are on
+  `./content` and `./contract`; `documentCategoryLabel` and `documentGroups`
+  on `./content`.
+- **`AreaList`** (`./content`) — the `timeline_areas` rows as a row of small
+  blocks with a shape, for /transparency. The shape is derived from the
+  area's category: `areaMarker(area)`, `AREA_DEFAULT_MARKER`.
+- **Four new REQUIRED `UiMessages` keys**: `nav_transparency`,
+  `document_category_agreement`, `document_category_grant`,
+  `document_category_contract`. ⚠ `messages` is all-or-nothing: a host's
+  catalog must carry them.
 - **`ContactPage`** (`./content`) — the contact form's own page: heading,
   intro and `ContactForm`, from the `contact_heading` / `contact_intro`
   blocks of the `get-involved` page. The site serves it at
@@ -140,6 +153,20 @@ storyPath }`, resolved by the host). `MilestoneEditMap` gains `location`
   It no longer draws the date or the cover as a hero, and the back link reads
   `projects_backToWhatWeDo` (it was `back_label`, which `WeeklyPage` keeps).
   Its `edit` prop is `ProjectArticleEdit`.
+- **⚠ `TransparencyPage` is recomposed and no longer shows the milestone
+  history** (that is `TimelinePage`). It takes `content`, `items: { mission,
+statutes, reports }`, `areas` and `documents`; its `milestones`, `query` and
+  `replaceUrl` props are gone, and `TransparencyPageEdit` loses
+  `milestoneFor` / `milestones` for `itemFor`, `areaFor`, `documentFor` and
+  their collections. Its document title is `nav_transparency`.
+- **⚠ `PAGE_COPY_KEYS.transparency`** is `mission_heading`, `mission_intro`,
+  `areas_intro`, `statutes_heading`, `statutes_body`, `reports_heading`,
+  `reports_intro` (it was `heading`, `intro`).
+- **⚠ `PAGE_ITEM_SECTIONS.transparency`** is `mission`, `statutes`, `reports`
+  (it was `mission`, `actions`): «Read statutes» and «GitHub repository»
+  close two different bands, so each band owns its links.
+- **⚠ `EditableEntity` gains `'documents'`** — a coordinated break for a host
+  with an exhaustive map over it.
 - **`PAGE_COPY_KEYS` gains the page `timeline`** (`['heading']`). ⚠ A host
   with a map over `PageId` — the site's seed, the CMS's page labels and copy
   formats — must add it.
@@ -153,8 +180,7 @@ storyPath }`, resolved by the host). `MilestoneEditMap` gains `location`
   `areaDestination` builds it with `timelineHref`, and the default
   `common_seeAllHref` is `/timeline` (it was `/transparency`). The param is
   still `category`, so a host that keeps its own `common_seeAllHref` row
-  only has to point it at the new page. `transparencyHref` and
-  `TransparencyPage` are unchanged.
+  only has to point it at the new page.
 
 - **⚠ `ProjectCardData` gains two REQUIRED fields**, `partner: string | null`
   and `images: PictureData[]`. A host's projection that omits them stops
@@ -200,5 +226,9 @@ storyPath }`, resolved by the host). `MilestoneEditMap` gains `location`
 
 ## Removed
 
+- **`transparencyHref`, `MilestoneListFilters` and `matchesMilestoneFilter`**
+  — nothing writes a link to the old list or filters it in the browser any
+  more. `TRANSPARENCY_PATH` and `MILESTONE_LIST_PARAMS` stay: a host reads
+  them to redirect an old `/transparency?category=…` link to /timeline.
 - **`GET_INVOLVED_REASON_KEYS`** (from `./content` and `./contract`): the
   reasons are gone; the services that replace them are `page_items` rows.

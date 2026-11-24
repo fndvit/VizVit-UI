@@ -59,7 +59,18 @@ export const PAGE_COPY_KEYS = {
 		'contact_heading',
 		'contact_intro'
 	],
-	transparency: ['heading', 'intro'],
+	// /transparency's four bands: the mission, the three areas, the statutes
+	// and the financial reports. The milestone history it used to head lives
+	// on /timeline now, so `heading` and `intro` became the mission's.
+	transparency: [
+		'mission_heading',
+		'mission_intro',
+		'areas_intro',
+		'statutes_heading',
+		'statutes_body',
+		'reports_heading',
+		'reports_intro'
+	],
 	// The /timeline page's own heading («What have we been up to?»). Its chips
 	// and its format switch are interface wording (`UiMessages`), not copy.
 	timeline: ['heading'],
@@ -139,7 +150,11 @@ export type PageMedia<P extends MediaPageId> = Record<MediaKey<P>, PictureData[]
  * declaration, and a host's repository takes `(page, section)` from it.
  */
 export const PAGE_ITEM_SECTIONS = {
-	transparency: ['mission', 'actions'],
+	// Each band of /transparency that ends in a link owns its links: «Read
+	// statutes» stands under the statutes and «GitHub repository» under the
+	// financial reports, two places on the page — so two sections, not one
+	// `actions` list a module would have to split by position.
+	transparency: ['mission', 'statutes', 'reports'],
 	'get-involved': ['services', 'actions']
 } as const satisfies Partial<Record<PageId, readonly string[]>>;
 

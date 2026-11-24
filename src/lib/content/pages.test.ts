@@ -89,7 +89,7 @@ describe('the page formats, as the first pages read them', () => {
 			'get-involved': ['gallery']
 		});
 		expect(PAGE_ITEM_SECTIONS).toEqual({
-			transparency: ['mission', 'actions'],
+			transparency: ['mission', 'statutes', 'reports'],
 			'get-involved': ['services', 'actions']
 		});
 	});

@@ -317,6 +317,34 @@ export interface PageItemData {
 	href: string | null;
 }
 
+/**
+ * The kinds of public document /transparency lists under «Financial
+ * reports», in DISPLAY ORDER — one labelled column each. A tuple for the
+ * reason `MILESTONE_CATEGORIES` is one: the website's `documents.category`
+ * CHECK, a CMS's select and the page's columns all derive from it.
+ */
+export const DOCUMENT_CATEGORIES = ['agreement', 'grant', 'contract'] as const;
+export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number];
+
+/**
+ * One public document — an agreement, a grant, a contract — as its line in
+ * the list shows it, one locale already applied. The website's `documents`
+ * table holds them. The line is a link when the row says where the file is
+ * (`url`, an https URL: the foundation's public repository, a registry, the
+ * site's own storage — wherever it lives); without one it is the title alone.
+ */
+export interface DocumentData {
+	id: number;
+	/** CMS-only: true renders the «Esborrany» badge. The public site never sets it. */
+	draft?: boolean;
+	category: DocumentCategory;
+	title: string;
+	/** Where the file is; null for a document listed without one. */
+	url: string | null;
+	/** ISO date (2026-03-01) the document was signed or granted; null when unknown. Not drawn — the list's order is the store's. */
+	signedOn: string | null;
+}
+
 export interface TeamMemberData {
 	/** Present only where the card is editable — a descriptor needs the row (precedent: CollaboratorData). */
 	id?: string | number;
