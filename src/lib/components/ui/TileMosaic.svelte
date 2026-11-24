@@ -1,4 +1,13 @@
 <script lang="ts">
+	import {
+		TILE_HATCH,
+		TILE_UNIT,
+		tileShape,
+		tileTurn,
+		type TileKind,
+		type TileShape
+	} from './tile-shapes.js';
+
 	/**
 	 * The brand's geometric mosaic: a grid of tiles — squares, quarter and
 	 * half circles, triangles, discs and a hatched square — in navy, magenta,
@@ -80,10 +89,10 @@
 		return focus.density * (1 - t) + density * t;
 	}
 
-	/** The cell size in viewBox units — every path below is drawn in it. */
-	const U = 100;
+	/** The cell size in viewBox units — `tile-shapes` draws every tile in it. */
+	const U = TILE_UNIT;
 
-	type Kind = 'square' | 'quarter' | 'half' | 'triangle' | 'disc' | 'hatched';
+	type Kind = TileKind;
 	interface Tile {
 		x: number;
 		y: number;
@@ -91,6 +100,8 @@
 		fill: string;
 		/** Quarter turns, for the shapes that have an orientation. */
 		turn: number;
+		/** The element that draws it (`tile-shapes`). */
+		shape: TileShape;
 	}
 
 	/** Weighted so squares and quarters carry the picture, as in the mock. */
@@ -142,7 +153,9 @@
 				const fill = pick(fills);
 				const turn = Math.floor(next() * 4);
 				if (roll < shareAt(col, row) && !isCleared(col, row)) {
-					drawn.push({ x: col * U, y: row * U, kind, fill, turn });
+					const x = col * U;
+					const y = row * U;
+					drawn.push({ x, y, kind, fill, turn, shape: tileShape(kind, x, y) });
 				}
 			}
 		}
@@ -156,8 +169,7 @@
 	// differ, and the page tests hold a read-only render byte-identical.
 	const hatchId = $derived(`vit-hatch-${seed}`);
 
-	const rotate = (tile: Tile): string =>
-		tile.turn === 0 ? '' : `rotate(${tile.turn * 90} ${tile.x + U / 2} ${tile.y + U / 2})`;
+	const rotate = (tile: Tile): string => tileTurn(tile.turn, tile.x, tile.y);
 
 	/** How far in, from its place towards the centre, a tile is born. */
 	const BORN_IN = 0.4;
@@ -195,8 +207,13 @@
 	focusable="false"
 >
 	<defs>
-		<pattern id={hatchId} width="12" height="12" patternUnits="userSpaceOnUse">
-			<path d="M-3 3 L3 -3 M0 12 L12 0 M9 15 L15 9" stroke="var(--color-navy)" stroke-width="3" />
+		<pattern
+			id={hatchId}
+			width={TILE_HATCH.size}
+			height={TILE_HATCH.size}
+			patternUnits="userSpaceOnUse"
+		>
+			<path d={TILE_HATCH.d} stroke="var(--color-navy)" stroke-width={TILE_HATCH.strokeWidth} />
 		</pattern>
 	</defs>
 	<!-- The orientation is the group's, the hover transform the shape's: a CSS
@@ -213,24 +230,19 @@
 			transform={rotate(tile) || undefined}
 			style={`--tile-fill: ${tile.fill}; --tile-next: ${nextHue(tile.fill)}; --tile-hatch: url(#${hatchId})${arrivals[i] ?? ''}`}
 		>
-			{#if tile.kind === 'square'}
-				<rect class="shape" x={tile.x} y={tile.y} width={U} height={U} />
-			{:else if tile.kind === 'hatched'}
-				<rect class="shape hatch" x={tile.x} y={tile.y} width={U} height={U} />
-			{:else if tile.kind === 'disc'}
-				<circle class="shape" cx={tile.x + U / 2} cy={tile.y + U / 2} r={U / 2} />
-			{:else if tile.kind === 'quarter'}
-				<path
+			{#if tile.shape.tag === 'rect'}
+				<rect
 					class="shape"
-					d={`M${tile.x} ${tile.y} h${U} A${U} ${U} 0 0 1 ${tile.x} ${tile.y + U} Z`}
+					class:hatch={tile.shape.hatched}
+					x={tile.shape.x}
+					y={tile.shape.y}
+					width={tile.shape.size}
+					height={tile.shape.size}
 				/>
-			{:else if tile.kind === 'half'}
-				<path
-					class="shape"
-					d={`M${tile.x} ${tile.y + U / 2} A${U / 2} ${U / 2} 0 0 1 ${tile.x + U} ${tile.y + U / 2} Z`}
-				/>
+			{:else if tile.shape.tag === 'circle'}
+				<circle class="shape" cx={tile.shape.cx} cy={tile.shape.cy} r={tile.shape.r} />
 			{:else}
-				<path class="shape" d={`M${tile.x} ${tile.y} h${U} v${U} Z`} />
+				<path class="shape" d={tile.shape.d} />
 			{/if}
 			<rect class="cell" x={tile.x} y={tile.y} width={U} height={U} />
 		</g>
