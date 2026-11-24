@@ -121,6 +121,40 @@ labels always accompany the color), date, title, body, optional image and
 read-more (external URLs detected and rendered as bare anchors). Props:
 `milestone: MilestoneData`, `edit?: MilestoneEditMap` (`title`, `body`).
 
+## TimelineRail
+
+The /timeline page's drawing of the milestones: one vertical line, the
+entries on alternating sides of it, NEWEST first (it sorts — `timelineYears`
+— so a host loads one list for this and for `Timeline`), under a band per
+year. A band is a native `<details>` carrying `timelineYearId(year)`; the
+newest opens, `open="all"` opens every one, and a host that can add rows gets
+them all open. One column on a narrow screen, the rail at the left edge.
+Props: `milestones: MilestoneData[]`, `format?: 'expanded' | 'short'`,
+`open?: 'newest' | 'all'`, `editFor?`, `collection?` (add slot before each
+entry and at the end, removes; no reorder — the date is the order).
+
+## TimelineEntry
+
+One entry of the rail: the date at the precision the row knows
+(`formatDateAt`: «05/11/2026», «abril del 2026», «2025») and its place, the
+title in its kind's colour (`MILESTONE_KIND_COLOR`; the kind is also spelled
+out for assistive technology), the `ShapeMarker` of its area on the rail
+(`MILESTONE_CATEGORY_MARKER`). `expanded` adds the text, an `ImageCollage` of
+`imageUrls` and where it leads: an entry with a `project` offers «Go to the
+… project» (its `externalUrl`) and «behind the scenes» (its `storyPath`);
+any other keeps its `linkUrl` under `common_readMore`. `short` prints date
+and title only. Props: `milestone`, `side?`, `format?`,
+`edit?: MilestoneEditMap` (`title`, `body`, `location` inline; `occurredOn`,
+`datePrecision`, `kind`, `category`, `project`, `linkUrl`, `image`, `status`
+in the panel — `project`'s `options` are the host's).
+
+## YearScrubber
+
+The rail in miniature: `years: { year, count }[]` as in-page links to the
+bands, a dot per entry (eight at most), `aria-current` on the year in view.
+Following a link opens the band it lands on. `label` names the navigation.
+Where it stands is the parent's layout.
+
 ## TeamMemberCard
 
 Portrait, name, role, optional bio. `variant: 'featured' | 'board'`.
@@ -224,7 +258,7 @@ Props: `value: SortDirection`, `onchange(value)`.
 
 ## Pages
 
-The nine website pages, as modules: a route file becomes one tag over the
+The ten website pages, as modules: a route file becomes one tag over the
 site's read projection, and a CMS opens the same tag with an `edit` map. Each
 module wraps its content in `PageShell` (so it owns the browser title), reads
 its interface wording from `UiMessages`, and renders the site's markup
@@ -237,6 +271,7 @@ byte-for-byte when no `edit` is passed and the provider has no `messageEdit`
 | `WhoWeArePage`     | `content`, `featured` (as `TeamFigureField`), `board`, `collaborators` | —                                                                                                                                          | `WhoWeArePageEdit { copy?, memberFor?, collaboratorFor?, collaborators?, members?: CollectionRef }` |
 | `WhatWeDoPage`     | `content`, `latest?` (null = no showcase), `collaborations`, `passion` | —                                                                                                                                          | `WhatWeDoPageEdit { copy?, projectFor? }`                                                           |
 | `GetInvolvedPage`  | `content`, `jobs`                                                      | `form: ContactFormInstance` (preflighted, or the testing mock)                                                                             | `GetInvolvedPageEdit { copy?, jobFor?, jobs?: CollectionRef }`                                      |
+| `TimelinePage`     | `content: PageCopy<'timeline'>`, `milestones`                          | `query: { kind, category, format }` (server-parsed), `replaceUrl(path)`                                                                    |
 | `TransparencyPage` | `content`, `milestones`                                                | `query: { q, category }` (server-parsed), `replaceUrl(path)`                                                                               | `TransparencyPageEdit { copy?, milestoneFor?, milestones?: CollectionRef }`                         |
 | `LegalPage`        | `content: PageCopy<'legal'>`                                           | —                                                                                                                                          | `LegalPageEdit { copy? }`                                                                           |
 | `WeekliesPage`     | `content`, `themes: ThemeData[]`, `server: WeeklyListServerData`       | `fetchPage`, `replaceUrl(path)` — see `createWeeklyList`                                                                                   | `WeekliesPageEdit { copy?, weeklyFor?, themeFor? }`                                                 |

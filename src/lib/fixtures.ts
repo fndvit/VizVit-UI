@@ -172,6 +172,73 @@ export const sampleMilestones: MilestoneData[] = [
 	}
 ];
 
+/**
+ * The /timeline rail's set: three years, the three kinds and one entry with
+ * none, a place, a month-only and a year-only date, and one entry about a
+ * project (both of its links) beside one with a plain `linkUrl`.
+ */
+export const sampleTimeline: MilestoneData[] = [
+	{
+		id: 11,
+		occurredOn: '2026-11-05',
+		category: 'education',
+		kind: 'appearance',
+		location: 'Bolonya, Itàlia',
+		title: 'Xerrada a Visualizing Climate 2026',
+		body: 'Vam explicar la col·laboració amb l’Air Quality Life Index.',
+		imageUrls: ['/images/placeholders/photo-strip.svg', '/images/placeholders/square.svg'],
+		linkUrl: 'https://example.org/visualizing-climate'
+	},
+	{
+		id: 12,
+		occurredOn: '2026-10-28',
+		category: 'lab',
+		kind: 'passion',
+		title: 'TresCincuenta.es',
+		body: 'El repartiment dels escons, província a província.',
+		imageUrls: ['/images/placeholders/square.svg'],
+		linkUrl: null,
+		project: {
+			id: 3,
+			title: 'TresCincuenta',
+			externalUrl: 'https://trescincuenta.example.org',
+			storyPath: '/what-we-do/trescincuenta'
+		}
+	},
+	{
+		id: 13,
+		occurredOn: '2026-04-01',
+		datePrecision: 'month',
+		category: 'tools',
+		kind: 'collaboration',
+		title: 'Climate Disclosure Explorer',
+		body: null,
+		imageUrls: [],
+		linkUrl: null
+	},
+	{
+		id: 14,
+		occurredOn: '2025-01-01',
+		datePrecision: 'year',
+		category: 'education',
+		kind: 'appearance',
+		location: 'Barcelona',
+		title: 'Hackathon: humans in the loop',
+		body: null,
+		imageUrls: [],
+		linkUrl: null
+	},
+	{
+		id: 15,
+		occurredOn: '2024-02-12',
+		category: 'foundation',
+		title: 'Neix la Fundació VIT',
+		body: 'Es constitueix la fundació.',
+		imageUrls: [],
+		linkUrl: null
+	}
+];
+
 /** The home timeline's three areas, with the collage sizes the mock shows. */
 export const sampleAreas: TimelineAreaData[] = [
 	{

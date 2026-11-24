@@ -14,8 +14,19 @@
 	export interface MilestoneEditMap {
 		title?: EditDescriptor;
 		body?: EditDescriptor;
+		/** The place, inline — only the /timeline rail (`TimelineEntry`) draws it. */
+		location?: EditDescriptor;
 		occurredOn?: PropertyDescriptor;
 		category?: PropertyDescriptor;
+		/**
+		 * The rail's three: the kind (a select over `MILESTONE_KINDS`, nullable),
+		 * how much of the date is known (`DATE_PRECISIONS`), and the project the
+		 * entry is about — a select whose `options` are the HOST's (one per
+		 * project, valued by its id), nullable. The card ignores all three.
+		 */
+		kind?: PropertyDescriptor;
+		datePrecision?: PropertyDescriptor;
+		project?: PropertyDescriptor;
 		linkUrl?: PropertyDescriptor;
 		image?: PropertyDescriptor;
 		/** Editorial-state `flag` row; on while the milestone is not a draft. */

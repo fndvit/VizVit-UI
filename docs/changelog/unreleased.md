@@ -54,7 +54,53 @@ draft?, label, marker, title, body, highlight, href }`. `marker` is a
   status in the panel) through `editFor`, add slot and removes through
   `collection`.
 
+- **The /timeline page** (`./content`) — the foundation's history on a
+  vertical rail:
+  - **`TimelinePage`** — the page module: `content: PageCopy<'timeline'>`,
+    `milestones`, `query: { kind, category, format }` (server-parsed),
+    `replaceUrl(path)`, `edit?: TimelinePageEdit` (`copy`, `milestoneFor`,
+    `milestones`). A chip per kind, the Expanded / Short switch
+    (`SegmentedToggle`), the rail and the year scrubber. An area link's
+    `?category=` shows as a pressed chip that clears it.
+  - **`TimelineRail`** — the rail: newest first, a `<details>` band per year
+    (the newest open; `open="all"` for every one), entries on alternating
+    sides, one column when narrow; `format`, `editFor`, `collection`.
+  - **`TimelineEntry`** — one entry: date at its precision · place, the title
+    in its kind's colour, a `ShapeMarker` for its area on the rail, and in
+    `expanded` its text, an `ImageCollage` and its links.
+  - **`YearScrubber`** — the rail's years as in-page links with a dot per
+    entry; follows the reader and opens the band a link lands on.
+- **Timeline vocabulary and URL contract** on `./content` and `./contract`:
+  `MILESTONE_KINDS` (`collaboration`, `passion`, `appearance`),
+  `DATE_PRECISIONS` (`day`, `month`, `year`), the types `MilestoneKind`,
+  `DatePrecision`, `MilestoneProjectLink`; `TIMELINE_PATH`,
+  `TIMELINE_PARAMS`, `TIMELINE_FORMATS`, `TIMELINE_DEFAULT_FORMAT`,
+  `timelineHref(filters, base?)`, `TimelineFilters`, `TimelineFormat`.
+- **`MilestoneData`** gains four OPTIONAL fields the rail reads: `kind`,
+  `location`, `datePrecision`, `project` (`{ id, title, externalUrl,
+storyPath }`, resolved by the host). `MilestoneEditMap` gains `location`
+  (inline) and `kind`, `datePrecision`, `project` (panel rows).
+- **Helpers** on `./content`: `MILESTONE_KIND_COLOR`,
+  `MILESTONE_CATEGORY_MARKER`, `milestoneKindLabel`, `matchesTimelineFilter`,
+  `timelineYears`, `timelineYearId`, `formatDateAt(iso, precision, locale)`.
+
 ## Changed
+
+- **`PAGE_COPY_KEYS` gains the page `timeline`** (`['heading']`). ⚠ A host
+  with a map over `PageId` — the site's seed, the CMS's page labels and copy
+  formats — must add it.
+- **Nine new REQUIRED `UiMessages` keys**: `milestone_kind_collaboration`,
+  `milestone_kind_passion`, `milestone_kind_appearance`,
+  `timeline_formatLabel`, `timeline_formatExpanded`, `timeline_formatShort`,
+  `timeline_yearsLabel`, `timeline_goToProject({ project })`,
+  `timeline_behindTheScenes`. ⚠ `messages` is all-or-nothing: a host's
+  catalog must carry them.
+- **An area's «To our … timeline» link goes to /timeline.**
+  `areaDestination` builds it with `timelineHref`, and the default
+  `common_seeAllHref` is `/timeline` (it was `/transparency`). The param is
+  still `category`, so a host that keeps its own `common_seeAllHref` row
+  only has to point it at the new page. `transparencyHref` and
+  `TransparencyPage` are unchanged.
 
 - **`EditableEntity` gains `'page_items'`.** A host with an exhaustive map
   over the union (the CMS's editable-fields whitelist) must add the member.

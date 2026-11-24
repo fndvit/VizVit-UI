@@ -73,7 +73,7 @@ describe('the live edit chrome', () => {
 
 	it('is fenced by gates the renderers DO reach — so the walk is seeing imports', () => {
 		const pages = RENDERERS.filter((file) => file.includes('/components/pages/'));
-		expect(pages.length).toBe(9);
+		expect(pages.length).toBe(10);
 		for (const page of pages) {
 			expect(importGraph(page), relative(LIB_ROOT, page)).toContain('edit/Editable.svelte');
 		}
