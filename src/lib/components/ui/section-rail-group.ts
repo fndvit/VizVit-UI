@@ -283,7 +283,10 @@ export class SectionRailGroup {
 			const size = parseFloat(style.fontSize) || 16;
 			const geometry: RibbonGeometry = {
 				heading: { x: own.ink.left, foot: own.ink.top - ribbon.inset + ribbon.height },
-				rail: own.rail,
+				// The label hangs a line's height under the pin line: the title's
+				// line then comes to rest exactly a radius above the label, clear
+				// of the header, with no last rise to make once it has poured.
+				rail: { x: own.rail.x, top: own.rail.top + ribbon.height },
 				height: ribbon.height,
 				light: ribbon.lightAdvance,
 				bold: ribbon.boldAdvance,

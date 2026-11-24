@@ -9,7 +9,6 @@ import {
 	glide,
 	railLabel,
 	railProgress,
-	bend,
 	ribbonPoses,
 	roadPoint,
 	type RibbonGeometry
@@ -126,16 +125,6 @@ describe('roadPoint', () => {
 	});
 });
 
-describe('bend', () => {
-	it('the corner is sharp while nothing rounds it, opens, and stays open', () => {
-		expect(bend(0)).toBe(0);
-		expect(bend(0.25)).toBe(1);
-		expect(bend(1)).toBe(1);
-		const values = STEPS.map(bend);
-		expect([...values].sort((a, b) => a - b)).toEqual(values);
-	});
-});
-
 describe('ribbonPoses', () => {
 	const light = [26, 20, 14, 10, 20, 22, 12, 12, 22, 20, 22, 14, 22, 14, 12, 22, 20, 18];
 	const bold = light.map((advance) => advance * 1.08);
@@ -163,6 +152,23 @@ describe('ribbonPoses', () => {
 	});
 	const offsets = (advances: readonly number[]): number[] =>
 		advances.map((_, at) => advances.slice(0, at).reduce((sum, advance) => sum + advance, 0));
+
+	it('a letter still lying on the line only ever flows left', () => {
+		const STEP = 0.005;
+		let before = ribbonPoses(during(0), 0);
+		for (let p = STEP; p <= 1 + 1e-9; p += STEP) {
+			const at = Math.min(p, 1);
+			const now = ribbonPoses(during(at), at);
+			now.forEach((pose, index) => {
+				if (pose.angle === 0 && before[index].angle === 0) {
+					expect(pose.x, `letter ${index} at ${at.toFixed(3)}`).toBeLessThanOrEqual(
+						before[index].x + 1e-9
+					);
+				}
+			});
+			before = now;
+		}
+	});
 
 	it('once a letter stands upright on the rail it never moves sideways again', () => {
 		const STEP = 0.01;
@@ -247,7 +253,7 @@ describe('ribbonPoses', () => {
 		});
 	});
 
-	it('stays in its own room: the margin a radius out, the line, the rail — and no letter’s box ever rises above the corner’s last place', () => {
+	it('stays in its own room: the line, the rail — and no letter’s foot ever rises above the line’s last place', () => {
 		const { length, foot } = railLabel(geometry);
 		const last = foot - length - geometry.radius;
 		const width = light.reduce((sum, advance) => sum + advance, 0);
@@ -255,14 +261,11 @@ describe('ribbonPoses', () => {
 			// As the scroll has it, and with the heading long gone (a fast scroll).
 			for (const now of [during(p), { ...geometry, heading: { x: 136, foot: -400 } }]) {
 				for (const pose of ribbonPoses(now, p)) {
-					expect(pose.x).toBeGreaterThanOrEqual(136 - geometry.radius - 1e-9);
+					// Hardly out in the margin: a letter rounding the bend leans a few px left of the heading's start, no more.
+					expect(pose.x).toBeGreaterThanOrEqual(136 - geometry.radius * 0.1);
 					expect(pose.x).toBeLessThanOrEqual(upright + geometry.radius + width);
 					// The feet never above the corner's last place…
 					expect(pose.y).toBeGreaterThanOrEqual(last - 1e-9);
-					// …and a letter still lying level has its whole box below it.
-					if (pose.angle === 0 && pose.scale === 1) {
-						expect(pose.y - HEIGHT).toBeGreaterThanOrEqual(last - 1e-9);
-					}
 				}
 			}
 		}

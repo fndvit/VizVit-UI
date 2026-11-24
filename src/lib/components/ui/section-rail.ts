@@ -135,26 +135,6 @@ export interface RibbonGeometry {
 	floor: number;
 }
 
-/**
- * The bend OPENS as the title sets out — the corner is sharp while nothing
- * rounds it — and stays open: a bend that closed under the last letters
- * would flip them. The road's upright leg takes its place — the rail's own
- * x — WHILE the bend opens, when the title is still on its line: once a
- * letter stands on the rail it does not move sideways again. (It used to be
- * drawn in by a radius as the last letters went, and the whole label slid.)
- */
-const BEND_OPENS = 0.25;
-
-/** The bend's radius at progress `p`, as a share of its full one. */
-export const bend = (p: number): number => ease(span(p, 0, BEND_OPENS));
-
-/**
- * From where in the travel the corner leaves the heading's line for its last
- * place — late, once the title has all but poured, so no letter still lying
- * on the line is carried up with it.
- */
-const CORNER_SETTLES = 0.82;
-
 /** The label's length on the rail, and where its foot stands. */
 export function railLabel(geometry: RibbonGeometry): { length: number; foot: number } {
 	const length = geometry.bold.reduce((sum, advance) => sum + advance, 0) * geometry.railScale;
@@ -173,35 +153,46 @@ export function railLabel(geometry: RibbonGeometry): { length: number; foot: num
  *
  * A pose is the letter's bottom-left corner, its turn and its scale about
  * it. At 0 the chain is the heading, letter for letter; at 1 it is the label,
- * upright under the pin line, its left edge at the rail's x. The corner follows the
- * heading's line while the title pours round it, and moves to its last place
- * — a radius above the label's top — as the last letters go.
+ * upright under the pin line, its left edge at the rail's x.
+ *
+ * NOTHING in it turns back on itself. A letter flows left along the line,
+ * rounds the bend and goes down — and once upright it does not move sideways
+ * again. The bend has one radius from first to last. Its corner starts where
+ * the heading does and takes its last place (a radius right of the rail) AS
+ * THE FIRST LETTER ROUNDS IT, in step with that letter's own turn — never on
+ * a clock of its own — slowly enough that the letters still on the line keep
+ * flowing left throughout. And the line the title lies on rises from the
+ * heading's to its last place over the WHOLE travel, on the chain's easing. (The bend used to open, the road to be drawn in
+ * and the corner to jump up at the end: three motions with their own clocks,
+ * which read as a bounce.)
  */
 export function ribbonPoses(geometry: RibbonGeometry, p: number): GlyphPose[] {
 	const progress = clamp01(p);
 	const drawn = ease(progress);
 	const { length, foot } = railLabel(geometry);
-	const radius = geometry.radius * bend(progress);
+	const radius = geometry.radius;
 	const arc = (Math.PI / 2) * radius;
 	// Where the letters' feet stand on the rail: the label's left edge plus
 	// its own thickness, for upright they lean left of their feet.
 	const upright = geometry.rail.x + geometry.height * geometry.railScale;
-	// The corner's last place: a radius above the label's top and, the road
-	// drawn in, a radius right of where the feet stand.
-	const last = foot - length - geometry.radius;
-	// Until then it follows the heading's line — and is never so high that
-	// a letter lying on it would rise above the corner's last place.
-	const line = Math.max(geometry.heading.foot, last + geometry.height);
+	// Where the line ends and the bend begins: the heading's own start, or
+	// the rail when the heading stands right of it.
 	const open = Math.min(geometry.heading.x, upright);
+	// The line's height: the heading's at the start, a radius above the
+	// label's top at the end — and never above that, however far a fast
+	// scroll has taken the heading while the drawing still glides.
+	const last = foot - length - radius;
+	let u = lerp(geometry.heading.x - open, -arc - length, drawn);
+	// How far the chain's head has come round: the corner moves over with it.
+	const headRound = progress >= 1 ? 1 : span(-u, 0, arc);
 	const corner = {
-		x: lerp(open, upright + geometry.radius, bend(progress)),
-		y: lerp(line, last, ease(span(progress, CORNER_SETTLES, 1)))
+		x: lerp(open, upright + radius, headRound),
+		y: lerp(Math.max(geometry.heading.foot, last), last, drawn)
 	};
 
-	let u = lerp(geometry.heading.x - open, -arc - length, drawn);
 	return geometry.light.map((light, at) => {
 		// How far round the bend this letter is; at rest on the rail, all the way.
-		const round = progress >= 1 ? 1 : arc > 0 ? span(-u, 0, arc) : 0;
+		const round = progress >= 1 ? 1 : span(-u, 0, arc);
 		const turned = ease(round);
 		const place = roadPoint(u, radius, corner);
 		u += lerp(light, geometry.bold[at] * geometry.railScale, turned);
