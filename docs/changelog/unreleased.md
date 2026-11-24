@@ -8,6 +8,10 @@ renamed to its version and a new, empty one takes its place — see
 
 ## Added
 
+- **`ContactPage`** (`./content`) — the contact form's own page: heading,
+  intro and `ContactForm`, from the `contact_heading` / `contact_intro`
+  blocks of the `get-involved` page. The site serves it at
+  `/get-involved/contact`.
 - **Seven primitives for the site's redesign** (`./primitives`), none of them
   content, so none needs a CMS format:
   - **`VerticalLabel`** — a short label set on its side, upper-case by
@@ -147,8 +151,28 @@ storyPath }`, resolved by the host). `MilestoneEditMap` gains `location`
   exported; no page module reads them any more.
 - **`CollaboratorList`** reads «**Name** in Project» (it was «Name ·
   Affiliation»), smaller, the link underlined in the text's own colour.
+- **`GetInvolvedPage` is recomposed to the redesign, and its props change**
+  (a coordinated break for both hosts). It takes `content`, `items`
+  (`{ services, actions }`, the page's `page_items` by section), `media`
+  (`PageMedia<'get-involved'>`) and `jobs` — and no `form`: the contact form
+  moved to `ContactPage`. It renders the services as a `FeatureList` rail
+  laid off the grid, the gallery as an `ImageCollage`, «Love what we do?»
+  with the actions as links, the page's `PageDecor`, and the careers band
+  only while there is an opening (an editor always gets it, for its add
+  slot). The page's `h1` is `services_heading`. `GetInvolvedPageEdit` gains
+  `itemFor`, `services` and `actions`.
+- **`PAGE_COPY_KEYS['get-involved']`** is now `services_heading`,
+  `services_intro`, `support_heading`, `support_body`, `careers_heading`,
+  `careers_intro`, `contact_heading`, `contact_intro`. Retired: the five
+  `reason_*` keys, `funding_heading`, `funding_body` — a host deletes those
+  `page_content` rows and adds the four new ones.
 - **`EditableEntity` gains `'page_items'`.** A host with an exhaustive map
   over the union (the CMS's editable-fields whitelist) must add the member.
 - **`PageItemData.marker`** is `ShapeMarkerName | null`.
 - **`TileMosaic`** draws its tiles from `components/ui/tile-shapes.ts`, the
   geometry it now shares with `ShapeMarker`. Its markup is unchanged.
+
+## Removed
+
+- **`GET_INVOLVED_REASON_KEYS`** (from `./content` and `./contract`): the
+  reasons are gone; the services that replace them are `page_items` rows.

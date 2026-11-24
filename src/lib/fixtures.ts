@@ -1,13 +1,7 @@
 // Sample domain data for stories AND component tests — excluded from the
 // published tarball. Shared so a shape change breaks one fixture, not one per
 // consumer.
-import {
-	GET_INVOLVED_REASON_KEYS,
-	PAGE_COPY_KEYS,
-	type PageCopy,
-	type PageId,
-	type PageMedia
-} from './content/pages.js';
+import { PAGE_COPY_KEYS, type PageCopy, type PageId, type PageMedia } from './content/pages.js';
 import type {
 	CollaboratorData,
 	CommentThreadData,
@@ -336,9 +330,6 @@ export function samplePageCopy<P extends PageId>(page: P): PageCopy<P> {
 		PAGE_COPY_KEYS[page].map((key: string) => [key, `Copy ${page} ${key}`])
 	) as PageCopy<P>;
 }
-
-/** The get-involved reasons as the copy fixture words them, in declared order. */
-export const sampleReasons = GET_INVOLVED_REASON_KEYS.map((key) => `Copy get-involved ${key}`);
 
 export const sampleProjectArticle: ProjectArticleData = {
 	...sampleProject,
