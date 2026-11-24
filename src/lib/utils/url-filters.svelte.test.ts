@@ -1,6 +1,6 @@
 import { flushSync } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
-import { transparencyHref } from './milestone-list-contract.js';
+import { buildQueryString } from './paths.js';
 import { createUrlFilters } from './url-filters.svelte.js';
 
 /**
@@ -25,7 +25,8 @@ function setup(options: { onChange?: () => void } = {}) {
 	const stop = $effect.root(() => {
 		filters = createUrlFilters<Filters>({
 			initial: () => server,
-			href: (values) => transparencyHref(values),
+			href: (values) =>
+				`/transparency${buildQueryString({ q: values.q || null, category: values.category })}`,
 			onChange: options.onChange,
 			replaceUrl: (path) => urls.push(path)
 		});

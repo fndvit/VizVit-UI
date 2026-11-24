@@ -134,12 +134,7 @@ export {
 	weekliesHref
 } from './utils/weekly-list-contract.js';
 export { MEDIA_PREFIX, foldMediaUrl, resolveMediaReference } from './utils/media-reference.js';
-export {
-	MILESTONE_LIST_PARAMS,
-	TRANSPARENCY_PATH,
-	transparencyHref
-} from './utils/milestone-list-contract.js';
-export type { MilestoneListFilters } from './utils/milestone-list-contract.js';
+export { MILESTONE_LIST_PARAMS, TRANSPARENCY_PATH } from './utils/milestone-list-contract.js';
 // The /timeline page's URL contract and the two vocabularies its rows store
 // (the kind, how much of the date is known) — what a host's query schema, zod
 // enums and CHECK constraints derive from.
@@ -170,6 +165,10 @@ export type { CopyEditFor, CopyKey, PageCopy, PageId } from './content/pages.js'
 export { PAGE_ITEM_SECTIONS, PAGE_MEDIA_KEYS } from './content/pages.js';
 export type { ItemPageId, ItemSection, MediaKey, MediaPageId, PageMedia } from './content/pages.js';
 export type { PageItemData, PictureData } from './content/types.js';
+// /transparency's public documents: the category vocabulary a host's CHECK
+// and a CMS's select derive from, and the shape a repository answers.
+export { DOCUMENT_CATEGORIES } from './content/types.js';
+export type { DocumentCategory, DocumentData } from './content/types.js';
 // What /what-we-do shows of the projects: the counts, the «See all»
 // destinations and the grouping a host's load applies to its one query.
 export { PROJECT_SEE_ALL_HREF, WHAT_WE_DO_SHOWN, projectGroups } from './content/projects.js';

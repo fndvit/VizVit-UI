@@ -7,7 +7,7 @@ export interface UrlFiltersConfig<T extends Record<string, unknown>> {
 	initial: () => T;
 	/**
 	 * The URL for a set of values — the list's own contract builder
-	 * (`weekliesHref`, `transparencyHref`), so the params have one spelling
+	 * (`weekliesHref`, `timelineHref`), so the params have one spelling
 	 * and this module never learns a path.
 	 */
 	href: (values: T) => string;

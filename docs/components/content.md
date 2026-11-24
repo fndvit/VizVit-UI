@@ -274,6 +274,27 @@ Open roles with empty-state and newsletter nudge copy from `UiMessages`.
 Props: `jobs: JobOpeningData[]`, `editFor?: (job) => JobEditMap`
 (`title`, `description`).
 
+## DocumentList
+
+/transparency's «Financial reports»: the website's `documents` as one
+labelled column per category (`DOCUMENT_CATEGORIES`: agreement, grant,
+contract), set at three heights, one column on a narrow screen. A line with a
+`url` is an outbound link to the file; one without is its title. A category
+with no document is not drawn for a reader. Props: `documents:
+DocumentData[]`, `editFor?: (document) => DocumentEditMap` (`title` inline;
+`category`, `url`, `signedOn`, `status` in the panel; `record`),
+`collection?: CollectionRef` — each column's add slot uses it scoped by its
+category (`{ entity: 'documents', scope: 'grant' }`).
+
+## AreaList
+
+The `timeline_areas` rows as a row of small blocks — a shape, the name, the
+paragraph, the link to that area's history — for /transparency. The shape is
+derived from the area's category (`areaMarker`; a free section takes
+`AREA_DEFAULT_MARKER`), never stored. Props: `areas: TimelineAreaData[]`,
+`areaHref: (area) => string | null`, `label?`, `editFor?: (area) =>
+TimelineAreaEditMap`, `collection?: CollectionRef`.
+
 ## FeatureList
 
 One of a page's lists of small blocks — the website's `page_items` of one
@@ -316,19 +337,19 @@ its interface wording from `UiMessages`, and renders the site's markup
 byte-for-byte when no `edit` is passed and the provider has no `messageEdit`
 — the inert `Editable`/`EditFrame`/`ActionLabel` path adds nothing.
 
-| Module             | Data props (the site's `+page.server.ts` shape)                                                                                                           | Host adapters                                                                                                                              | `edit?`                                                                                                                                       |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `HomePage`         | `content: PageCopy<'home'>`, `areas`, `themes`                                                                                                            | `onsearch(query)` — the host navigates to its /weeklies; `timelineMotion?`, `timelineEntry?`, `timelineExit?` (each `'swipe' \| 'scroll'`) | `HomePageEdit { copy?, areaFor?, areas? (collection), themeFor? }`                                                                            |
-| `WhoWeArePage`     | `content`, `media` (`PageMedia<'who-we-are'>`), `featured` (portraits on `TeamFigureField`'s canvas), `board` (portraits in a `Scatter`), `collaborators` | —                                                                                                                                          | `WhoWeArePageEdit { copy?, memberFor?, collaboratorFor?, collaborators?, members?: CollectionRef }`                                           |
-| `WhatWeDoPage`     | `content`, `latest?` (null = no showcase), `collaborations`, `passion`                                                                                    | —                                                                                                                                          | `WhatWeDoPageEdit { copy?, projectFor? }`                                                                                                     |
-| `GetInvolvedPage`  | `content`, `items: { services, actions }` (`PageItemData[]` each), `media: PageMedia<'get-involved'>`, `jobs`                                             | —                                                                                                                                          | `GetInvolvedPageEdit { copy?, itemFor?, services?, actions?, jobFor?, jobs? }` (the three last-named pairs' collections are `CollectionRef`s) |
+| Module             | Data props (the site's `+page.server.ts` shape)                                                                                                           | Host adapters                                                                                                                              | `edit?`                                                                                                                                                           |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HomePage`         | `content: PageCopy<'home'>`, `areas`, `themes`                                                                                                            | `onsearch(query)` — the host navigates to its /weeklies; `timelineMotion?`, `timelineEntry?`, `timelineExit?` (each `'swipe' \| 'scroll'`) | `HomePageEdit { copy?, areaFor?, areas? (collection), themeFor? }`                                                                                                |
+| `WhoWeArePage`     | `content`, `media` (`PageMedia<'who-we-are'>`), `featured` (portraits on `TeamFigureField`'s canvas), `board` (portraits in a `Scatter`), `collaborators` | —                                                                                                                                          | `WhoWeArePageEdit { copy?, memberFor?, collaboratorFor?, collaborators?, members?: CollectionRef }`                                                               |
+| `WhatWeDoPage`     | `content`, `latest?` (null = no showcase), `collaborations`, `passion`                                                                                    | —                                                                                                                                          | `WhatWeDoPageEdit { copy?, projectFor? }`                                                                                                                         |
+| `GetInvolvedPage`  | `content`, `items: { services, actions }` (`PageItemData[]` each), `media: PageMedia<'get-involved'>`, `jobs`                                             | —                                                                                                                                          | `GetInvolvedPageEdit { copy?, itemFor?, services?, actions?, jobFor?, jobs? }` (the three last-named pairs' collections are `CollectionRef`s)                     |
 | `TimelinePage`     | `content: PageCopy<'timeline'>`, `milestones`                                                                                                             | `query: { kind, category, format }` (server-parsed), `replaceUrl(path)`                                                                    |
-| `ContactPage`      | `content` (its `contact_heading`, `contact_intro`)                                                                                                        | `form: ContactFormInstance` (preflighted, or the testing mock)                                                                             | `ContactPageEdit { copy? }`                                                                                                                   |
-| `TransparencyPage` | `content`, `milestones`                                                                                                                                   | `query: { q, category }` (server-parsed), `replaceUrl(path)`                                                                               | `TransparencyPageEdit { copy?, milestoneFor?, milestones?: CollectionRef }`                                                                   |
-| `LegalPage`        | `content: PageCopy<'legal'>`                                                                                                                              | —                                                                                                                                          | `LegalPageEdit { copy? }`                                                                                                                     |
-| `WeekliesPage`     | `content`, `themes: ThemeData[]`, `server: WeeklyListServerData`                                                                                          | `fetchPage`, `replaceUrl(path)` — see `createWeeklyList`                                                                                   | `WeekliesPageEdit { copy?, weeklyFor?, themeFor? }`                                                                                           |
-| `ProjectPage`      | `project: ProjectArticleData`                                                                                                                             | —                                                                                                                                          | `ArticleEdit { title?, excerpt?, body? }`                                                                                                     |
-| `WeeklyPage`       | `weekly: WeeklyArticleData`, `related`, `comments`, `reactions`                                                                                           | `isLoggedIn`, `commentForm`, `replyFormFor`, `reactionForms`                                                                               | `ArticleEdit`                                                                                                                                 |
+| `ContactPage`      | `content` (its `contact_heading`, `contact_intro`)                                                                                                        | `form: ContactFormInstance` (preflighted, or the testing mock)                                                                             | `ContactPageEdit { copy? }`                                                                                                                                       |
+| `TransparencyPage` | `content`, `items: { mission, statutes, reports }` (`PageItemData[]` each), `areas: TimelineAreaData[]`, `documents: DocumentData[]`                      | —                                                                                                                                          | `TransparencyPageEdit { copy?, itemFor?, mission?, statutes?, reports?, areaFor?, areas?, documentFor?, documents? }` (the five collections are `CollectionRef`s) |
+| `LegalPage`        | `content: PageCopy<'legal'>`                                                                                                                              | —                                                                                                                                          | `LegalPageEdit { copy? }`                                                                                                                                         |
+| `WeekliesPage`     | `content`, `themes: ThemeData[]`, `server: WeeklyListServerData`                                                                                          | `fetchPage`, `replaceUrl(path)` — see `createWeeklyList`                                                                                   | `WeekliesPageEdit { copy?, weeklyFor?, themeFor? }`                                                                                                               |
+| `ProjectPage`      | `project: ProjectArticleData`                                                                                                                             | —                                                                                                                                          | `ArticleEdit { title?, excerpt?, body? }`                                                                                                                         |
+| `WeeklyPage`       | `weekly: WeeklyArticleData`, `related`, `comments`, `reactions`                                                                                           | `isLoggedIn`, `commentForm`, `replyFormFor`, `reactionForms`                                                                               | `ArticleEdit`                                                                                                                                                     |
 
 The page-copy vocabulary — `PAGE_COPY_KEYS` (which section keys each page
 reads; `get-involved` also carries the two blocks of its contact sub-page), and the types
@@ -348,7 +369,7 @@ components that render them arrive with the redesigned pages):
 { url, href, label }` is the picture `ImageCollage` takes;
   `TimelineAreaImage` is the same type under its first name.
 - **Page items** — `PAGE_ITEM_SECTIONS` (which lists a page has:
-  `transparency: ['mission', 'actions']`, `get-involved: ['services',
+  `transparency: ['mission', 'statutes', 'reports']`, `get-involved: ['services',
 'actions']`), with `ItemPageId`, `ItemSection<P>` and `PageItemData { id,
 draft?, label, marker, title, body, highlight, href }` — one item of a
   list an editor grows. `marker` is a shape's name, a plain `string | null`
@@ -373,8 +394,8 @@ that prefix ONCE, in `href`, and never wraps `hrefFor` itself.
 `renderBody` (the rich-text block parser), `renderInline` / `plainInline`
 (its `**strong**` runs, and the text without them), `formatDate` / `yearOf`,
 `MILESTONE_CATEGORY_COLOR` / `milestoneCategoryLabel(category, messages)` /
-`matchesMilestoneFilter(milestone, { q, category })` (the transparency page's
-client-side predicate), `contactCategoryLabel(category, messages)`,
+`areaMarker(area)` (the tile an area wears where it is listed),
+`documentCategoryLabel(category, messages)` / `documentGroups(documents)`, `contactCategoryLabel(category, messages)`,
 `REACTIONS`, `CONTACT_CATEGORIES`, `PAGE_COPY_KEYS`
 (the page-copy vocabulary the page modules index by).
 

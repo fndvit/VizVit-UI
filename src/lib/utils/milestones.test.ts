@@ -1,73 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { MilestoneCategory } from '../content/types.js';
 import { MILESTONE_CATEGORIES, MILESTONE_KINDS } from '../content/types.js';
 import { isShapeMarker } from '../components/ui/tile-shapes.js';
 import {
+	AREA_DEFAULT_MARKER,
 	MILESTONE_CATEGORY_MARKER,
 	MILESTONE_KIND_COLOR,
-	matchesMilestoneFilter,
+	areaMarker,
 	matchesTimelineFilter,
 	timelineYears
 } from './milestones.js';
-
-/**
- * The transparency page filters its timeline in the browser (a deliberate
- * choice: the volume is small). The predicate used to live inside the page's
- * $derived, closing over `data`, so this branching had no test at all.
- */
-const milestone = (
-	overrides: Partial<{ title: string; body: string | null; category: MilestoneCategory }> = {}
-) => ({
-	title: 'Obertura del laboratori',
-	body: 'Hem obert el laboratori a Barcelona.',
-	category: 'lab' as MilestoneCategory,
-	...overrides
-});
-
-describe('matchesMilestoneFilter', () => {
-	const noFilter = { q: '', category: null };
-
-	it('keeps everything when nothing is filtered', () => {
-		expect(matchesMilestoneFilter(milestone(), noFilter)).toBe(true);
-	});
-
-	it('drops entries in another category', () => {
-		expect(matchesMilestoneFilter(milestone(), { q: '', category: 'press' })).toBe(false);
-		expect(matchesMilestoneFilter(milestone(), { q: '', category: 'lab' })).toBe(true);
-	});
-
-	it('matches a substring of the title, case-insensitively', () => {
-		expect(matchesMilestoneFilter(milestone(), { q: 'LABORATORI', category: null })).toBe(true);
-		expect(matchesMilestoneFilter(milestone(), { q: 'laborat', category: null })).toBe(true);
-	});
-
-	it('matches the body as well as the title', () => {
-		expect(matchesMilestoneFilter(milestone(), { q: 'Barcelona', category: null })).toBe(true);
-	});
-
-	it('survives a null body', () => {
-		expect(
-			matchesMilestoneFilter(milestone({ body: null }), { q: 'Barcelona', category: null })
-		).toBe(false);
-		expect(
-			matchesMilestoneFilter(milestone({ body: null }), { q: 'laboratori', category: null })
-		).toBe(true);
-	});
-
-	it('treats a whitespace-only query as no query', () => {
-		// SearchInput trims before reporting, but the URL can carry anything.
-		expect(matchesMilestoneFilter(milestone(), { q: '   ', category: null })).toBe(true);
-	});
-
-	it('requires both the category and the query to match', () => {
-		expect(matchesMilestoneFilter(milestone(), { q: 'laboratori', category: 'press' })).toBe(false);
-		expect(matchesMilestoneFilter(milestone(), { q: 'laboratori', category: 'lab' })).toBe(true);
-	});
-
-	it('drops an entry matching neither', () => {
-		expect(matchesMilestoneFilter(milestone(), { q: 'zzz', category: null })).toBe(false);
-	});
-});
 
 describe('matchesTimelineFilter', () => {
 	const entry = { kind: 'passion' as const, category: 'lab' as const };
@@ -126,5 +67,18 @@ describe('the rail’s two maps', () => {
 		for (const category of MILESTONE_CATEGORIES) {
 			expect(isShapeMarker(MILESTONE_CATEGORY_MARKER[category])).toBe(true);
 		}
+	});
+});
+
+describe('areaMarker', () => {
+	it('gives an area the tile its category wears on the rail', () => {
+		for (const category of MILESTONE_CATEGORIES) {
+			expect(areaMarker({ category })).toBe(MILESTONE_CATEGORY_MARKER[category]);
+		}
+	});
+
+	it('gives a free section the default, which is a drawable tile', () => {
+		expect(areaMarker({ category: null })).toBe(AREA_DEFAULT_MARKER);
+		expect(isShapeMarker(AREA_DEFAULT_MARKER)).toBe(true);
 	});
 });

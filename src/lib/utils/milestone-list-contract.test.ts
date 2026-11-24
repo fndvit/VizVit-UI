@@ -4,21 +4,13 @@ import {
 	TIMELINE_PARAMS,
 	TIMELINE_PATH,
 	TRANSPARENCY_PATH,
-	timelineHref,
-	transparencyHref
+	timelineHref
 } from './milestone-list-contract.js';
 
-describe('transparencyHref', () => {
-	it('writes only the filters that are set, on the contract path or the base it is given', () => {
-		expect(transparencyHref({})).toBe(TRANSPARENCY_PATH);
-		expect(transparencyHref({ category: 'lab' })).toBe('/transparency?category=lab');
-		expect(transparencyHref({ q: 'aigua', category: null })).toBe('/transparency?q=aigua');
-		expect(transparencyHref({ category: 'tools' }, '/historia')).toBe('/historia?category=tools');
-	});
-
-	it('names the params a host query schema must read', () => {
-		const url = new URL(transparencyHref({ q: 'x', category: 'lab' }), 'https://a.invalid');
-		expect([...url.searchParams.keys()].sort()).toEqual([...MILESTONE_LIST_PARAMS].sort());
+describe('the retired transparency list', () => {
+	it('keeps naming the two params an old link carries, for the host that redirects them', () => {
+		expect(TRANSPARENCY_PATH).toBe('/transparency');
+		expect([...MILESTONE_LIST_PARAMS]).toEqual(['q', 'category']);
 	});
 });
 

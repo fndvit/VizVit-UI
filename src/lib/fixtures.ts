@@ -5,6 +5,7 @@ import { PAGE_COPY_KEYS, type PageCopy, type PageId, type PageMedia } from './co
 import type {
 	CollaboratorData,
 	CommentThreadData,
+	DocumentData,
 	JobOpeningData,
 	MilestoneData,
 	PageItemData,
@@ -453,5 +454,37 @@ export const sampleActionItems: PageItemData[] = [
 		body: null,
 		highlight: null,
 		href: 'https://example.org/patreon'
+	}
+];
+
+/** /transparency's financial reports: a few lines per category, one of them with no file. */
+export const sampleDocuments: DocumentData[] = [
+	{
+		id: 31,
+		category: 'agreement',
+		title: 'Conveni amb la Fundació UdG per al màster en eines visuals',
+		url: 'https://example.org/docs/conveni-udg.pdf',
+		signedOn: '2025-09-01'
+	},
+	{
+		id: 32,
+		category: 'agreement',
+		title: 'Conveni de col·laboració amb l’Asociación Economía de la Salud',
+		url: null,
+		signedOn: null
+	},
+	{
+		id: 33,
+		category: 'grant',
+		title: 'Ajut de la National Geographic Society per a la plataforma Photocamp',
+		url: 'https://example.org/docs/ajut-natgeo.pdf',
+		signedOn: '2025-04-12'
+	},
+	{
+		id: 34,
+		category: 'contract',
+		title: 'Contracte de serveis amb la Universitat de Girona per a MPAth',
+		url: 'https://example.org/docs/contracte-udg.pdf',
+		signedOn: '2026-01-20'
 	}
 ];

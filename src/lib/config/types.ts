@@ -209,6 +209,12 @@ export interface UiMessages {
 	milestone_kind_collaboration(): string;
 	milestone_kind_passion(): string;
 	milestone_kind_appearance(): string;
+	/** /transparency's document title: the page has no single heading of its own. */
+	nav_transparency(): string;
+	/** The three columns of /transparency's financial reports, named in the plural. */
+	document_category_agreement(): string;
+	document_category_grant(): string;
+	document_category_contract(): string;
 	timeline_formatLabel(): string;
 	timeline_formatExpanded(): string;
 	timeline_formatShort(): string;
