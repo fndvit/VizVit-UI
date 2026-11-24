@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COLLAGE_COMPOSITIONS, COLLAGE_MAX, entryCollage } from './entry-collage.js';
+import { COLLAGE_COMPOSITIONS, COLLAGE_GAP, COLLAGE_MAX, entryCollage } from './entry-collage.js';
 
 const SEEDS = Array.from({ length: 24 }, (_, index) => index);
 const COUNTS = [1, 2, 3, 4];
@@ -32,6 +32,25 @@ describe('entryCollage', () => {
 		for (const count of COUNTS) {
 			for (const seed of SEEDS) {
 				expect(entryCollage(count, seed)).not.toEqual(entryCollage(count, seed + 1));
+			}
+		}
+	});
+
+	it('no print touches or covers another: every pair keeps the gap along some axis, mirrored or not', () => {
+		for (const count of COUNTS) {
+			for (const seed of SEEDS) {
+				const cells = entryCollage(count, seed);
+				for (let a = 0; a < cells.length; a++) {
+					for (let b = a + 1; b < cells.length; b++) {
+						const [one, other] = [cells[a], cells[b]];
+						const apartX = Math.max(one.x - (other.x + other.w), other.x - (one.x + one.w));
+						const apartY = Math.max(one.y - (other.y + other.h), other.y - (one.y + one.h));
+						expect(
+							Math.max(apartX, apartY),
+							`${count} pictures, seed ${seed}`
+						).toBeGreaterThanOrEqual(COLLAGE_GAP);
+					}
+				}
 			}
 		}
 	});

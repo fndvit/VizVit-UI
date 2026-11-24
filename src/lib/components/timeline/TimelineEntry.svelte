@@ -31,8 +31,9 @@
 	/**
 	 * ONE entry of the /timeline rail: its date and place, its title in the
 	 * colour of its kind, and — in the `expanded` format — its pictures as an
-	 * irregular collage (`EntryCollage`). `short` prints the date and the
-	 * title alone: the same list, scannable.
+	 * irregular collage (`EntryCollage`). `short` prints the date, the title
+	 * and the text under it, always shown and with no picture: the same
+	 * list, readable straight down.
 	 *
 	 * The TEXT and where the entry leads are there on demand: under the
 	 * pointer, on keyboard focus (an entry with something to say is a tab
@@ -229,6 +230,11 @@
 				<ShapeMarker marker={MILESTONE_CATEGORY_MARKER[milestone.category]} />
 			</span>
 		</div>
+		{#if !expanded && (milestone.body || (editing && edit?.body !== undefined))}
+			<Editable edit={edit?.body} value={milestone.body ?? ''}>
+				{#snippet children(text, attrs)}<p class="body brief" {...attrs}>{text}</p>{/snippet}
+			</Editable>
+		{/if}
 		{#if expanded && (reveals || pictures.length > 0)}
 			<div class="stage" class:with-pictures={pictures.length > 0}>
 				{#if reveals}
@@ -444,6 +450,11 @@
 		margin: 0;
 		font-size: var(--text-sm);
 		max-width: 34rem;
+	}
+
+	/* The short format's text: under the title, always there. */
+	.brief {
+		margin-top: var(--space-1);
 	}
 
 	/* What is left of the stage: the collage fills it and follows it. It

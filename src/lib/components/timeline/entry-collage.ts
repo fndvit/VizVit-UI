@@ -7,8 +7,10 @@
  * pictures are cropped to their boxes (`cover`): any picture fits any box,
  * and no picture's own shape can move the layout.
  *
- * Never a grid: every composition has boxes of different sizes, set off from
- * one another, some overlapping — the design's scattered prints. There are
+ * Never a grid, and never a pile: every composition has boxes of different
+ * sizes, set off from one another, and every two of them keep clear room
+ * between them (`COLLAGE_GAP`) — the design's scattered prints, none on top
+ * of another. There are
  * several per count, and an entry draws one from its own id (and mirrors it
  * on alternate draws), so two neighbours on the rail do not wear the same
  * arrangement while one entry wears the same one on every render.
@@ -19,7 +21,7 @@ export interface CollageBox {
 	y: number;
 	w: number;
 	h: number;
-	/** The layer: a higher one overlaps a lower one. */
+	/** The layer. Prints never overlap, so it only orders them for the paint. */
 	z: number;
 }
 
@@ -28,24 +30,31 @@ const box = (x: number, y: number, w: number, h: number, z = 1): CollageBox => (
 /** The most pictures a collage draws; a row may store more. */
 export const COLLAGE_MAX = 4;
 
+/**
+ * The least room between two prints of one collage, in percent of the frame:
+ * every pair is this far apart along at least one axis, so no print ever
+ * touches or covers another.
+ */
+export const COLLAGE_GAP = 4;
+
 export const COLLAGE_COMPOSITIONS: Record<number, readonly (readonly CollageBox[])[]> = {
 	1: [[box(0, 0, 74, 100)], [box(14, 0, 62, 100)], [box(0, 8, 58, 92)]],
 	2: [
-		[box(0, 0, 56, 84), box(48, 32, 52, 68, 2)],
-		[box(0, 16, 44, 84), box(48, 0, 52, 72)],
-		[box(6, 0, 50, 68), box(40, 40, 60, 60, 2)]
+		[box(0, 0, 54, 78), box(58, 22, 42, 78)],
+		[box(0, 18, 42, 82), box(46, 0, 54, 70)],
+		[box(4, 0, 50, 64), box(58, 30, 42, 70)]
 	],
 	3: [
-		[box(0, 0, 42, 66), box(46, 0, 32, 42), box(36, 38, 64, 62, 2)],
-		[box(0, 12, 40, 88), box(44, 0, 56, 50), box(50, 56, 34, 44)],
-		[box(0, 0, 34, 48), box(10, 54, 38, 46), box(42, 8, 58, 84, 2)]
+		[box(0, 0, 40, 64), box(44, 0, 30, 38), box(44, 42, 56, 58)],
+		[box(0, 12, 40, 88), box(44, 0, 56, 48), box(44, 52, 36, 48)],
+		[box(0, 0, 36, 46), box(6, 50, 34, 50), box(44, 8, 56, 84)]
 	],
 	4: [
 		// The design's own: a tall print left, a small one beside its top, a
 		// small one under it, and the largest standing lower on the right.
-		[box(0, 0, 40, 56), box(44, 0, 32, 26), box(12, 60, 28, 40), box(44, 30, 56, 70, 2)],
-		[box(0, 0, 32, 44), box(36, 0, 30, 30), box(0, 50, 46, 50), box(50, 34, 50, 66, 2)],
-		[box(0, 10, 44, 58), box(48, 0, 52, 40), box(18, 72, 28, 28), box(50, 44, 40, 56, 2)]
+		[box(0, 0, 40, 56), box(44, 0, 32, 26), box(12, 60, 28, 40), box(44, 30, 56, 70)],
+		[box(0, 0, 32, 44), box(36, 0, 30, 30), box(0, 48, 46, 52), box(50, 34, 50, 66)],
+		[box(0, 10, 44, 56), box(48, 0, 52, 40), box(16, 70, 28, 30), box(48, 44, 40, 56)]
 	]
 };
 

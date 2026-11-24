@@ -141,14 +141,21 @@ describe('TimelineRail', () => {
 		expect(entries[2]?.querySelector('.links')).toBeNull();
 	});
 
-	it('in the short format prints the date and the title and nothing else', () => {
+	it('in the short format prints the date, the title and the text — always shown — and no picture or link', () => {
 		const { container } = render(TimelineRailProbe, {
 			props: { milestones: sampleTimeline, format: 'short', open: 'all' }
 		});
 
 		expect(texts(container, 'h3')).toHaveLength(sampleTimeline.length);
 		expect(container.querySelectorAll('time')).toHaveLength(sampleTimeline.length);
-		expect(container.querySelector('.body')).toBeNull();
+		const withText = sampleTimeline.filter((milestone) => milestone.body);
+		expect(withText.length).toBeGreaterThan(0);
+		expect(texts(container, '.body')).toEqual(withText.map((milestone) => milestone.body));
+		for (const body of container.querySelectorAll<HTMLElement>('.body')) {
+			expect(getComputedStyle(body).visibility).toBe('visible');
+			expect(body.getBoundingClientRect().height).toBeGreaterThan(0);
+		}
+		expect(container.querySelector('.stage')).toBeNull();
 		expect(container.querySelector('.pictures')).toBeNull();
 		expect(container.querySelector('.links')).toBeNull();
 	});

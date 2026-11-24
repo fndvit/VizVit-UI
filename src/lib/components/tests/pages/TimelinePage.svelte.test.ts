@@ -55,7 +55,9 @@ describe('TimelinePage, read-only', () => {
 		// A filter never folds a year: what it keeps may all be old.
 		await new Promise((resolve) => setTimeout(resolve, 150));
 		expect(page.querySelector('[data-folded]')).toBeNull();
-		expect(page.querySelector('.rail .body')).toBeNull();
+		// Short: the text is there, under its title; the pictures are not.
+		expect(page.querySelector('.rail .body')).not.toBeNull();
+		expect(page.querySelector('.rail .pictures')).toBeNull();
 
 		await browser.getByRole('button', { name: 'Educació ×' }).click();
 		await expect
