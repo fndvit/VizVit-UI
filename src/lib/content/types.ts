@@ -91,6 +91,20 @@ export interface ProjectCardData {
 	imageUrl: string;
 	externalUrl: string | null;
 	hasStory: boolean;
+	/**
+	 * Who it was made with, as a whole line — «Collaboration with National
+	 * Geographic» — because the sentence is the editor's, not a name the page
+	 * wraps in one. Null for a project with no partner line (a passion
+	 * project, mostly).
+	 */
+	partner: string | null;
+	/**
+	 * The gallery: what a collaboration's feature row lays out as a collage
+	 * (`ImageCollage` renders the first four). `imageUrl` stays the COVER —
+	 * the tile, the showcase and the social image read it — and stands in
+	 * for an empty gallery. `PictureData` is declared below.
+	 */
+	images: PictureData[];
 }
 
 /**

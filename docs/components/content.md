@@ -24,7 +24,32 @@ contenteditable inside an anchor still navigates on click.
 A project card, `variant: 'wide'` (collaboration rows) or `'grid'` (tiles).
 Title links to the story, the external URL, or renders plain — per the row's
 `hasStory`/`externalUrl`. Props: `project: ProjectCardData`, `variant?`,
-`edit?: ProjectEditMap` (`title`, `excerpt`).
+`edit?: ProjectEditMap` (`title`, `excerpt`). No page module renders it since
+/what-we-do was redesigned; it stays exported for a host's own listings.
+
+## ProjectShowcase, ProjectFeature, ProjectTile
+
+The three drawings /what-we-do makes of a project. All take
+`project: ProjectCardData` and `edit?: ProjectEditMap`, and share one frame
+(`project-frame.ts`: the panel's rows and the pencil's record).
+
+- **`ProjectShowcase`** — the latest project, large: a `kicker` snippet (the
+  band's heading), the title, the `partner` line, the excerpt and the story
+  link beside the cover at its own proportions.
+- **`ProjectFeature`** — a collaboration row: `images` as an `ImageCollage`
+  (the cover alone when the gallery is empty) beside date, title, `partner`,
+  excerpt and «To the **behind the scenes**». `align: 'left' | 'right'` is the
+  side the words stand on.
+- **`ProjectTile`** — a passion project: the cover and its title, placed by
+  `title: 'left' | 'below' | 'above' | 'right'` (`PROJECT_TILE_TITLES`; the two
+  sides are a `VerticalLabel`). Hover or focus blurs the picture behind the
+  tile's two doors — the project's own site and its story — which are real
+  links; a device with no hover shows them under the picture.
+
+`ProjectCardData` carries `partner: string | null` and `images: PictureData[]`
+for them. `projectGroups`, `WHAT_WE_DO_SHOWN` and `PROJECT_SEE_ALL_HREF`
+(`./content`, `./contract`) are the page's grouping, counts and «See all»
+destinations.
 
 ## Timeline
 

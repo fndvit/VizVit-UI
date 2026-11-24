@@ -101,6 +101,7 @@ const CONTRACT_MODULES = [
 	'config/edit-messages.ts',
 	'content/types.ts',
 	'content/pages.ts',
+	'content/projects.ts',
 	'edit/types.ts',
 	'edit/helpers.ts',
 	'utils/weekly-list-contract.ts',

@@ -39,7 +39,9 @@ const project: ProjectCardData = {
 	excerpt: 'Extracte',
 	imageUrl: '/p.svg',
 	externalUrl: null,
-	hasStory: false
+	hasStory: false,
+	partner: null,
+	images: []
 };
 
 const member: TeamMemberData = {

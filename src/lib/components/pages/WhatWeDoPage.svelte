@@ -13,21 +13,39 @@
 <script lang="ts">
 	import { getUiConfig } from '../../config/context.js';
 	import type { PageCopy } from '../../content/pages.js';
+	import { PROJECT_SEE_ALL_HREF } from '../../content/projects.js';
+	import ActionLabel from '../../edit/ActionLabel.svelte';
 	import Editable from '../../edit/Editable.svelte';
 	import PageShell from '../layout/PageShell.svelte';
-	import ProjectCard from '../projects/ProjectCard.svelte';
+	import ProjectFeature from '../projects/ProjectFeature.svelte';
+	import ProjectShowcase from '../projects/ProjectShowcase.svelte';
+	import ProjectTile, { PROJECT_TILE_TITLES } from '../projects/ProjectTile.svelte';
+	import ArrowLink from '../ui/ArrowLink.svelte';
 	import CopyIntro from '../ui/CopyIntro.svelte';
+	import PageDecor from '../ui/PageDecor.svelte';
+	import Scatter from '../ui/Scatter.svelte';
+	import StickySectionTitle from '../ui/StickySectionTitle.svelte';
 
 	/**
-	 * The projects page: a showcase of the latest project, the collaborations
-	 * as wide rows, the passion projects as a grid. The three groups are the
-	 * website's load's (`getLatest`, one `list(kind)` each); a host that
-	 * groups differently (vit-brain's `projectSections`) answers the same
-	 * three props.
+	 * The projects page, in three bands: the latest project as a showcase;
+	 * the collaborations as feature rows, their words alternating sides, under
+	 * a title that stays pinned beside them for as long as the band is on
+	 * screen; the passion projects as scattered tiles.
+	 *
+	 * Which projects fall in which band, and how many, is the host's load's —
+	 * `projectGroups` on `./contract` is the one rule (the newest is the
+	 * showcase and is listed nowhere else; `WHAT_WE_DO_SHOWN` of each kind).
+	 * The module renders the three props it is given, so a host that groups
+	 * differently answers the same shape. «See all …» under each band leads
+	 * to the timeline filtered by the kind (`PROJECT_SEE_ALL_HREF`).
+	 *
+	 * The page's `h1` is its nav name, kept for the outline and hidden from
+	 * the eye — the design opens straight on the showcase — except while a
+	 * CMS is editing it.
 	 */
 	interface Props {
 		content: PageCopy<'what-we-do'>;
-		/** The showcase slot; `null`/absent renders no «Últim projecte» band. */
+		/** The showcase slot; `null`/absent renders no «Latest project» band. */
 		latest?: ProjectCardData | null;
 		collaborations: ProjectCardData[];
 		passion: ProjectCardData[];
@@ -40,68 +58,140 @@
 	const msg = $derived(config.messages);
 </script>
 
-<PageShell title={msg.nav_whatWeDo()}>
-	<Editable edit={config.messageEdit?.('nav_whatWeDo')} value={msg.nav_whatWeDo()}>
-		{#snippet children(text, attrs)}<h1 {...attrs}>{text}</h1>{/snippet}
-	</Editable>
+<PageShell title={msg.nav_whatWeDo()} variant="wide">
+	<div class="what-we-do">
+		<PageDecor preset="what-we-do" />
 
-	{#if latest}
-		<section class="latest" aria-labelledby="latest-heading">
-			<Editable edit={edit?.copy?.('latest_heading')} value={content.latest_heading}>
+		<Editable edit={config.messageEdit?.('nav_whatWeDo')} value={msg.nav_whatWeDo()}>
+			{#snippet children(text, attrs)}<h1 class="page-name" {...attrs}>{text}</h1>{/snippet}
+		</Editable>
+
+		{#if latest}
+			<section class="latest" aria-labelledby="latest-heading">
+				<ProjectShowcase project={latest} edit={edit?.projectFor?.(latest)}>
+					{#snippet kicker()}
+						<Editable edit={edit?.copy?.('latest_heading')} value={content.latest_heading}>
+							{#snippet children(text, attrs)}<h2 id="latest-heading" {...attrs}>
+									{text}
+								</h2>{/snippet}
+						</Editable>
+					{/snippet}
+				</ProjectShowcase>
+			</section>
+		{/if}
+
+		<section class="collaborations" aria-labelledby="collaborations-heading">
+			<StickySectionTitle label={content.collaborations_heading}>
+				{#snippet heading()}
+					<Editable
+						edit={edit?.copy?.('collaborations_heading')}
+						value={content.collaborations_heading}
+					>
+						{#snippet children(text, attrs)}
+							<h2 class="section-heading" id="collaborations-heading" {...attrs}>{text}</h2>
+						{/snippet}
+					</Editable>
+					<CopyIntro
+						text={content.collaborations_intro}
+						edit={edit?.copy?.('collaborations_intro')}
+					/>
+				{/snippet}
+				<div class="stack">
+					{#each collaborations as project, index (project.slug)}
+						<ProjectFeature
+							{project}
+							align={index % 2 === 0 ? 'right' : 'left'}
+							edit={edit?.projectFor?.(project)}
+						/>
+					{/each}
+				</div>
+				<p class="see-all">
+					<ActionLabel
+						edit={config.messageEdit?.('projects_seeAllCollaborations')}
+						value={msg.projects_seeAllCollaborations()}
+					>
+						{#snippet control()}
+							<ArrowLink
+								href={PROJECT_SEE_ALL_HREF.collaboration}
+								text={msg.projects_seeAllCollaborations()}
+							/>
+						{/snippet}
+					</ActionLabel>
+				</p>
+			</StickySectionTitle>
+		</section>
+
+		<section class="passion" aria-labelledby="passion-heading">
+			<Editable edit={edit?.copy?.('passion_heading')} value={content.passion_heading}>
 				{#snippet children(text, attrs)}
-					<h2 class="section-heading" id="latest-heading" {...attrs}>{text}</h2>
+					<h2 class="section-heading" id="passion-heading" {...attrs}>{text}</h2>
 				{/snippet}
 			</Editable>
-			<ProjectCard project={latest} variant="wide" edit={edit?.projectFor?.(latest)} />
+			<CopyIntro text={content.passion_intro} edit={edit?.copy?.('passion_intro')} />
+			<div class="tiles">
+				<Scatter items={passion} preset="tiles" key={(project) => project.slug}>
+					{#snippet item(project, index)}
+						<ProjectTile
+							{project}
+							title={PROJECT_TILE_TITLES[index % PROJECT_TILE_TITLES.length]}
+							edit={edit?.projectFor?.(project)}
+						/>
+					{/snippet}
+				</Scatter>
+			</div>
+			<p class="see-all">
+				<ActionLabel
+					edit={config.messageEdit?.('projects_seeAllPassion')}
+					value={msg.projects_seeAllPassion()}
+				>
+					{#snippet control()}
+						<ArrowLink href={PROJECT_SEE_ALL_HREF.passion} text={msg.projects_seeAllPassion()} />
+					{/snippet}
+				</ActionLabel>
+			</p>
 		</section>
-	{/if}
-
-	<section aria-labelledby="collaborations-heading">
-		<Editable edit={edit?.copy?.('collaborations_heading')} value={content.collaborations_heading}>
-			{#snippet children(text, attrs)}
-				<h2 class="section-heading" id="collaborations-heading" {...attrs}>
-					{text}
-				</h2>
-			{/snippet}
-		</Editable>
-		<CopyIntro text={content.collaborations_intro} edit={edit?.copy?.('collaborations_intro')} />
-		<div class="stack">
-			{#each collaborations as project (project.slug)}
-				<ProjectCard {project} variant="wide" edit={edit?.projectFor?.(project)} />
-			{/each}
-		</div>
-	</section>
-
-	<section aria-labelledby="passion-heading">
-		<Editable edit={edit?.copy?.('passion_heading')} value={content.passion_heading}>
-			{#snippet children(text, attrs)}
-				<h2 class="section-heading" id="passion-heading" {...attrs}>{text}</h2>
-			{/snippet}
-		</Editable>
-		<CopyIntro text={content.passion_intro} edit={edit?.copy?.('passion_intro')} />
-		<div class="grid">
-			{#each passion as project (project.slug)}
-				<ProjectCard {project} variant="grid" edit={edit?.projectFor?.(project)} />
-			{/each}
-		</div>
-	</section>
+	</div>
 </PageShell>
 
 <style>
-	.latest {
-		padding-block-end: var(--space-4);
-		border-bottom: 1px solid var(--color-hairline);
+	/* The décor fills this box and paints behind its content (`PageDecor`). */
+	.what-we-do {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+	}
+
+	/* The outline's h1, off-screen; base.css's `.visually-hidden`, spelled
+	   here because the class rides an `Editable` snippet's own element. */
+	.page-name:not([contenteditable]) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	section {
+		position: relative;
 	}
 
 	.stack {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-5);
+		gap: var(--space-6);
+		margin-block-start: var(--space-5);
 	}
 
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-		gap: var(--space-5) var(--space-4);
+	.tiles {
+		margin-block-start: var(--space-4);
+	}
+
+	.see-all {
+		margin: var(--space-5) 0 0;
 	}
 </style>

@@ -53,6 +53,19 @@ draft?, label, marker, title, body, highlight, href }`. `marker` is a
   `PageItemEditMap` (label, title, body, highlight inline; marker, href and
   status in the panel) through `editFor`, add slot and removes through
   `collection`.
+- **/what-we-do to the design** (`./content`): `ProjectShowcase` (the latest
+  project, large), `ProjectFeature` (a collaboration as a collage beside its
+  words, `align` alternating) and `ProjectTile` (a passion project's cover
+  with its title on its side or as a caption, and its two destinations under
+  the pointer or the focus). `WhatWeDoPage` composes them, pins the
+  collaborations' title beside its band (`StickySectionTitle`) and draws the
+  page's margin décor.
+- **`projectGroups`, `WHAT_WE_DO_SHOWN`, `PROJECT_SEE_ALL_HREF`** on
+  `./content` and `./contract`: the page's three groups from one newest-first
+  list (the newest is the showcase and is listed nowhere else), how many of
+  each kind it lists (2 collaborations, 4 passion projects), and where «See
+  all» leads (`/timeline?kind=…`).
+- **`ProjectEditMap.partner`** — the «Collaboration with …» line, inline.
 
 - **The /timeline page** (`./content`) — the foundation's history on a
   vertical rail:
@@ -102,6 +115,16 @@ storyPath }`, resolved by the host). `MilestoneEditMap` gains `location`
   only has to point it at the new page. `transparencyHref` and
   `TransparencyPage` are unchanged.
 
+- **⚠ `ProjectCardData` gains two REQUIRED fields**, `partner: string | null`
+  and `images: PictureData[]`. A host's projection that omits them stops
+  compiling (the website's `projectCardSchema`, vit-brain's `toProjectCard`).
+- **⚠ Four new REQUIRED wording keys** in `UiMessages`:
+  `projects_behindTheScenes`, `projects_toProject`,
+  `projects_seeAllCollaborations`, `projects_seeAllPassion` — each a sentence
+  with `**bold**` runs. A host's catalog must carry them.
+- **`WhatWeDoPage` no longer renders `ProjectCard`**, and its `h1` is
+  visually hidden outside edit mode. Its props are unchanged; a host should
+  pass the groups `projectGroups` answers, or the showcase repeats in a list.
 - **`EditableEntity` gains `'page_items'`.** A host with an exhaustive map
   over the union (the CMS's editable-fields whitelist) must add the member.
 - **`PageItemData.marker`** is `ShapeMarkerName | null`.
