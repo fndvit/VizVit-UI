@@ -155,6 +155,19 @@ storyPath }`, resolved by the host). `MilestoneEditMap` gains `location`
 
 ## Changed
 
+- **`StickySectionTitle`: the heading's own words travel to the rail.** It
+  faded in a second, separate label; now the title leaves its place, turns
+  onto its side, takes the rail's small bold type and pins at the left edge,
+  tied to the scroll position and undone by scrolling back. Sections under
+  one `setSectionRailGroup()` hand the rail over: the pinned words become the
+  next section's, letter by letter. New prop `still` (an editing host); the
+  heading now starts at the section's left edge and the `.rail`/`.pinned`
+  label elements are gone (`.traveller` is the second drawing).
+- **`WhatWeDoPage`: «Our passion projects» has the travelling title too**,
+  on one rail with the collaborations; the page's pictures are
+  square-cornered and its band titles are the large light line of the
+  design.
+
 - **`ProjectPage` is recomposed to the redesign** («Behind the scenes»), a
   coordinated break for both hosts: `ProjectArticleData` gains a REQUIRED
   `story: StoryBlock[]` (empty for a project whose page is still its body).

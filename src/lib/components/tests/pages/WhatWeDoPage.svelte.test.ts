@@ -52,12 +52,18 @@ describe('WhatWeDoPage, read-only', () => {
 		).toEqual(['right', 'left']);
 	});
 
-	it('pins the collaborations’ title beside the band, hidden from assistive technology', () => {
+	it('both bands carry a travelling title — a hidden second drawing of each heading', () => {
 		const { container } = mountPage(WhatWeDoPage, { props });
-		const rail = host(container).querySelector('.collaborations .rail');
+		const page = host(container);
+		const travellers = [...page.querySelectorAll('.sticky-section .traveller')];
 
-		expect(rail?.getAttribute('aria-hidden')).toBe('true');
-		expect(rail?.textContent?.trim()).toBe(content.collaborations_heading);
+		expect(travellers.map((one) => one.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
+		expect(travellers.map((one) => one.textContent?.trim())).toEqual([
+			content.collaborations_heading,
+			content.passion_heading
+		]);
+		// One heading each: the travellers are not headings.
+		expect(page.querySelectorAll('#collaborations-heading, #passion-heading')).toHaveLength(2);
 	});
 
 	it('leads «See all» under each band to the timeline filtered by the kind', () => {

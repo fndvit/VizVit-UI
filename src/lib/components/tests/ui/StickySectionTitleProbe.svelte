@@ -1,17 +1,39 @@
 <script lang="ts">
-	import StickySectionTitle from '../../ui/StickySectionTitle.svelte';
+	import StickySectionTitle, { setSectionRailGroup } from '../../ui/StickySectionTitle.svelte';
 
-	/** Test-only host for StickySectionTitle: a heading and a tall body. */
+	/**
+	 * Test-only host for StickySectionTitle: a heading and a tall body, and —
+	 * with `second` — another section under one rail group, as a page with
+	 * two bands has them.
+	 */
 	interface Props {
 		label?: string;
+		second?: string;
+		still?: boolean;
 	}
 
-	let { label = 'Our collaborations' }: Props = $props();
+	let { label = 'Our collaborations', second, still = false }: Props = $props();
+
+	setSectionRailGroup();
 </script>
 
-<StickySectionTitle {label}>
+<div style="height: 300px">Before.</div>
+<StickySectionTitle {label} {still}>
 	{#snippet heading()}
-		<h2 id="collaborations-heading">{label}</h2>
+		<h2 id="collaborations-heading" style="margin: 0; font-size: 36px; font-weight: 300">
+			{label}
+		</h2>
+		<p class="intro">An intro.</p>
 	{/snippet}
 	<div class="tall" style="height: 2400px">A long section.</div>
 </StickySectionTitle>
+{#if second}
+	<div style="height: 80px"></div>
+	<StickySectionTitle label={second} {still}>
+		{#snippet heading()}
+			<h2 id="passion-heading" style="margin: 0; font-size: 36px; font-weight: 300">{second}</h2>
+		{/snippet}
+		<div class="tall" style="height: 2400px">Another long section.</div>
+	</StickySectionTitle>
+{/if}
+<div style="height: 1200px">After.</div>

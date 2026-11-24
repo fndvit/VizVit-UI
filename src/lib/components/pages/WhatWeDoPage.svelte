@@ -16,6 +16,7 @@
 	import { PROJECT_SEE_ALL_HREF } from '../../content/projects.js';
 	import ActionLabel from '../../edit/ActionLabel.svelte';
 	import Editable from '../../edit/Editable.svelte';
+	import { getEditAdapter } from '../../edit/context.js';
 	import PageShell from '../layout/PageShell.svelte';
 	import ProjectFeature from '../projects/ProjectFeature.svelte';
 	import ProjectShowcase from '../projects/ProjectShowcase.svelte';
@@ -24,13 +25,16 @@
 	import CopyIntro from '../ui/CopyIntro.svelte';
 	import PageDecor from '../ui/PageDecor.svelte';
 	import Scatter from '../ui/Scatter.svelte';
-	import StickySectionTitle from '../ui/StickySectionTitle.svelte';
+	import StickySectionTitle, { setSectionRailGroup } from '../ui/StickySectionTitle.svelte';
 
 	/**
 	 * The projects page, in three bands: the latest project as a showcase;
 	 * the collaborations as feature rows, their words alternating sides, under
-	 * a title that stays pinned beside them for as long as the band is on
-	 * screen; the passion projects as scattered tiles.
+	 * a title that travels to the left rail and stays pinned beside them for
+	 * as long as the band is on screen; the passion projects as scattered
+	 * tiles, under a title that does the same. The two bands share one rail
+	 * (`setSectionRailGroup`): passing from one to the other, the pinned
+	 * words become the next band's. An editing host's headings stay put.
 	 *
 	 * Which projects fall in which band, and how many, is the host's load's —
 	 * `projectGroups` on `./contract` is the one rule (the newest is the
@@ -56,6 +60,11 @@
 
 	const config = getUiConfig();
 	const msg = $derived(config.messages);
+
+	// The two bands hand the rail's label over to one another.
+	setSectionRailGroup();
+	const adapter = getEditAdapter();
+	const still = $derived(adapter?.isEditing ?? false);
 </script>
 
 <PageShell title={msg.nav_whatWeDo()} variant="wide">
@@ -81,7 +90,7 @@
 		{/if}
 
 		<section class="collaborations" aria-labelledby="collaborations-heading">
-			<StickySectionTitle label={content.collaborations_heading}>
+			<StickySectionTitle label={content.collaborations_heading} {still}>
 				{#snippet heading()}
 					<Editable
 						edit={edit?.copy?.('collaborations_heading')}
@@ -122,33 +131,37 @@
 		</section>
 
 		<section class="passion" aria-labelledby="passion-heading">
-			<Editable edit={edit?.copy?.('passion_heading')} value={content.passion_heading}>
-				{#snippet children(text, attrs)}
-					<h2 class="section-heading" id="passion-heading" {...attrs}>{text}</h2>
+			<StickySectionTitle label={content.passion_heading} {still}>
+				{#snippet heading()}
+					<Editable edit={edit?.copy?.('passion_heading')} value={content.passion_heading}>
+						{#snippet children(text, attrs)}
+							<h2 class="section-heading" id="passion-heading" {...attrs}>{text}</h2>
+						{/snippet}
+					</Editable>
+					<CopyIntro text={content.passion_intro} edit={edit?.copy?.('passion_intro')} />
 				{/snippet}
-			</Editable>
-			<CopyIntro text={content.passion_intro} edit={edit?.copy?.('passion_intro')} />
-			<div class="tiles">
-				<Scatter items={passion} preset="tiles" key={(project) => project.slug}>
-					{#snippet item(project, index)}
-						<ProjectTile
-							{project}
-							title={PROJECT_TILE_TITLES[index % PROJECT_TILE_TITLES.length]}
-							edit={edit?.projectFor?.(project)}
-						/>
-					{/snippet}
-				</Scatter>
-			</div>
-			<p class="see-all">
-				<ActionLabel
-					edit={config.messageEdit?.('projects_seeAllPassion')}
-					value={msg.projects_seeAllPassion()}
-				>
-					{#snippet control()}
-						<ArrowLink href={PROJECT_SEE_ALL_HREF.passion} text={msg.projects_seeAllPassion()} />
-					{/snippet}
-				</ActionLabel>
-			</p>
+				<div class="tiles">
+					<Scatter items={passion} preset="tiles" key={(project) => project.slug}>
+						{#snippet item(project, index)}
+							<ProjectTile
+								{project}
+								title={PROJECT_TILE_TITLES[index % PROJECT_TILE_TITLES.length]}
+								edit={edit?.projectFor?.(project)}
+							/>
+						{/snippet}
+					</Scatter>
+				</div>
+				<p class="see-all">
+					<ActionLabel
+						edit={config.messageEdit?.('projects_seeAllPassion')}
+						value={msg.projects_seeAllPassion()}
+					>
+						{#snippet control()}
+							<ArrowLink href={PROJECT_SEE_ALL_HREF.passion} text={msg.projects_seeAllPassion()} />
+						{/snippet}
+					</ActionLabel>
+				</p>
+			</StickySectionTitle>
 		</section>
 	</div>
 </PageShell>
@@ -178,6 +191,22 @@
 
 	section {
 		position: relative;
+	}
+
+	/* The design's pictures are square-cornered prints, here as on the rest
+	   of the redesign — `CardMedia`'s rounding is the cards' elsewhere. */
+	.what-we-do :global(img),
+	.what-we-do :global(.placeholder) {
+		border-radius: 0;
+	}
+
+	/* A band's title: the design's large light line, in navy. */
+	.what-we-do :global(.section-heading) {
+		margin: 0 0 var(--space-3);
+		font-size: var(--text-2xl);
+		font-weight: 300;
+		line-height: 1.15;
+		color: var(--color-navy);
 	}
 
 	.stack {

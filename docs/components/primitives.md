@@ -252,15 +252,28 @@ Props: `body: string`, `edit?: EditDescriptor`. Parse with the exported
 
 ## StickySectionTitle
 
-A section whose title stays with it: once the heading has scrolled away, the
-same words stand on their side at the left edge, pinned for as long as the
-section is on screen. The heading is the host's (the `heading` snippet — its
-own element, level and edit affordance) and stays the section's one name;
-the pinned label is `aria-hidden`. CSS only: a sticky rail, and a
-scroll-driven fade on the heading's view timeline — where those are not
-supported the label is there from the start, and under reduced motion it
-appears in one step. Pinned below `--vit-splash-offset`. No rail below
-900px. Props: `label`, `heading`, `children`.
+A section whose title stays with it, and gets there itself: as the heading
+scrolls up to the top of the screen its own words leave their place, turn
+onto their side, shrink to the rail's small bold type and come to rest at the
+left edge, pinned for as long as the section is on screen; scrolling back
+undoes it. The heading is the host's (the `heading` snippet — its own
+element, level and edit affordance) and stays the section's one name: what
+travels is an `aria-hidden` second drawing, typeset from the heading's
+computed style, and while it is out only the heading's ink is hidden. The
+heading starts at the section's left edge; the content, and any intro after
+the heading, stand clear of the rail.
+
+Sections under one `setSectionRailGroup()` (a page calls it once) share the
+rail: as the next section's title starts its travel, the pinned label turns
+into the next one's words letter by letter and gives way to it. A last
+section's label leaves with the section's end.
+
+The travel is a function of the scroll position (`SectionRailGroup`;
+arithmetic in `section-rail.ts`), so there is nothing to time. Without script
+the heading stays a heading; under reduced motion the title is in one place
+or the other; `still` (an editing host) and a screen under 900px leave the
+heading alone. Pinned below `--vit-splash-offset`. Props: `label`, `heading`,
+`children`, `still`.
 
 ## TileMosaic
 
