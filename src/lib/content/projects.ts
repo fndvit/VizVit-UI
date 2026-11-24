@@ -1,3 +1,4 @@
+import { timelineHref } from '../utils/milestone-list-contract.js';
 import { PROJECT_KINDS, type ProjectKind } from './types.js';
 
 /**
@@ -20,16 +21,12 @@ export const WHAT_WE_DO_SHOWN = {
 
 /**
  * Where «See all of our collaborations / projects» leads: the timeline,
- * filtered by the kind.
- *
- * TODO(merge with feat/redesign-timeline): these two are `timelineHref({ kind })`
- * — that branch adds the owner of the timeline's URL. Spelled here, once,
- * until the two branches meet; nothing else in the package or a host names
- * the path.
+ * filtered by the kind — through `timelineHref`, the owner of that page's
+ * URL, so a renamed path or parameter is renamed here too.
  */
 export const PROJECT_SEE_ALL_HREF = {
-	collaboration: '/timeline?kind=collaboration',
-	passion: '/timeline?kind=passion'
+	collaboration: timelineHref({ kind: 'collaboration' }),
+	passion: timelineHref({ kind: 'passion' })
 } as const satisfies Record<ProjectKind, string>;
 
 /** The page's three groups, each newest first. */
