@@ -32,8 +32,8 @@
 	 * highlight (`timelinearrive`). Under reduced motion the scroll is
 	 * instant.
 	 *
-	 * It follows the reader: the entry at the middle of the screen has the
-	 * current dot, and its year the current year.
+	 * It follows the reader: the entry nearest the middle of the screen has
+	 * the current dot, and its year the current year.
 	 *
 	 * Where it stands is its parent's layout (`TimelinePage` pins it beside
 	 * the rail and drops it on narrow screens, where the rail's own year
@@ -87,8 +87,22 @@
 		const observer = new IntersectionObserver(
 			(changes) => {
 				for (const change of changes) visible[change.target.id] = change.isIntersecting;
-				// The first entry in the band across the screen's middle, in the rail's order.
-				currentEntry = ids.find((id) => visible[id]) ?? currentEntry;
+				// Of the entries in the band across the screen's middle, the one
+				// whose own middle is nearest the band's — two stand side by side
+				// on the rail, and the reader is looking at one of them.
+				const line = window.innerHeight * 0.4;
+				let nearest: string | null = null;
+				let distance = Infinity;
+				for (const entry of entries) {
+					if (!visible[entry.id]) continue;
+					const box = entry.getBoundingClientRect();
+					const away = Math.abs(box.top + box.height / 2 - line);
+					if (away < distance) {
+						distance = away;
+						nearest = entry.id;
+					}
+				}
+				currentEntry = nearest ?? currentEntry;
 			},
 			{ rootMargin: '-30% 0px -50% 0px' }
 		);

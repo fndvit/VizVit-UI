@@ -455,10 +455,6 @@
 		max-width: 30rem;
 	}
 
-	.right .pictures {
-		margin-right: auto;
-	}
-
 	/* Editing: everything shown, nothing borrowed — the collage keeps the
 	   whole stage and the text stands above it. */
 	.entry.editing .stage.with-pictures {

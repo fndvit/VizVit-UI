@@ -65,6 +65,8 @@ describe('TimelineRail', () => {
 
 		band?.scrollIntoView({ block: 'start' });
 		await expect.poll(() => folded(container)[1]).toBe(false);
+		// One at a time: 2024's line is on screen too, and waits its turn.
+		expect(folded(container)[2]).toBe(true);
 		await expect
 			.poll(() => band?.querySelector('.fold')?.getBoundingClientRect().height ?? 0)
 			.toBeGreaterThan(20);

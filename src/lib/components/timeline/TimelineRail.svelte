@@ -97,17 +97,51 @@
 
 		folding = true;
 
-		// A band opens when its line comes within a sixth of the screen's foot.
+		// A band opens when its line comes within a sixth of the screen's foot —
+		// ONE AT A TIME, in order: folded years are only their lines, so several
+		// can stand on screen together, and opening them all at once would hand
+		// the reader the whole history in one go. The next waits until the one
+		// before it has finished opening and, grown, has pushed it back down;
+		// if it is still on screen then (a short year), it opens in its turn.
+		const onScreen: Record<string, boolean> = {};
+		let opening = false;
+		let settle: ReturnType<typeof setTimeout> | undefined;
+		const opened = () => {
+			clearTimeout(settle);
+			opening = false;
+			// A frame later: the observer has seen where the bands now stand.
+			requestAnimationFrame(() => requestAnimationFrame(step));
+		};
+		const step = () => {
+			if (opening) return;
+			const next = years.find((group, index) => isFolded(group.year, index));
+			if (!next || !onScreen[next.year]) return;
+			opening = true;
+			unfolded[next.year] = true;
+			// The transition's end is the signal; this is for the one that never
+			// ran (a band opened at once meanwhile).
+			settle = setTimeout(opened, 1200);
+		};
 		const observer = new IntersectionObserver(
 			(entries) => {
 				for (const entry of entries) {
 					const year = yearOf(entry.target);
-					if (entry.isIntersecting && year) unfolded[year] = true;
+					if (year) onScreen[year] = entry.isIntersecting;
 				}
+				step();
 			},
 			{ rootMargin: '0px 0px -16% 0px' }
 		);
 		for (const band of rail.querySelectorAll('[data-year]')) observer.observe(band);
+		// A band has finished opening (or was opened at once): the next may go.
+		const onOpened = (event: TransitionEvent) => {
+			// A band's own fold — an entry's text grows by the same property.
+			if (event.propertyName !== 'grid-template-rows') return;
+			if (!(event.target instanceof Element) || !event.target.classList.contains('fold')) return;
+			opened();
+		};
+		rail.addEventListener('transitionend', onOpened);
+		rail.addEventListener('transitioncancel', onOpened);
 
 		const onReveal = (event: Event) => {
 			const year = yearOf(event.target);
@@ -131,6 +165,9 @@
 
 		return () => {
 			observer.disconnect();
+			clearTimeout(settle);
+			rail.removeEventListener('transitionend', onOpened);
+			rail.removeEventListener('transitioncancel', onOpened);
 			rail.removeEventListener('timelinereveal', onReveal);
 			rail.removeEventListener('focusin', onReveal);
 			window.removeEventListener('hashchange', revealHash);
