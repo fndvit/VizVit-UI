@@ -12,6 +12,7 @@ import type {
 	CommentThreadData,
 	JobOpeningData,
 	MilestoneData,
+	PageItemData,
 	TimelineAreaData,
 	ProjectArticleData,
 	ProjectCardData,
@@ -296,5 +297,80 @@ export const sampleComments: CommentThreadData[] = [
 		createdAt: '2026-08-11T10:00:00Z',
 		reactions: [],
 		replies: []
+	}
+];
+
+/** A mission's three points: a shape, a title and a paragraph each (`FeatureList`, `marker`). */
+export const sampleMissionItems: PageItemData[] = [
+	{
+		id: 1,
+		label: null,
+		marker: 'square-magenta',
+		title: 'Alfabetització visual i de dades',
+		body: 'Ensenyem a llegir i a fer gràfics, perquè les dades siguin de tothom.',
+		highlight: null,
+		href: null
+	},
+	{
+		id: 2,
+		label: null,
+		marker: 'quarter-navy',
+		title: 'Més transparència en les dades públiques',
+		body: 'Obrim les dades que ja són públiques i les fem **comprensibles**.',
+		highlight: null,
+		href: null
+	},
+	{
+		id: 3,
+		label: null,
+		marker: 'disc-cream',
+		title: 'Referent de bones pràctiques',
+		body: 'Publiquem com treballem perquè altres ho puguin repetir.',
+		highlight: null,
+		href: '/transparency'
+	}
+];
+
+/** Services: a word down the edge, a sentence and its highlighted example (`rail`). */
+export const sampleServiceItems: PageItemData[] = [
+	{
+		id: 11,
+		label: 'Empower',
+		marker: null,
+		title: null,
+		body: 'Formem els vostres equips i comunitats per analitzar i visualitzar dades.',
+		highlight: 'Programes amb Observable per a municipis o escoles.',
+		href: null
+	},
+	{
+		id: 12,
+		label: 'Visualize',
+		marker: null,
+		title: null,
+		body: 'Convertim conjunts de dades complexos en visualitzacions a mida.',
+		highlight: 'Pressupostos municipals com a eines interactives.',
+		href: null
+	}
+];
+
+/** A page's calls to action: a title and a destination each (`links`). */
+export const sampleActionItems: PageItemData[] = [
+	{
+		id: 21,
+		label: null,
+		marker: null,
+		title: 'Llegeix els **estatuts**',
+		body: null,
+		highlight: null,
+		href: '/legal'
+	},
+	{
+		id: 22,
+		label: null,
+		marker: null,
+		title: 'Dona’ns suport a **Patreon**',
+		body: null,
+		highlight: null,
+		href: 'https://example.org/patreon'
 	}
 ];

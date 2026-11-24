@@ -45,8 +45,19 @@ draft?, label, marker, title, body, highlight, href }`. `marker` is a
     `ShapeMarkerName | null`.
 - **`PictureData { url, href, label }`** — the picture a collage takes, under
   a name that is not an area's. `TimelineAreaImage` stays, as an alias of it.
+- **`FeatureList` and `FeatureItem`** (`./content`) — a page's list of small
+  blocks, from `PageItemData[]`, in three drawings: `marker` (a `ShapeMarker`
+  beside title, paragraph and highlighted line), `rail` (the row's label down
+  the edge of a `LabelledBlock`) and `links` (each row one `ArrowLink`);
+  `scatter` lays the list off the grid. Editable like every list:
+  `PageItemEditMap` (label, title, body, highlight inline; marker, href and
+  status in the panel) through `editFor`, add slot and removes through
+  `collection`.
 
 ## Changed
 
+- **`EditableEntity` gains `'page_items'`.** A host with an exhaustive map
+  over the union (the CMS's editable-fields whitelist) must add the member.
+- **`PageItemData.marker`** is `ShapeMarkerName | null`.
 - **`TileMosaic`** draws its tiles from `components/ui/tile-shapes.ts`, the
   geometry it now shares with `ShapeMarker`. Its markup is unchanged.

@@ -189,6 +189,34 @@ Open roles with empty-state and newsletter nudge copy from `UiMessages`.
 Props: `jobs: JobOpeningData[]`, `editFor?: (job) => JobEditMap`
 (`title`, `description`).
 
+## FeatureList
+
+One of a page's lists of small blocks — the website's `page_items` of one
+`(page, section)` — as an editor grows it. `FeatureItem` draws one row.
+Props: `items: PageItemData[]`, `variant?: 'marker' | 'rail' | 'links'`
+(default `marker`), `scatter?: ScatterPreset`, `tone?`, `side?` (`rail`
+only), `label?` (the list's accessible name), `editFor?: (item) =>
+PageItemEditMap`, `collection?: CollectionRef`.
+
+| Variant  | Draws                                                                           | Seen in                    |
+| -------- | ------------------------------------------------------------------------------- | -------------------------- |
+| `marker` | the row's `ShapeMarker`, then `label` (a kicker), `title`, `body`, `highlight`  | Transparency › the mission |
+| `rail`   | `label` down the edge of a `LabelledBlock` holding `title`, `body`, `highlight` | Get involved › services    |
+| `links`  | the row as one `ArrowLink` — `title` is the sentence, `href` the destination    | a page's calls to action   |
+
+A null field draws nothing. An `href` makes the title the link in `marker`
+and `rail` (and the turned label, on a rail): a site path through `Link`, an
+`https://` URL as an outbound anchor, anything else plain text. With
+`scatter` the items go through `Scatter`; without, they are a plain `ul`. An
+empty list renders nothing.
+
+`PageItemEditMap`: `label`, `title`, `body`, `highlight` inline; `marker`
+(`select`, options filled from `SHAPE_MARKERS` unless the host names its
+own), `href` and `status` in the panel; `record`, `frameLabel` (the frame's
+accessible name — `label` is a field of the row here). While editing, a text
+with a descriptor is drawn even when empty, a linked title is plain text, and
+a rail's label is edited as a line above the block's text.
+
 ## SortSelect
 
 The weeklies list's date-direction select.

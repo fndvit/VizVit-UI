@@ -6,6 +6,9 @@
 export { default as CollaboratorList } from './components/team/CollaboratorList.svelte';
 export { default as JobList } from './components/jobs/JobList.svelte';
 export type { JobEditMap } from './components/jobs/JobList.svelte';
+export { default as FeatureList } from './components/features/FeatureList.svelte';
+export { default as FeatureItem } from './components/features/FeatureItem.svelte';
+export type { FeatureVariant, PageItemEditMap } from './components/features/FeatureItem.svelte';
 export { default as ProjectCard } from './components/projects/ProjectCard.svelte';
 export type { ProjectEditMap } from './components/projects/ProjectCard.svelte';
 export { default as SortSelect } from './components/weeklies/SortSelect.svelte';

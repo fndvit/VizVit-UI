@@ -32,7 +32,10 @@ export type EditableEntity =
 	| 'collaborators'
 	| 'site_links'
 	// 0.35.0: the home page's timeline areas (lab, education, tools).
-	| 'timeline_areas';
+	| 'timeline_areas'
+	// The redesign's page items: a page's lists of small blocks (mission points,
+	// services, call-to-action links) — `FeatureList`.
+	| 'page_items';
 
 /**
  * The identity of one editable string in the content model: a page copy
