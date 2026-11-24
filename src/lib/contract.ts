@@ -174,6 +174,27 @@ export type { PageItemData, PictureData } from './content/types.js';
 // destinations and the grouping a host's load applies to its one query.
 export { PROJECT_SEE_ALL_HREF, WHAT_WE_DO_SHOWN, projectGroups } from './content/projects.js';
 export type { ProjectGroups } from './content/projects.js';
+// A project's story — its «behind the scenes» page — as blocks: the vocabulary
+// a host's schema and the store's check derive from, and the one reading of it.
+export {
+	BODY_FALLBACK,
+	STORY_BLOCK_TYPES,
+	STORY_FIGURE_LAYOUTS,
+	STORY_FIGURE_PICTURES,
+	hasStory,
+	isEmptyStoryBlock,
+	renderStory
+} from './content/story.js';
+export type {
+	StoryBlock,
+	StoryBlockType,
+	StoryFigureBlock,
+	StoryFigureLayout,
+	StoryImage,
+	StorySection,
+	StoryTextBlock
+} from './content/story.js';
+export type { ProjectArticleEdit, StoryBlockEdit } from './content/types.js';
 export type {
 	ArticleEdit,
 	ProjectArticleData,

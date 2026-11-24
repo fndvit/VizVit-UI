@@ -51,6 +51,23 @@ for them. `projectGroups`, `WHAT_WE_DO_SHOWN` and `PROJECT_SEE_ALL_HREF`
 (`./content`, `./contract`) are the page's grouping, counts and «See all»
 destinations.
 
+## StoryBody, PagePreview
+
+A project's own page — its «behind the scenes» — is `ProjectPage`, built from
+these two.
+
+- **`StoryBody`** — `story: StoryBlock[]`, `body?`, `edit?`. Draws
+  `renderStory(story, body)`: a `text` block through `RichText` (the
+  mini-format), a `figure` as its pictures and caption, placed by `layout`
+  (`left`, `right`, `pair`, `wide` — `STORY_FIGURE_LAYOUTS`). A block that
+  would draw nothing is left out; a project with no story reads its `body`
+  as one text block. Pictures are decorative (`alt=""`).
+- **`PagePreview`** — `href`, `imageUrl?`. The live page as a sticky,
+  clickable screenshot; without one, the address as a small card.
+
+The block types, `renderStory` and `hasStory` are component-free
+(`content/story.ts`) and on `./contract`, for a host's schema and load.
+
 ## Timeline
 
 Horizontally scrolling milestone track (keyboard-focusable region);
@@ -327,7 +344,7 @@ byte-for-byte when no `edit` is passed and the provider has no `messageEdit`
 | `TransparencyPage` | `content`, `milestones`                                                                                                                                   | `query: { q, category }` (server-parsed), `replaceUrl(path)`                                                                               | `TransparencyPageEdit { copy?, milestoneFor?, milestones?: CollectionRef }`                                                                   |
 | `LegalPage`        | `content: PageCopy<'legal'>`                                                                                                                              | —                                                                                                                                          | `LegalPageEdit { copy? }`                                                                                                                     |
 | `WeekliesPage`     | `content`, `themes: ThemeData[]`, `server: WeeklyListServerData`                                                                                          | `fetchPage`, `replaceUrl(path)` — see `createWeeklyList`                                                                                   | `WeekliesPageEdit { copy?, weeklyFor?, themeFor? }`                                                                                           |
-| `ProjectPage`      | `project: ProjectArticleData`                                                                                                                             | —                                                                                                                                          | `ArticleEdit { title?, excerpt?, body? }`                                                                                                     |
+| `ProjectPage`      | `project: ProjectArticleData` (with `story`)                                                                                                              | —                                                                                                                                          | `ArticleEdit { title?, excerpt?, body? }`                                                                                                     |
 | `WeeklyPage`       | `weekly: WeeklyArticleData`, `related`, `comments`, `reactions`                                                                                           | `isLoggedIn`, `commentForm`, `replyFormFor`, `reactionForms`                                                                               | `ArticleEdit`                                                                                                                                 |
 
 The page-copy vocabulary — `PAGE_COPY_KEYS` (which section keys each page

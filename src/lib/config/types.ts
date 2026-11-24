@@ -227,6 +227,13 @@ export interface UiMessages {
 	projects_toProject(): string;
 	projects_seeAllCollaborations(): string;
 	projects_seeAllPassion(): string;
+	/**
+	 * A project's own page: the line over its title, and the way back up the
+	 * page's left edge — a sentence with a `**bold**` run, set on its side
+	 * (`VerticalLabel`).
+	 */
+	projects_storyKicker(): string;
+	projects_backToWhatWeDo(): string;
 	weeklie_sources(): string;
 	weeklie_keepExploring(): string;
 	/**

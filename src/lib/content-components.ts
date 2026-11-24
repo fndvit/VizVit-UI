@@ -14,6 +14,8 @@ export type { ProjectEditMap } from './components/projects/ProjectCard.svelte';
 export { default as ProjectFeature } from './components/projects/ProjectFeature.svelte';
 export { default as ProjectShowcase } from './components/projects/ProjectShowcase.svelte';
 export { default as ProjectTile } from './components/projects/ProjectTile.svelte';
+export { default as PagePreview } from './components/projects/PagePreview.svelte';
+export { default as StoryBody } from './components/projects/StoryBody.svelte';
 export { PROJECT_TILE_TITLES } from './components/projects/ProjectTile.svelte';
 export type { ProjectTileTitle } from './components/projects/ProjectTile.svelte';
 export { default as SortSelect } from './components/weeklies/SortSelect.svelte';
@@ -85,6 +87,25 @@ export type { ItemPageId, ItemSection, MediaKey, MediaPageId, PageMedia } from '
 export type { PageItemData, PictureData } from './content/types.js';
 export { PROJECT_SEE_ALL_HREF, WHAT_WE_DO_SHOWN, projectGroups } from './content/projects.js';
 export type { ProjectGroups } from './content/projects.js';
+export {
+	BODY_FALLBACK,
+	STORY_BLOCK_TYPES,
+	STORY_FIGURE_LAYOUTS,
+	STORY_FIGURE_PICTURES,
+	hasStory,
+	isEmptyStoryBlock,
+	renderStory
+} from './content/story.js';
+export type {
+	StoryBlock,
+	StoryBlockType,
+	StoryFigureBlock,
+	StoryFigureLayout,
+	StoryImage,
+	StorySection,
+	StoryTextBlock
+} from './content/story.js';
+export type { ProjectArticleEdit, StoryBlockEdit } from './content/types.js';
 export {
 	COMMENT_STATUSES,
 	CONTACT_CATEGORIES,
