@@ -5,7 +5,8 @@ import {
 	GET_INVOLVED_REASON_KEYS,
 	PAGE_COPY_KEYS,
 	type PageCopy,
-	type PageId
+	type PageId,
+	type PageMedia
 } from './content/pages.js';
 import type {
 	CollaboratorData,
@@ -229,6 +230,22 @@ export const sampleJobs: JobOpeningData[] = [
 		postedOn: '2026-07-15'
 	}
 ];
+
+/** A member as the team page's portrait draws them: on a tile, with something to say. */
+export const samplePortraitMember: TeamMemberData = {
+	...sampleMember,
+	photoUrl: '/images/placeholders/cutout.svg',
+	tile: 'quarter-magenta',
+	quote: 'Les dades públiques són de tothom.'
+};
+
+/** The who-we-are page's own pictures, one list per declared slot. */
+export const sampleWhoWeAreMedia: PageMedia<'who-we-are'> = {
+	collaborators: [
+		{ url: '/images/placeholders/wide.svg', href: null, label: null },
+		{ url: '/images/placeholders/portrait.svg', href: null, label: null }
+	]
+};
 
 export const sampleCollaborators: CollaboratorData[] = [
 	{ personName: 'Joan Ribas', affiliation: 'Universitat de Barcelona', url: 'https://example.org' },

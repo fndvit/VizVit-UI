@@ -263,6 +263,17 @@ export interface TeamMemberData {
 	figureY?: number | null;
 	/** The figure's layer on the canvas (`FIGURE_LAYER`); a higher one draws above. */
 	figureZ?: number;
+	/**
+	 * What the member says in `TeamPortrait`'s speech bubble; null or absent
+	 * for none. Optional like the figure fields: a host that stores no quote
+	 * owes the package nothing.
+	 */
+	quote?: string | null;
+	/**
+	 * The mosaic tile the portrait stands on — a name from `SHAPE_MARKERS`;
+	 * null or absent for the photo alone.
+	 */
+	tile?: ShapeMarkerName | null;
 }
 
 export interface CollaboratorData {

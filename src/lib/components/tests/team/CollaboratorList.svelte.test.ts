@@ -43,4 +43,11 @@ describe('CollaboratorList', () => {
 		expect(items()).toHaveLength(2);
 		expect(document.querySelectorAll('strong')).toHaveLength(2);
 	});
+
+	it("reads «Name in Project»: the joining word is the catalog's", () => {
+		render(CollaboratorList, { collaborators: [withUrl] });
+
+		// Catalan by default; a host's catalog words it per locale.
+		expect(items()[0].textContent?.replace(/\s+/g, ' ').trim()).toBe('Ada a Universitat');
+	});
 });

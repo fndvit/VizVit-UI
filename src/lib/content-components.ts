@@ -17,6 +17,7 @@ export type { TeamMemberEditMap } from './components/team/TeamMemberCard.svelte'
 // The featured team as figures: one member, and the scattered field of them.
 export { default as TeamFigure } from './components/team/TeamFigure.svelte';
 export { default as TeamFigureField } from './components/team/TeamFigureField.svelte';
+export { default as TeamPortrait } from './components/team/TeamPortrait.svelte';
 // The sixth `*EditMap`: its five siblings were exported and this one was not,
 // so a host typing a collaborator's rows had to restate the shape.
 export type { CollaboratorEditMap } from './components/team/CollaboratorList.svelte';

@@ -7,6 +7,7 @@
 	import DecorShapes from '../ui/DecorShapes.svelte';
 	import { canvasHeight, placeFigures } from './layout.js';
 	import TeamFigure from './TeamFigure.svelte';
+	import TeamPortrait from './TeamPortrait.svelte';
 	import type { TeamMemberEditMap } from './TeamMemberCard.svelte';
 
 	/**
@@ -32,16 +33,33 @@
 	 * whole person — a name, a role in three languages, a photo — so the slot
 	 * prefers the host's form for a new row (`openRecord`) over a seeded row
 	 * created in place; the op is the fallback for a host without one.
+	 *
+	 * `as="portrait"` stands a `TeamPortrait` at each place instead of a
+	 * figure — the team page's drawing — on the same canvas, with the same
+	 * stored positions and the same handles: the field places, and what it
+	 * places is the caller's. `shapes={false}` drops the brand shapes either
+	 * side, for a page whose margins already carry décor (`PageDecor`).
 	 */
 	interface Props {
 		members: TeamMemberData[];
 		editFor?: (member: TeamMemberData) => TeamMemberEditMap | undefined;
 		/** Names the collection the members belong to: turns on the add slot and removals. */
 		collection?: CollectionRef;
+		/** What stands at each place: the stick figure (default) or the portrait. */
+		as?: 'figure' | 'portrait';
+		/** The brand shapes either side of the field; on by default. */
+		shapes?: boolean;
 		class?: string;
 	}
 
-	let { members, editFor, collection, class: className = '' }: Props = $props();
+	let {
+		members,
+		editFor,
+		collection,
+		as = 'figure',
+		shapes = true,
+		class: className = ''
+	}: Props = $props();
 
 	const adapter = getEditAdapter();
 	const list = collectionEditing<TeamMemberData, TeamMemberEditMap>(() => ({
@@ -61,17 +79,28 @@
 	};
 </script>
 
-<div class="vit-team-figures {className}">
-	<div class="shapes" aria-hidden="true"><DecorShapes /></div>
+<div class="vit-team-figures {className}" class:bare={!shapes} class:portraits={as === 'portrait'}>
+	{#if shapes}
+		<div class="shapes" aria-hidden="true"><DecorShapes /></div>
+	{/if}
 	<div class="figures">
 		<div class="canvas" data-vit-placement-canvas style="--vit-team-canvas-height: {height}">
 			{#each members as member, index (member.slug)}
-				<TeamFigure
-					{member}
-					edit={list.mapFor(member)}
-					placement={placements[index]}
-					layers={layersFor(index)}
-				/>
+				{#if as === 'portrait'}
+					<TeamPortrait
+						{member}
+						edit={list.mapFor(member)}
+						placement={placements[index]}
+						layers={layersFor(index)}
+					/>
+				{:else}
+					<TeamFigure
+						{member}
+						edit={list.mapFor(member)}
+						placement={placements[index]}
+						layers={layersFor(index)}
+					/>
+				{/if}
 			{/each}
 			<!-- While editing, the field has a place for its add slot; the slot
 			     decides whether it is live — the op, or the host's form. -->
@@ -82,7 +111,9 @@
 			{/if}
 		</div>
 	</div>
-	<div class="shapes" aria-hidden="true"><DecorShapes flip /></div>
+	{#if shapes}
+		<div class="shapes" aria-hidden="true"><DecorShapes flip /></div>
+	{/if}
 </div>
 
 <style>
@@ -98,8 +129,18 @@
 		padding-block: var(--space-5);
 	}
 
+	.bare {
+		grid-template-columns: 1fr;
+	}
+
 	.shapes {
 		width: 8rem;
+	}
+
+	/* A portrait is a picture AND its text: flowing, each takes a column of
+	   its own width rather than a figure's. */
+	.portraits .canvas {
+		justify-content: flex-start;
 	}
 
 	/* The container the canvas measures itself against: every canvas length

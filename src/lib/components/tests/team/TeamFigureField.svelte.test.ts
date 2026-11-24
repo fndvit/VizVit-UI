@@ -24,6 +24,18 @@ describe('TeamFigureField', () => {
 		expect(document.querySelector('button.add')).toBeNull();
 	});
 
+	it('as="portrait" stands a portrait at each place, and shapes={false} drops the brand shapes', () => {
+		render(TeamFigureField, { members: sampleTeam, as: 'portrait', shapes: false });
+
+		expect(document.querySelectorAll('.canvas > .vit-team-portrait')).toHaveLength(
+			sampleTeam.length
+		);
+		expect(document.querySelectorAll('figure')).toHaveLength(0);
+		expect(document.querySelector('.shapes')).toBeNull();
+		// The canvas places by the class both drawings wear.
+		expect(document.querySelectorAll('.canvas > .vit-team-figure')).toHaveLength(sampleTeam.length);
+	});
+
 	it('asks editFor once per member, with the member', () => {
 		const editFor = rowSpy<TeamMemberData>();
 		render(TeamFigureField, { members: sampleTeam.slice(0, 3), editFor });

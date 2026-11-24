@@ -177,6 +177,8 @@ export interface UiMessages {
 	 * a link's text and address are one editorial gesture, so both are keys.
 	 */
 	nav_whoWeAre(): string;
+	/** The word between a collaborator and what they collaborated in: «Ada **in** World water map». */
+	collaborators_in(): string;
 	nav_whatWeDo(): string;
 	nav_getInvolved(): string;
 	nav_weeklies(): string;
