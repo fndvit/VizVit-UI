@@ -12,6 +12,7 @@ import type {
 	LabelSide,
 	LegsPose
 } from '../components/ui/figure/paths.js';
+import type { ShapeMarkerName } from '../components/ui/tile-shapes.js';
 
 /** The bounds of one form field; Field turns them into length attributes. */
 export interface FieldConstraint {
@@ -213,11 +214,8 @@ export interface PageItemData {
 	draft?: boolean;
 	/** The short upper-case word beside the item (EMPOWER); null for none. */
 	label: string | null;
-	/**
-	 * The shape drawn beside the item, by name; null for none.
-	 * Narrows to the `SHAPE_MARKERS` tuple's member type when that tuple lands (#35).
-	 */
-	marker: string | null;
+	/** The shape drawn beside the item — a name from `SHAPE_MARKERS`; null for none. */
+	marker: ShapeMarkerName | null;
 	title: string | null;
 	body: string | null;
 	/** The line set apart from the body — a highlighted example. */
