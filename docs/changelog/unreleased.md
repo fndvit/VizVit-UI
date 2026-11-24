@@ -155,18 +155,25 @@ storyPath }`, resolved by the host). `MilestoneEditMap` gains `location`
 
 ## Changed
 
-- **`StickySectionTitle`: the heading's own words travel to the rail.** It
-  faded in a second, separate label; now the title leaves its place, turns
-  onto its side, takes the rail's small bold type and pins at the left edge,
-  tied to the scroll position and undone by scrolling back. Sections under
-  one `setSectionRailGroup()` hand the rail over: the pinned words become the
-  next section's, letter by letter. New prop `still` (an editing host); the
-  heading now starts at the section's left edge and the `.rail`/`.pinned`
-  label elements are gone (`.traveller` is the second drawing).
+- **`StickySectionTitle`: the heading's own words travel to the rail — as a
+  ribbon.** It faded in a second, separate label; now the title pours round
+  a corner and down the left rail letter after letter along one curved road,
+  each letter taking the rail's small bold type as it rounds the bend, and
+  pins at the left edge. It follows the scroll with inertia (it glides and
+  settles exactly where the scroll left it) and is undone by scrolling back.
+  A column of three mosaic tiles stands beside the pinned label, flush with
+  the window's edge. Sections under one `setSectionRailGroup()` hand the rail
+  over: the pinned label slides away up the rail before the next title
+  lands. New prop `still` (an editing host); the heading now starts at the
+  section's left edge, the label pins lower (`--vit-splash-offset` +
+  `--space-6` + `--space-2`), and the `.rail`/`.pinned` label elements are
+  gone (`.traveller` holds the second drawing, built letter by letter by the
+  group; `data-label` names it).
 - **`WhatWeDoPage`: «Our passion projects» has the travelling title too**,
   on one rail with the collaborations; the page's pictures are
   square-cornered and its band titles are the large light line of the
-  design.
+  design. A collaboration's «To the behind the scenes» link stands under its
+  pictures, and the page's arrow links are the design's small line.
 
 - **`ProjectPage` is recomposed to the redesign** («Behind the scenes»), a
   coordinated break for both hosts: `ProjectArticleData` gains a REQUIRED

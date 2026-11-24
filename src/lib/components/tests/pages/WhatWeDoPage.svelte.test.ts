@@ -58,7 +58,7 @@ describe('WhatWeDoPage, read-only', () => {
 		const travellers = [...page.querySelectorAll('.sticky-section .traveller')];
 
 		expect(travellers.map((one) => one.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
-		expect(travellers.map((one) => one.textContent?.trim())).toEqual([
+		expect(travellers.map((one) => one.getAttribute('data-label'))).toEqual([
 			content.collaborations_heading,
 			content.passion_heading
 		]);

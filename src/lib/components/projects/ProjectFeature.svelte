@@ -74,41 +74,68 @@
 			<Editable edit={edit?.excerpt} value={project.excerpt}>
 				{#snippet children(text, attrs)}<p class="excerpt" {...attrs}>{text}</p>{/snippet}
 			</Editable>
-			{#if project.hasStory}
-				<p class="more">
-					<ActionLabel
-						edit={config.messageEdit?.('projects_behindTheScenes')}
-						value={msg.projects_behindTheScenes()}
-					>
-						{#snippet control()}
-							<ArrowLink href={projectStoryHref(project)} text={msg.projects_behindTheScenes()} />
-						{/snippet}
-					</ActionLabel>
-				</p>
-			{/if}
 		</div>
+		<!-- Where the row leads stands under its pictures, as the design draws it. -->
+		{#if project.hasStory}
+			<p class="more">
+				<ActionLabel
+					edit={config.messageEdit?.('projects_behindTheScenes')}
+					value={msg.projects_behindTheScenes()}
+				>
+					{#snippet control()}
+						<ArrowLink href={projectStoryHref(project)} text={msg.projects_behindTheScenes()} />
+					{/snippet}
+				</ActionLabel>
+			</p>
+		{/if}
 	</EditFrame>
 </article>
 
 <style>
+	/* Two columns — the pictures and the words, on alternating sides — and
+	   under the pictures, on their inner edge, where the row leads. */
 	.feature {
 		display: grid;
 		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-		gap: var(--space-5);
+		grid-template-areas:
+			'pictures text'
+			'more text';
+		column-gap: var(--space-5);
+		row-gap: var(--space-3);
 		align-items: start;
 	}
 
 	.feature.text-left {
 		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-		align-items: end;
+		grid-template-areas:
+			'text pictures'
+			'text more';
 	}
 
-	.feature.text-left .pictures {
-		order: 2;
+	.pictures {
+		grid-area: pictures;
+		min-width: 0;
+	}
+
+	.text {
+		grid-area: text;
+	}
+
+	.feature.text-left .text {
+		align-self: end;
 	}
 
 	.feature.text-right .text {
 		text-align: end;
+	}
+
+	.more {
+		grid-area: more;
+		justify-self: end;
+	}
+
+	.feature.text-left .more {
+		justify-self: start;
 	}
 
 	.text {
@@ -116,8 +143,10 @@
 		font-weight: 300;
 	}
 
+	/* The date reads as text, in the title's navy — not as a muted caption. */
 	.text :global(time) {
-		font-size: var(--text-sm);
+		font-size: var(--text-base);
+		color: var(--color-navy);
 	}
 
 	h3 {
@@ -143,17 +172,23 @@
 
 	.more {
 		margin: 0;
+		font-size: var(--text-sm);
 	}
 
 	@media (max-width: 720px) {
 		.feature,
 		.feature.text-left {
 			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas:
+				'pictures'
+				'text'
+				'more';
 			gap: var(--space-3);
 		}
 
-		.feature.text-left .pictures {
-			order: 0;
+		.more,
+		.feature.text-left .more {
+			justify-self: start;
 		}
 
 		.feature.text-right .text {

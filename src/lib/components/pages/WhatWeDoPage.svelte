@@ -227,4 +227,14 @@
 	.see-all {
 		margin: var(--space-5) 0 0;
 	}
+
+	/* The page's arrow links are the design's small line, not a button's. */
+	.what-we-do :global(.arrow-link.arrow-link) {
+		font-size: var(--text-sm);
+	}
+
+	/* The showcase opens the page with air above it. */
+	.latest {
+		margin-block-start: var(--space-5);
+	}
 </style>

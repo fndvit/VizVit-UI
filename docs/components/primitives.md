@@ -253,27 +253,45 @@ Props: `body: string`, `edit?: EditDescriptor`. Parse with the exported
 ## StickySectionTitle
 
 A section whose title stays with it, and gets there itself: as the heading
-scrolls up to the top of the screen its own words leave their place, turn
-onto their side, shrink to the rail's small bold type and come to rest at the
-left edge, pinned for as long as the section is on screen; scrolling back
-undoes it. The heading is the host's (the `heading` snippet — its own
-element, level and edit affordance) and stays the section's one name: what
-travels is an `aria-hidden` second drawing, typeset from the heading's
-computed style, and while it is out only the heading's ink is hidden. The
-heading starts at the section's left edge; the content, and any intro after
-the heading, stand clear of the rail.
+scrolls up to the top of the screen its own words pour round a corner and
+down the left rail — letter after letter along one curved road, each letter
+shrinking and thickening as it rounds the bend — and come to rest there on
+their side, in the rail's small bold type, pinned for as long as the section
+is on screen; scrolling back undoes it. The heading is the host's (the
+`heading` snippet — its own element, level and edit affordance) and stays the
+section's one name: what travels is an `aria-hidden` second drawing, typeset
+from the heading's computed style, and while it is out only the heading's ink
+is hidden. The heading starts at the section's left edge; the content, and
+any intro after the heading, stand clear of the rail.
+
+The motion has three parts, all in `section-rail.ts` (pure, tested):
+
+- **It glides.** The scroll position ASKS for a progress; what is drawn eases
+  toward it every frame (`glide`, frame-rate independent), so the title
+  follows the wheel with a little inertia and settles exactly on the asked
+  state. The frame loop runs only while something is on its way.
+- **It is a ribbon on a road.** The letters are a chain laid along one path —
+  the heading's line, a rounded bend in the margin, the rail (`roadPoint`) —
+  and the chain is drawn back along it, first letter leading
+  (`ribbonPoses`). Each letter stands on the path by its foot and faces along
+  it, so the letters fan apart round the bend and never pile up.
+- **It changes where the letter is.** A letter takes the rail's size and
+  weight as it rounds the bend (two stacked drawings cross-fade; no layout).
+
+Beside the pinned label stands a column of three mosaic tiles, flush with the
+window's left edge (décor; `--vit-decor-tile` wide, narrower or absent where
+the margin has no room). It slides in behind the title's first letters.
 
 Sections under one `setSectionRailGroup()` (a page calls it once) share the
-rail: as the next section's title starts its travel, the pinned label turns
-into the next one's words letter by letter and gives way to it. A last
-section's label leaves with the section's end.
+rail: as the next section's title sets out, the pinned label slides on up the
+rail and thins out, and is gone before the arriving title lands in its place
+— never two labels, never a word of both. The tiles stay. A last section's
+label and tiles leave with the section's end.
 
-The travel is a function of the scroll position (`SectionRailGroup`;
-arithmetic in `section-rail.ts`), so there is nothing to time. Without script
-the heading stays a heading; under reduced motion the title is in one place
-or the other; `still` (an editing host) and a screen under 900px leave the
-heading alone. Pinned below `--vit-splash-offset`. Props: `label`, `heading`,
-`children`, `still`.
+Without script the heading stays a heading; under reduced motion the title is
+in one place or the other; `still` (an editing host) and a screen under 900px
+leave the heading alone. Pinned below `--vit-splash-offset`. Props: `label`,
+`heading`, `children`, `still`.
 
 ## TileMosaic
 

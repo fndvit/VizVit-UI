@@ -19,16 +19,35 @@
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { TILE_UNIT, tileShape, tileTurn } from './tile-shapes.js';
+
+	/**
+	 * The column of tiles that stands beside the label, top to bottom as the
+	 * design draws it: the mosaic's magenta square, a navy one cut by a darker
+	 * diagonal, a cream one.
+	 */
+	const RAIL_TILES = [
+		{ ground: 'magenta', cut: false },
+		{ ground: 'navy', cut: true },
+		{ ground: 'cream', cut: false }
+	] as const;
+	const cut = tileShape('triangle');
 
 	/**
 	 * A section whose title stays with it — and gets there ITSELF: as the
 	 * heading scrolls up to the top of the screen, its own words leave their
-	 * place, turn onto their side, shrink to the rail's small bold type and
-	 * come to rest at the left edge, pinned for as long as the section is on
-	 * screen. Scrolling back, they return and are the heading again. Where
+	 * place and flow to the left edge, letter after letter along a curve —
+	 * along the heading's line, round the corner, up the rail — turning onto
+	 * their side and settling into the rail's small bold type, pinned for as
+	 * long as the section is on screen. It follows the scroll with a little
+	 * inertia: it glides and settles rather than tracking the wheel tick by
+	 * tick. Scrolling back, the words return and are the heading again.
+	 *
+	 * Beside the pinned label stands a short column of mosaic tiles, flush
+	 * with the window's left edge, which comes in with the title. Where
 	 * another such section follows (under one `setSectionRailGroup`), the
-	 * pinned words become the next section's, letter by letter, as its title
-	 * arrives.
+	 * pinned label slides on up the rail and is gone before the next title
+	 * lands in its place; the tiles stay.
 	 *
 	 * The heading is the host's (its own element, level and edit affordance)
 	 * and stays the section's ONE name. What travels is a second drawing of
@@ -37,11 +56,11 @@
 	 * never the heading — nothing is announced twice and nothing goes
 	 * unannounced.
 	 *
-	 * The travel is tied to the scroll position (`SectionRailGroup`), not to
-	 * a timer. Without script the heading simply stays a heading. Under
-	 * reduced motion there is no travel: the title is in one place or the
-	 * other. `still` (an editing host) and a screen under 900px — no margin
-	 * to stand in — leave the heading alone.
+	 * What the scroll asks for is a function of where the heading is
+	 * (`SectionRailGroup`), never of a timer. Without script the heading
+	 * simply stays a heading. Under reduced motion there is no travel: the
+	 * title is in one place or the other. `still` (an editing host) and a
+	 * screen under 900px — no margin to stand in — leave the heading alone.
 	 */
 	interface Props {
 		/** The title's words — the heading's. */
@@ -62,14 +81,16 @@
 	let headingBox = $state<HTMLElement>();
 	let probe = $state<HTMLElement>();
 	let traveller = $state<HTMLElement>();
+	let tiles = $state<HTMLElement>();
 
 	$effect(() => {
-		if (!root || !headingBox || !probe || !traveller) return;
+		if (!root || !headingBox || !probe || !traveller || !tiles) return;
 		const box = headingBox;
 		const remove = group.add({
 			root,
 			probe,
 			traveller,
+			tiles,
 			heading: () => box.querySelector<HTMLElement>('h1, h2, h3, h4, h5, h6'),
 			text: () => label,
 			still: () => still
@@ -96,7 +117,23 @@
 	<div class="rail" aria-hidden="true"><span class="probe" bind:this={probe}></span></div>
 	<div class="heading" bind:this={headingBox}>{@render heading()}</div>
 	<div class="content">{@render children()}</div>
-	<span class="traveller" aria-hidden="true" bind:this={traveller}>{label}</span>
+	<!-- Filled by the group: the title's letters, one box each. `data-label`
+	     says whose it is before the first paint. -->
+	<span class="traveller" aria-hidden="true" data-label={label} bind:this={traveller}></span>
+	<div class="rail-tiles" aria-hidden="true" bind:this={tiles}>
+		{#each RAIL_TILES as tile (tile.ground)}
+			<svg
+				class={`rail-tile ground-${tile.ground}`}
+				viewBox={`0 0 ${TILE_UNIT} ${TILE_UNIT}`}
+				focusable="false"
+			>
+				<rect class="ground" width={TILE_UNIT} height={TILE_UNIT} />
+				{#if tile.cut && cut.tag === 'path'}
+					<path class="cut" d={cut.d} transform={tileTurn(1)} />
+				{/if}
+			</svg>
+		{/each}
+	</div>
 </div>
 
 <style>
@@ -120,7 +157,9 @@
 
 	.probe {
 		position: sticky;
-		top: calc(var(--vit-splash-offset) + var(--space-4));
+		/* Under the site's header, with room above for a title to round its
+		   corner clear of it. */
+		top: calc(var(--vit-splash-offset) + var(--space-6) + var(--space-2));
 		display: block;
 		width: 1px;
 		height: 1px;
@@ -145,8 +184,10 @@
 		min-width: 0;
 	}
 
-	/* The second drawing: fixed to the viewport, placed by a transform about
-	   its top-left corner. Away until the group paints it. */
+	/* The second drawing: a box fixed at the viewport's corner, holding two
+	   rows of letters — the heading's weight and the rail's bold — each
+	   letter placed by its own transform about its bottom-left corner. The
+	   group builds the rows, hence `:global`. Away until the group paints. */
 	.traveller {
 		position: fixed;
 		top: 0;
@@ -155,10 +196,68 @@
 		margin: 0;
 		opacity: 0;
 		visibility: hidden;
-		white-space: nowrap;
-		transform-origin: 0 0;
 		pointer-events: none;
-		will-change: transform;
+	}
+
+	.traveller :global(.row) {
+		position: absolute;
+		top: 0;
+		left: 0;
+		white-space: pre;
+	}
+
+	.traveller :global(.glyph) {
+		display: inline-block;
+		/* A letter turns and shrinks about its box's foot. */
+		transform-origin: 0 100%;
+		backface-visibility: hidden;
+	}
+
+	/* Layers of their own only while the title is in flight. */
+	.traveller:global(.moving) :global(.glyph) {
+		will-change: transform, opacity;
+	}
+
+	/* The tiles beside the label: a column fixed to the window's left edge,
+	   lowered to the pin line by the group, each tile sliding in from the
+	   edge. Décor. */
+	.rail-tiles {
+		--rail-tile-size: var(--vit-decor-tile);
+		--rail-tile-deep: color-mix(in srgb, var(--color-navy) 55%, black);
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 0;
+		display: flex;
+		flex-direction: column;
+		width: var(--rail-tile-size);
+		/* The size the group reads, and never exceeds. */
+		max-width: var(--rail-tile-size);
+		visibility: hidden;
+		pointer-events: none;
+	}
+
+	.rail-tile {
+		display: block;
+		width: 100%;
+		aspect-ratio: 1;
+		opacity: 0;
+	}
+
+	.ground-magenta .ground {
+		fill: var(--color-wine);
+	}
+
+	.ground-navy .ground {
+		fill: var(--color-navy);
+	}
+
+	.ground-cream .ground {
+		fill: var(--color-cream);
+	}
+
+	.cut {
+		fill: var(--rail-tile-deep);
 	}
 
 	@media (max-width: 900px) {
@@ -166,7 +265,8 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 
-		.rail {
+		.rail,
+		.rail-tiles {
 			display: none;
 		}
 
