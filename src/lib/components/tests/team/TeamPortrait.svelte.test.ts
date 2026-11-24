@@ -46,11 +46,33 @@ describe('TeamPortrait', () => {
 		expect(document.querySelector('article')?.hasAttribute('tabindex')).toBe(false);
 	});
 
-	it('without a tile: the photo alone', () => {
-		render(TeamPortrait, { member: { ...member, tile: null } });
+	it('without a stored tile: one is drawn from the slug, the same every time', () => {
+		const first = render(TeamPortrait, { member: { ...member, tile: null } });
+		const drawn = first.container.querySelector('.tile svg');
+		expect(drawn).not.toBeNull();
+		const second = render(TeamPortrait, { member: { ...member, tile: null } });
+		const again = second.container.querySelector('.tile svg');
+		expect(again?.getAttribute('data-marker')).toBe(drawn?.getAttribute('data-marker'));
+		expect(again?.getAttribute('data-ground')).toBe(drawn?.getAttribute('data-ground'));
+	});
 
-		expect(document.querySelector('.tile')).toBeNull();
-		expect(document.querySelector('.picture img')).not.toBeNull();
+	it('the photo is a cut-out: whole, in greyscale, rising above its tile, with no ground of its own', () => {
+		render(TeamPortrait, { member });
+		const img = document.querySelector<HTMLElement>('.picture img');
+		const picture = document.querySelector<HTMLElement>('.picture');
+		if (!img || !picture) throw new Error('no picture');
+		const style = getComputedStyle(img);
+		expect(style.objectFit).toBe('contain');
+		expect(style.filter).toBe('grayscale(1)');
+		expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+		expect(img.getBoundingClientRect().top).toBeLessThan(picture.getBoundingClientRect().top);
+	});
+
+	it('the quote is in the bubble piece by piece, and reads whole', () => {
+		render(TeamPortrait, { member });
+		const bubble = document.querySelector('blockquote');
+		expect(bubble?.querySelectorAll('.piece').length).toBeGreaterThan(3);
+		expect(bubble?.textContent).toBe(member.quote);
 	});
 
 	it('board: greyscale, no tile and no role, whatever the row stores', () => {
