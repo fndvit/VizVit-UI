@@ -137,6 +137,12 @@ export type {
 // its own per-page format table to it, both on the server.
 export { GET_INVOLVED_REASON_KEYS, PAGE_COPY_KEYS } from './content/pages.js';
 export type { CopyEditFor, CopyKey, PageCopy, PageId } from './content/pages.js';
+// The two other page formats, declared the same way: which picture slots and
+// which item lists each page has. A host's repository answers them and a CMS
+// binds its editors to them.
+export { PAGE_ITEM_SECTIONS, PAGE_MEDIA_KEYS } from './content/pages.js';
+export type { ItemPageId, ItemSection, MediaKey, MediaPageId, PageMedia } from './content/pages.js';
+export type { PageItemData, PictureData } from './content/types.js';
 export type {
 	ArticleEdit,
 	ProjectArticleData,

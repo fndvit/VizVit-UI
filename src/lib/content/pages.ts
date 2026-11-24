@@ -1,4 +1,5 @@
 import type { EditDescriptor } from '../edit/types.js';
+import type { PictureData } from './types.js';
 
 /**
  * Page copy: the editorial blocks of a static page, stored per page and
@@ -102,3 +103,57 @@ export type PageCopy<P extends PageId> = Record<CopyKey<P>, string>;
  * one block alone.
  */
 export type CopyEditFor<P extends PageId> = (key: CopyKey<P>) => EditDescriptor | undefined;
+
+/**
+ * Page media: the pictures that belong to a PAGE rather than to a record —
+ * the photos beside the collaborators on /who-we-are, the gallery on
+ * /get-involved. Stored per page and slot key in the website's `page_media`
+ * table, one row per slot holding a list of pictures (the shape an area's
+ * collage already has, `PictureData`).
+ *
+ * Edit-only, exactly like page copy: which slots a page has is code, so this
+ * tuple is their only declaration. The website seeds one empty row per slot
+ * by migration and its repository answers every declared slot (a missing row
+ * is an empty list); a CMS updates a slot's row and never creates one. Only
+ * the pages that have a slot are listed — unlike copy, most have none.
+ */
+export const PAGE_MEDIA_KEYS = {
+	'who-we-are': ['collaborators'],
+	'get-involved': ['gallery']
+} as const satisfies Partial<Record<PageId, readonly string[]>>;
+
+/** A page that has picture slots. Matches the `page_media.page` column. */
+export type MediaPageId = keyof typeof PAGE_MEDIA_KEYS;
+
+/** The slot keys declared for one page. Matches `page_media.slot_key`. */
+export type MediaKey<P extends MediaPageId> = (typeof PAGE_MEDIA_KEYS)[P][number];
+
+/**
+ * One page's pictures, one locale already applied (a picture's `label` is
+ * localized in the store). Every declared slot is present: a row missing
+ * from the database, or one nobody has filled yet, is an empty list — which,
+ * unlike an empty copy block, IS a state a page renders around (no collage).
+ */
+export type PageMedia<P extends MediaPageId> = Record<MediaKey<P>, PictureData[]>;
+
+/**
+ * Page items: the lists of small blocks an editor adds to, reorders and
+ * removes — the mission points on /transparency, the services on
+ * /get-involved, each page's call-to-action links. Stored in the website's
+ * `page_items` table, one row per item (`PageItemData`), filed under a page
+ * and a section.
+ *
+ * The ROWS are an editor's; the SECTIONS are code, because a section is a
+ * place a page module renders a list — so this tuple is their only
+ * declaration, and a host's repository takes `(page, section)` from it.
+ */
+export const PAGE_ITEM_SECTIONS = {
+	transparency: ['mission', 'actions'],
+	'get-involved': ['services', 'actions']
+} as const satisfies Partial<Record<PageId, readonly string[]>>;
+
+/** A page that has item lists. Matches the `page_items.page` column. */
+export type ItemPageId = keyof typeof PAGE_ITEM_SECTIONS;
+
+/** The sections declared for one page. Matches `page_items.section`. */
+export type ItemSection<P extends ItemPageId> = (typeof PAGE_ITEM_SECTIONS)[P][number];

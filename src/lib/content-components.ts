@@ -53,6 +53,9 @@ export { plainInline, renderBody, renderInline } from './content/richtext.js';
 export type { InlineRun, RichTextBlock } from './content/richtext.js';
 export { GET_INVOLVED_REASON_KEYS, PAGE_COPY_KEYS } from './content/pages.js';
 export type { CopyEditFor, CopyKey, PageCopy, PageId } from './content/pages.js';
+export { PAGE_ITEM_SECTIONS, PAGE_MEDIA_KEYS } from './content/pages.js';
+export type { ItemPageId, ItemSection, MediaKey, MediaPageId, PageMedia } from './content/pages.js';
+export type { PageItemData, PictureData } from './content/types.js';
 export {
 	COMMENT_STATUSES,
 	CONTACT_CATEGORIES,
