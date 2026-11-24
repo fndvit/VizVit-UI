@@ -138,19 +138,15 @@ export interface RibbonGeometry {
 /**
  * The bend OPENS as the title sets out — the corner is sharp while nothing
  * rounds it — and stays open: a bend that closed under the last letters
- * would flip them. Open, it stands a radius out in the margin, so the label
- * hangs a radius left of its place while the title pours; the whole road is
- * DRAWN IN by that radius as the last letters go, and the label comes to
- * rest at the rail's own x.
+ * would flip them. The road's upright leg takes its place — the rail's own
+ * x — WHILE the bend opens, when the title is still on its line: once a
+ * letter stands on the rail it does not move sideways again. (It used to be
+ * drawn in by a radius as the last letters went, and the whole label slid.)
  */
 const BEND_OPENS = 0.25;
-const DRAWN_IN_FROM = 0.62;
 
 /** The bend's radius at progress `p`, as a share of its full one. */
 export const bend = (p: number): number => ease(span(p, 0, BEND_OPENS));
-
-/** How far the road has been drawn in to the rail at progress `p`, as a share of the radius. */
-export const drawnIn = (p: number): number => ease(span(p, DRAWN_IN_FROM, 1));
 
 /**
  * From where in the travel the corner leaves the heading's line for its last
@@ -198,7 +194,7 @@ export function ribbonPoses(geometry: RibbonGeometry, p: number): GlyphPose[] {
 	const line = Math.max(geometry.heading.foot, last + geometry.height);
 	const open = Math.min(geometry.heading.x, upright);
 	const corner = {
-		x: lerp(open, upright + geometry.radius, drawnIn(progress)),
+		x: lerp(open, upright + geometry.radius, bend(progress)),
 		y: lerp(line, last, ease(span(progress, CORNER_SETTLES, 1)))
 	};
 
@@ -243,10 +239,4 @@ export function exitPose(handover: number, lag: number): { slide: number; opacit
 	// The last letter (the top of the label) leads the way out.
 	const local = stagger(span(handover, 0, HANDOVER_GONE), 1 - clamp01(lag));
 	return { slide: ease(local) * HANDOVER_SLIDE, opacity: 1 - ease(span(local, 0.05, 0.85)) };
-}
-
-/** The tiles beside the label come in one after another, behind the title's first letters. */
-export function tilePresence(progress: number, index: number): number {
-	const start = 0.3 + index * 0.09;
-	return ease(span(progress, start, start + 0.5));
 }

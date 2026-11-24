@@ -6,7 +6,6 @@ import {
 	railLabel,
 	railProgress,
 	ribbonPoses,
-	tilePresence,
 	type RibbonGeometry
 } from './section-rail.js';
 
@@ -34,11 +33,6 @@ import {
  * changes without a single layout. While the traveller is out, the heading's
  * own ink is hidden but the heading stays the section's one name for
  * assistive technology.
- *
- * Beside the label stands a short column of mosaic tiles, flush with the
- * window's left edge: the group's, not a section's — it comes in behind the
- * first title's first letters, stays while labels change hands, and leaves
- * with the last section's end.
  */
 export interface RailMember {
 	/** The section's box: its end is where a last label stops. */
@@ -49,8 +43,6 @@ export interface RailMember {
 	probe: HTMLElement;
 	/** The second drawing's box; the group fills it with the letters. */
 	traveller: HTMLElement;
-	/** The column of tiles beside the label; the group shows one member's. */
-	tiles: HTMLElement;
 	/** The title's words. */
 	text: () => string;
 	/** No travel at all (an editing host): the heading stays put. */
@@ -69,10 +61,6 @@ const COPIED = [
 
 /** The weight a title wears on the rail. */
 const RAIL_WEIGHT = '700';
-
-/** The room kept between the tiles and the bend the title rounds, and the least a tile may measure. */
-const TILE_GAP = 6;
-const TILE_MIN = 32;
 
 /** The bend's radius, from the heading's type size: wide enough for its letters to round it apart. */
 const bendRadius = (size: number): number => Math.min(Math.max(size * 1.2, 36), 52);
@@ -122,7 +110,6 @@ export class SectionRailGroup {
 		return () => {
 			this.#members = this.#members.filter((one) => one !== member);
 			this.#rest(member);
-			this.#hideTiles(member);
 			if (this.#members.length === 0) this.#unlisten();
 		};
 	}
@@ -170,10 +157,6 @@ export class SectionRailGroup {
 		}
 		const heading = member.heading();
 		if (heading && heading.style.opacity !== '') heading.style.opacity = '';
-	}
-
-	#hideTiles(member: RailMember): void {
-		if (member.tiles.style.visibility !== 'hidden') member.tiles.style.visibility = 'hidden';
 	}
 
 	/**
@@ -344,50 +327,7 @@ export class SectionRailGroup {
 			heading.style.opacity = '0';
 		});
 
-		this.#paintTiles(members, measured);
 		this.#stale = false;
 		return moving;
-	}
-
-	/**
-	 * The tiles beside the label: drawn on the first travelling member's
-	 * column, present as soon as that title is on its way and for as long as
-	 * any label of the group is on the rail, leaving with the last section.
-	 */
-	#paintTiles(
-		members: RailMember[],
-		measured: ({
-			member: RailMember;
-			rail: { x: number; top: number };
-			radius: number;
-			progress: number;
-		} | null)[]
-	): void {
-		const live = measured.filter((one) => one !== null);
-		const host = live[0];
-		for (const member of members) if (member !== host?.member) this.#hideTiles(member);
-		if (!host) return;
-
-		const column = host.member.tiles;
-		const tiles = [...column.children] as HTMLElement[];
-		// The size the sheet gives a tile, in px: the column's `max-width`.
-		const wanted = parseFloat(getComputedStyle(column).maxWidth) || 72;
-		// Clear of the bend: open, it stands a radius out in the margin.
-		const side = Math.min(wanted, host.rail.x - host.radius - TILE_GAP);
-		if (side < TILE_MIN || host.progress <= 0) {
-			this.#hideTiles(host.member);
-			return;
-		}
-		const last = live.at(-1)!;
-		const floor = last.member.root.getBoundingClientRect().bottom;
-		const top = Math.min(host.rail.top, floor - side * tiles.length);
-		column.style.visibility = 'visible';
-		column.style.width = `${side}px`;
-		column.style.transform = `translate(0, ${top.toFixed(2)}px)`;
-		tiles.forEach((tile, at) => {
-			const here = tilePresence(host.progress, at);
-			tile.style.transform = `translate(${((here - 1) * 100).toFixed(2)}%, 0)`;
-			tile.style.opacity = here.toFixed(3);
-		});
 	}
 }

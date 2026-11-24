@@ -16,7 +16,7 @@ const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFram
 
 /** Everything the group paints, as one string: equal twice running means nothing moved. */
 const drawing = (): string =>
-	[...document.querySelectorAll<HTMLElement>('.traveller, .glyph, .rail-tiles, .rail-tile, h2')]
+	[...document.querySelectorAll<HTMLElement>('.traveller, .glyph, h2')]
 		.map((node) => `${node.style.transform}|${node.style.opacity}|${node.style.visibility}`)
 		.join(';');
 
@@ -83,14 +83,14 @@ describe('StickySectionTitle', () => {
 		const traveller = container.querySelector<HTMLElement>('.traveller')!;
 		expect(traveller.getAttribute('aria-hidden')).toBe('true');
 		expect(traveller.getAttribute('data-label')).toBe('Our collaborations');
-		expect(container.querySelector('.rail-tiles')?.getAttribute('aria-hidden')).toBe('true');
+		// The rail holds the label alone: the mosaic beside it is the page's décor.
+		expect(container.querySelector('.rail-tiles, .rail-tile')).toBeNull();
 	});
 
 	it('at rest the heading is a heading and nothing stands on the rail', async () => {
 		const { container } = render(StickySectionTitleProbe);
 		await settled();
 		expect(shown(container.querySelector<HTMLElement>('.traveller')!)).toBe(false);
-		expect(shown(container.querySelector<HTMLElement>('.rail-tiles')!)).toBe(false);
 		expect(getComputedStyle(container.querySelector('h2')!).opacity).toBe('1');
 	});
 
@@ -168,7 +168,7 @@ describe('StickySectionTitle', () => {
 		expect(drawn.top).toBeGreaterThanOrEqual(0);
 	});
 
-	it('pinned: on its side, small and bold, at the left edge under the pin line, with its tiles beside it', async () => {
+	it('pinned: on its side, small and bold, at the left edge under the pin line', async () => {
 		const { container } = render(StickySectionTitleProbe);
 		const heading = container.querySelector<HTMLElement>('h2')!;
 		const traveller = container.querySelector<HTMLElement>('.traveller')!;
@@ -187,20 +187,6 @@ describe('StickySectionTitle', () => {
 		expect(getComputedStyle(letters(traveller, 'bold')[0]).fontWeight).toBe('700');
 		// No layer is kept once it has come to rest.
 		expect(traveller.classList.contains('moving')).toBe(false);
-
-		// The tiles: three, flush with the window's edge, clear of the label.
-		const tiles = container.querySelector<HTMLElement>('.rail-tiles')!;
-		expect(shown(tiles)).toBe(true);
-		const column = tiles.getBoundingClientRect();
-		expect(column.left).toBe(0);
-		expect(column.right).toBeLessThanOrEqual(pinned.left - 8);
-		expect(Math.abs(column.top - pinLine(container))).toBeLessThan(2);
-		const each = [...tiles.querySelectorAll<HTMLElement>('.rail-tile')];
-		expect(each).toHaveLength(3);
-		for (const tile of each) {
-			expect(getComputedStyle(tile).opacity).toBe('1');
-			expect(tile.getBoundingClientRect().left).toBe(0);
-		}
 
 		// The heading itself has left the screen, and is still the section's name.
 		expect(heading.getBoundingClientRect().bottom).toBeLessThan(0);
@@ -238,20 +224,16 @@ describe('StickySectionTitle', () => {
 		window.scrollTo(0, 0);
 		await settled();
 		expect(shown(container.querySelector<HTMLElement>('.traveller')!)).toBe(false);
-		expect(shown(container.querySelector<HTMLElement>('.rail-tiles')!)).toBe(false);
 		expect(getComputedStyle(container.querySelector('h2')!).opacity).toBe('1');
 	});
 
-	it('a last section’s label and tiles leave with the section’s end', async () => {
+	it('a last section’s label leaves with the section’s end', async () => {
 		const { container } = render(StickySectionTitleProbe);
 		const section = container.querySelector('.sticky-section')!;
 		await scrollBy(section, section.getBoundingClientRect().height - 20);
 		const end = section.getBoundingClientRect().bottom;
 		const label = ink(container.querySelector<HTMLElement>('.traveller')!, 'bold');
 		expect(label.bottom).toBeLessThanOrEqual(end + 1);
-		expect(
-			container.querySelector('.rail-tiles')!.getBoundingClientRect().bottom
-		).toBeLessThanOrEqual(end + 1);
 	});
 
 	it('hands the rail over: the old label leaves whole — never a word of both — and the next title is the one label', async () => {
@@ -298,9 +280,6 @@ describe('StickySectionTitle', () => {
 		expect(pinned.height).toBeGreaterThan(pinned.width * 2);
 		expect(pinned.left).toBeCloseTo(resting.left, 0);
 		expect(pinned.top).toBeCloseTo(resting.top, 0);
-		// The tiles never left: one column, the first section's.
-		const columns = [...container.querySelectorAll<HTMLElement>('.rail-tiles')];
-		expect(columns.map(shown)).toEqual([true, false]);
 
 		// And back again.
 		await scrollBy(nextHeading, -pin - RAIL_TRAVEL.before - 40);
@@ -314,7 +293,6 @@ describe('StickySectionTitle', () => {
 		const { container } = render(StickySectionTitleProbe, { still: true });
 		await scrollBy(container.querySelector('.sticky-section')!, 1200);
 		expect(shown(container.querySelector<HTMLElement>('.traveller')!)).toBe(false);
-		expect(shown(container.querySelector<HTMLElement>('.rail-tiles')!)).toBe(false);
 		expect(getComputedStyle(container.querySelector('h2')!).opacity).toBe('1');
 	});
 

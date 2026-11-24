@@ -19,19 +19,6 @@
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { TILE_UNIT, tileShape, tileTurn } from './tile-shapes.js';
-
-	/**
-	 * The column of tiles that stands beside the label, top to bottom as the
-	 * design draws it: the mosaic's magenta square, a navy one cut by a darker
-	 * diagonal, a cream one.
-	 */
-	const RAIL_TILES = [
-		{ ground: 'magenta', cut: false },
-		{ ground: 'navy', cut: true },
-		{ ground: 'cream', cut: false }
-	] as const;
-	const cut = tileShape('triangle');
 
 	/**
 	 * A section whose title stays with it — and gets there ITSELF: as the
@@ -43,11 +30,11 @@
 	 * inertia: it glides and settles rather than tracking the wheel tick by
 	 * tick. Scrolling back, the words return and are the heading again.
 	 *
-	 * Beside the pinned label stands a short column of mosaic tiles, flush
-	 * with the window's left edge, which comes in with the title. Where
-	 * another such section follows (under one `setSectionRailGroup`), the
-	 * pinned label slides on up the rail and is gone before the next title
-	 * lands in its place; the tiles stay.
+	 * Nothing else stands on the rail: the mosaic beside it in the design is
+	 * the page's décor (`PageDecor`), not this component's. Where another
+	 * such section follows (under one `setSectionRailGroup`), the pinned
+	 * label slides on up the rail and is gone before the next title lands in
+	 * its place.
 	 *
 	 * The heading is the host's (its own element, level and edit affordance)
 	 * and stays the section's ONE name. What travels is a second drawing of
@@ -81,16 +68,14 @@
 	let headingBox = $state<HTMLElement>();
 	let probe = $state<HTMLElement>();
 	let traveller = $state<HTMLElement>();
-	let tiles = $state<HTMLElement>();
 
 	$effect(() => {
-		if (!root || !headingBox || !probe || !traveller || !tiles) return;
+		if (!root || !headingBox || !probe || !traveller) return;
 		const box = headingBox;
 		const remove = group.add({
 			root,
 			probe,
 			traveller,
-			tiles,
 			heading: () => box.querySelector<HTMLElement>('h1, h2, h3, h4, h5, h6'),
 			text: () => label,
 			still: () => still
@@ -120,20 +105,6 @@
 	<!-- Filled by the group: the title's letters, one box each. `data-label`
 	     says whose it is before the first paint. -->
 	<span class="traveller" aria-hidden="true" data-label={label} bind:this={traveller}></span>
-	<div class="rail-tiles" aria-hidden="true" bind:this={tiles}>
-		{#each RAIL_TILES as tile (tile.ground)}
-			<svg
-				class={`rail-tile ground-${tile.ground}`}
-				viewBox={`0 0 ${TILE_UNIT} ${TILE_UNIT}`}
-				focusable="false"
-			>
-				<rect class="ground" width={TILE_UNIT} height={TILE_UNIT} />
-				{#if tile.cut && cut.tag === 'path'}
-					<path class="cut" d={cut.d} transform={tileTurn(1)} />
-				{/if}
-			</svg>
-		{/each}
-	</div>
 </div>
 
 <style>
@@ -218,55 +189,12 @@
 		will-change: transform, opacity;
 	}
 
-	/* The tiles beside the label: a column fixed to the window's left edge,
-	   lowered to the pin line by the group, each tile sliding in from the
-	   edge. Décor. */
-	.rail-tiles {
-		--rail-tile-size: var(--vit-decor-tile);
-		--rail-tile-deep: color-mix(in srgb, var(--color-navy) 55%, black);
-		position: fixed;
-		top: 0;
-		left: 0;
-		z-index: 0;
-		display: flex;
-		flex-direction: column;
-		width: var(--rail-tile-size);
-		/* The size the group reads, and never exceeds. */
-		max-width: var(--rail-tile-size);
-		visibility: hidden;
-		pointer-events: none;
-	}
-
-	.rail-tile {
-		display: block;
-		width: 100%;
-		aspect-ratio: 1;
-		opacity: 0;
-	}
-
-	.ground-magenta .ground {
-		fill: var(--color-wine);
-	}
-
-	.ground-navy .ground {
-		fill: var(--color-navy);
-	}
-
-	.ground-cream .ground {
-		fill: var(--color-cream);
-	}
-
-	.cut {
-		fill: var(--rail-tile-deep);
-	}
-
 	@media (max-width: 900px) {
 		.sticky-section {
 			grid-template-columns: minmax(0, 1fr);
 		}
 
-		.rail,
-		.rail-tiles {
+		.rail {
 			display: none;
 		}
 

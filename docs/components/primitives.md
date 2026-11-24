@@ -278,15 +278,16 @@ The motion has three parts, all in `section-rail.ts` (pure, tested):
 - **It changes where the letter is.** A letter takes the rail's size and
   weight as it rounds the bend (two stacked drawings cross-fade; no layout).
 
-Beside the pinned label stands a column of three mosaic tiles, flush with the
-window's left edge (décor; `--vit-decor-tile` wide, narrower or absent where
-the margin has no room). It slides in behind the title's first letters.
+The rail holds the label alone — the mosaic beside it in the design is the
+page's décor (`PageDecor`). The road's upright leg takes the rail's own x
+while the bend opens, so a letter that has reached the rail never moves
+sideways again.
 
 Sections under one `setSectionRailGroup()` (a page calls it once) share the
 rail: as the next section's title sets out, the pinned label slides on up the
 rail and thins out, and is gone before the arriving title lands in its place
-— never two labels, never a word of both. The tiles stay. A last section's
-label and tiles leave with the section's end.
+— never two labels, never a word of both. A last section's label leaves
+with the section's end.
 
 Without script the heading stays a heading; under reduced motion the title is
 in one place or the other; `still` (an editing host) and a screen under 900px

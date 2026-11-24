@@ -17,7 +17,7 @@
 	setSectionRailGroup();
 </script>
 
-<!-- A left margin as a page has one: room for the rail's tiles. -->
+<!-- A left margin as a page has one: room for the title's bend. -->
 <div style="margin-left: 140px">
 	<div style="height: 600px">Before.</div>
 	<StickySectionTitle {label} {still}>

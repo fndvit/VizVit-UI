@@ -10,10 +10,8 @@ import {
 	railLabel,
 	railProgress,
 	bend,
-	drawnIn,
 	ribbonPoses,
 	roadPoint,
-	tilePresence,
 	type RibbonGeometry
 } from './section-rail.js';
 
@@ -128,20 +126,12 @@ describe('roadPoint', () => {
 	});
 });
 
-describe('bend and drawnIn', () => {
+describe('bend', () => {
 	it('the corner is sharp while nothing rounds it, opens, and stays open', () => {
 		expect(bend(0)).toBe(0);
 		expect(bend(0.25)).toBe(1);
 		expect(bend(1)).toBe(1);
 		const values = STEPS.map(bend);
-		expect([...values].sort((a, b) => a - b)).toEqual(values);
-	});
-
-	it('the road is drawn in to the rail only as the last letters go', () => {
-		expect(drawnIn(0)).toBe(0);
-		expect(drawnIn(0.6)).toBe(0);
-		expect(drawnIn(1)).toBe(1);
-		const values = STEPS.map(drawnIn);
 		expect([...values].sort((a, b) => a - b)).toEqual(values);
 	});
 });
@@ -173,6 +163,21 @@ describe('ribbonPoses', () => {
 	});
 	const offsets = (advances: readonly number[]): number[] =>
 		advances.map((_, at) => advances.slice(0, at).reduce((sum, advance) => sum + advance, 0));
+
+	it('once a letter stands upright on the rail it never moves sideways again', () => {
+		const STEP = 0.01;
+		let before = ribbonPoses(during(0), 0);
+		for (let p = STEP; p <= 1 + 1e-9; p += STEP) {
+			const now = ribbonPoses(during(Math.min(p, 1)), Math.min(p, 1));
+			now.forEach((pose, at) => {
+				if (before[at].angle === -90) {
+					expect(pose.angle, `letter ${at} at ${p.toFixed(2)}`).toBe(-90);
+					expect(pose.x, `letter ${at} at ${p.toFixed(2)}`).toBeCloseTo(upright, 6);
+				}
+			});
+			before = now;
+		}
+	});
 
 	it('starts as the heading, letter for letter: level, at its size, in its weight', () => {
 		const poses = ribbonPoses(geometry, 0);
@@ -309,19 +314,5 @@ describe('exitPose — the hand-over', () => {
 		// the room a short label hangs in.
 		const line = RAIL_TRAVEL.before - HANDOVER_GONE * (RAIL_TRAVEL.before + RAIL_TRAVEL.after);
 		expect(line).toBeGreaterThan(150);
-	});
-});
-
-describe('tilePresence', () => {
-	it('no tile before the title is on its way, all three once it has landed, in order', () => {
-		for (const index of [0, 1, 2]) {
-			expect(tilePresence(0, index)).toBe(0);
-			expect(tilePresence(0.25, index)).toBe(0);
-			expect(tilePresence(1, index)).toBe(1);
-			const values = STEPS.map((step) => tilePresence(step, index));
-			expect([...values].sort((a, b) => a - b)).toEqual(values);
-		}
-		expect(tilePresence(0.6, 0)).toBeGreaterThan(tilePresence(0.6, 1));
-		expect(tilePresence(0.6, 1)).toBeGreaterThan(tilePresence(0.6, 2));
 	});
 });

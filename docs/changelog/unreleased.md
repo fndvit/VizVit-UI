@@ -161,8 +161,9 @@ storyPath }`, resolved by the host). `MilestoneEditMap` gains `location`
   each letter taking the rail's small bold type as it rounds the bend, and
   pins at the left edge. It follows the scroll with inertia (it glides and
   settles exactly where the scroll left it) and is undone by scrolling back.
-  A column of three mosaic tiles stands beside the pinned label, flush with
-  the window's edge. Sections under one `setSectionRailGroup()` hand the rail
+  Once a letter stands upright on the rail it does not move sideways again,
+  and nothing else stands there (the mosaic beside it in the design is the
+  page's décor). Sections under one `setSectionRailGroup()` hand the rail
   over: the pinned label slides away up the rail before the next title
   lands. New prop `still` (an editing host); the heading now starts at the
   section's left edge, the label pins lower (`--vit-splash-offset` +
