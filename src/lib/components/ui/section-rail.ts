@@ -10,8 +10,13 @@
  * heading is, never of time.
  */
 
-/** How far before the pin line (px) a heading starts to turn, and how far past it the turn is done. */
-export const RAIL_TRAVEL = { before: 48, after: 132 } as const;
+/**
+ * How far before the pin line (px) a heading starts to turn, and how far past
+ * it the turn is done. Most of the travel happens BEFORE the line: a title
+ * turning about its corner sweeps the room above it, and past the line that
+ * room is the site's header.
+ */
+export const RAIL_TRAVEL = { before: 200, after: 40 } as const;
 
 export const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 

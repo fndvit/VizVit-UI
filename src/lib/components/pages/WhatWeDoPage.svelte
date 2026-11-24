@@ -189,8 +189,12 @@
 		border: 0;
 	}
 
+	/* The bands stand in the site's own column — their left edge is the
+	   header's — while the décor behind them reaches the page's edges. */
 	section {
 		position: relative;
+		align-self: center;
+		width: min(100%, calc(var(--content-max) - 2 * var(--space-3)));
 	}
 
 	/* The design's pictures are square-cornered prints, here as on the rest

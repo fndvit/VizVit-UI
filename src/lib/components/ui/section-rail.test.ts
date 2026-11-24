@@ -18,7 +18,7 @@ describe('railProgress', () => {
 	});
 
 	it('grows as the heading rises, and undoes itself on the way back', () => {
-		const tops = [140, 120, 100, 60, 20, -20];
+		const tops = [320, 260, 200, 140, 90, 40];
 		const forward = tops.map((top) => railProgress(top, pin));
 		expect([...forward].sort((a, b) => a - b)).toEqual(forward);
 		expect(tops.toReversed().map((top) => railProgress(top, pin))).toEqual(forward.toReversed());

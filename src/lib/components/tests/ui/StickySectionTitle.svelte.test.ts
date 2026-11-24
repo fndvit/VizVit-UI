@@ -1,6 +1,7 @@
 import { page } from 'vitest/browser';
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { RAIL_TRAVEL } from '../../ui/section-rail.js';
 import StickySectionTitleProbe from './StickySectionTitleProbe.svelte';
 // The components read the package's tokens (the sticky offset, the rail's
 // type size): without the sheet a `var()` is invalid and its rule is dropped.
@@ -67,7 +68,7 @@ describe('StickySectionTitle', () => {
 
 		// Mid-travel: out, between level and upright, in the heading's own face.
 		const pin = parseFloat(getComputedStyle(container.querySelector('.probe')!).top);
-		await scrollBy(heading, -pin + 20);
+		await scrollBy(heading, -pin - RAIL_TRAVEL.before / 2);
 		expect(shown(traveller)).toBe(true);
 		expect(getComputedStyle(heading).opacity).toBe('0');
 		expect(getComputedStyle(traveller).fontFamily).toBe(getComputedStyle(heading).fontFamily);
@@ -118,13 +119,13 @@ describe('StickySectionTitle', () => {
 		const pin = parseFloat(getComputedStyle(container.querySelector('.probe')!).top);
 
 		// Just before the next heading starts: the first label, whole.
-		await scrollBy(nextHeading, -pin - 80);
+		await scrollBy(nextHeading, -pin - RAIL_TRAVEL.before - 40);
 		expect(shown(first)).toBe(true);
 		expect(first.textContent).toBe('Our collaborations');
 		expect(shown(second)).toBe(false);
 
 		// Part-way through the next title's travel: the first label is turning into it.
-		await scrollBy(nextHeading, -pin + 10);
+		await scrollBy(nextHeading, -pin - RAIL_TRAVEL.before / 2);
 		expect(first.textContent).not.toBe('Our collaborations');
 		expect('Our passion projects'.startsWith(first.textContent!.slice(0, 3))).toBe(true);
 		expect(shown(second)).toBe(true);
@@ -138,7 +139,7 @@ describe('StickySectionTitle', () => {
 		expect(pinned.height).toBeGreaterThan(pinned.width * 2);
 
 		// And back again.
-		await scrollBy(nextHeading, -pin - 80);
+		await scrollBy(nextHeading, -pin - RAIL_TRAVEL.before - 40);
 		expect(first.textContent).toBe('Our collaborations');
 		expect(shown(first)).toBe(true);
 		expect(shown(second)).toBe(false);
