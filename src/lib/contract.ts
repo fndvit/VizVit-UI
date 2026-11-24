@@ -157,6 +157,10 @@ export type { CopyEditFor, CopyKey, PageCopy, PageId } from './content/pages.js'
 export { PAGE_ITEM_SECTIONS, PAGE_MEDIA_KEYS } from './content/pages.js';
 export type { ItemPageId, ItemSection, MediaKey, MediaPageId, PageMedia } from './content/pages.js';
 export type { PageItemData, PictureData } from './content/types.js';
+// What /what-we-do shows of the projects: the counts, the «See all»
+// destinations and the grouping a host's load applies to its one query.
+export { PROJECT_SEE_ALL_HREF, WHAT_WE_DO_SHOWN, projectGroups } from './content/projects.js';
+export type { ProjectGroups } from './content/projects.js';
 export type {
 	ArticleEdit,
 	ProjectArticleData,

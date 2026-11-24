@@ -199,6 +199,17 @@ export interface UiMessages {
 	timeline_filterLabel(): string;
 	timeline_empty(): string;
 	back_label(): string;
+	/**
+	 * /what-we-do's links, each a sentence with `**bold**` runs (`ArrowLink`,
+	 * and the mask over a passion project's picture): to a project's own
+	 * story, to the project itself on its own site, and the two «See all»
+	 * under the groups. Where the last two LEAD is not wording — it is
+	 * `PROJECT_SEE_ALL_HREF`, the timeline filtered by the kind.
+	 */
+	projects_behindTheScenes(): string;
+	projects_toProject(): string;
+	projects_seeAllCollaborations(): string;
+	projects_seeAllPassion(): string;
 	weeklie_sources(): string;
 	weeklie_keepExploring(): string;
 	/**

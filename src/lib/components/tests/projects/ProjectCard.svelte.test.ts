@@ -19,7 +19,9 @@ const base: ProjectCardData = {
 	excerpt: 'Un resum.',
 	imageUrl: '/img.jpg',
 	externalUrl: null,
-	hasStory: false
+	hasStory: false,
+	partner: null,
+	images: []
 };
 
 const card = (over: Partial<ProjectCardData> = {}) => ({ ...base, ...over });

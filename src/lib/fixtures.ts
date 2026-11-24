@@ -45,7 +45,13 @@ export const sampleProject: ProjectCardData = {
 		'Visualització interactiva de l’impacte de la qualitat de l’aire en l’esperança de vida.',
 	imageUrl: '/images/placeholders/wide.svg',
 	externalUrl: null,
-	hasStory: true
+	hasStory: true,
+	partner: 'Col·laboració amb la Universitat de Chicago',
+	images: [
+		{ url: '/images/placeholders/wide.svg', href: null, label: null },
+		{ url: '/images/placeholders/square.svg', href: null, label: null },
+		{ url: '/images/placeholders/wide.svg', href: null, label: null }
+	]
 };
 
 export const sampleMember: TeamMemberData = {
