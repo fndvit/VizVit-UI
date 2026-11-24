@@ -74,8 +74,9 @@ renamed to its version and a new, empty one takes its place — see
     `MediaPageId`, `MediaKey<P>` and `PageMedia<P>`: every declared slot
     answers a `PictureData[]`, empty when nobody has filled it.
   - **Page items** — `PAGE_ITEM_SECTIONS` (the lists each page has:
-    `transparency: ['mission', 'actions']`, `get-involved: ['services',
-'actions']`) with `ItemPageId`, `ItemSection<P>` and `PageItemData { id,
+    `transparency: ['mission', 'statutes', 'reports']` — «Read statutes» and
+    «GitHub repository» close two different bands, so each band owns its
+    links — and `get-involved: ['services', 'actions']`) with `ItemPageId`, `ItemSection<P>` and `PageItemData { id,
 draft?, label, marker, title, body, highlight, href }`. `marker` is a
     `ShapeMarkerName | null`.
 - **`PictureData { url, href, label }`** — the picture a collage takes, under
@@ -101,7 +102,6 @@ draft?, label, marker, title, body, highlight, href }`. `marker` is a
   each kind it lists (2 collaborations, 4 passion projects), and where «See
   all» leads (`/timeline?kind=…`).
 - **`ProjectEditMap.partner`** — the «Collaboration with …» line, inline.
-
 - **The /timeline page** (`./content`) — the foundation's history on a
   vertical rail:
   - **`TimelinePage`** — the page module: `content: PageCopy<'timeline'>`,
@@ -162,9 +162,6 @@ statutes, reports }`, `areas` and `documents`; its `milestones`, `query` and
 - **⚠ `PAGE_COPY_KEYS.transparency`** is `mission_heading`, `mission_intro`,
   `areas_intro`, `statutes_heading`, `statutes_body`, `reports_heading`,
   `reports_intro` (it was `heading`, `intro`).
-- **⚠ `PAGE_ITEM_SECTIONS.transparency`** is `mission`, `statutes`, `reports`
-  (it was `mission`, `actions`): «Read statutes» and «GitHub repository»
-  close two different bands, so each band owns its links.
 - **⚠ `EditableEntity` gains `'documents'`** — a coordinated break for a host
   with an exhaustive map over it.
 - **`PAGE_COPY_KEYS` gains the page `timeline`** (`['heading']`). ⚠ A host
@@ -181,7 +178,6 @@ statutes, reports }`, `areas` and `documents`; its `milestones`, `query` and
   `common_seeAllHref` is `/timeline` (it was `/transparency`). The param is
   still `category`, so a host that keeps its own `common_seeAllHref` row
   only has to point it at the new page.
-
 - **⚠ `ProjectCardData` gains two REQUIRED fields**, `partner: string | null`
   and `images: PictureData[]`. A host's projection that omits them stops
   compiling (the website's `projectCardSchema`, vit-brain's `toProjectCard`).
@@ -220,7 +216,6 @@ statutes, reports }`, `areas` and `documents`; its `milestones`, `query` and
   `page_content` rows and adds the four new ones.
 - **`EditableEntity` gains `'page_items'`.** A host with an exhaustive map
   over the union (the CMS's editable-fields whitelist) must add the member.
-- **`PageItemData.marker`** is `ShapeMarkerName | null`.
 - **`TileMosaic`** draws its tiles from `components/ui/tile-shapes.ts`, the
   geometry it now shares with `ShapeMarker`. Its markup is unchanged.
 
