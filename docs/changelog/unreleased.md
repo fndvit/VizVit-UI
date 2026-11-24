@@ -8,6 +8,24 @@ renamed to its version and a new, empty one takes its place — see
 
 ## Added
 
+- **A project's story as blocks** (`./content` and `./contract`):
+  `STORY_BLOCK_TYPES` (`text`, `figure`), `STORY_FIGURE_LAYOUTS` (`left`,
+  `right`, `pair`, `wide`), `STORY_FIGURE_PICTURES`, the `StoryBlock` types,
+  and the one reading of the list — `renderStory(story, body)` (blocks that
+  would draw nothing are left out with their neighbours' stored indexes
+  intact; a story-less project's body reads as one text block, addressed as
+  `BODY_FALLBACK`), `hasStory(story, body)` and `isEmptyStoryBlock`.
+- **`StoryBody`** (`./content`) — the story drawn: text through `RichText`,
+  figures as one or two pictures with a caption, placed by their layout.
+- **`PagePreview`** (`./content`) — the live page a story is about, as a tall
+  screenshot that stays in view and opens it; the address as a small card
+  when there is no screenshot.
+- **`ProjectArticleEdit`** and **`StoryBlockEdit`**: `ArticleEdit` plus
+  `storyFor(index)`, which answers a text block's `text` and a figure's
+  `caption` by the block's stored index.
+- **Two required wording keys**: `projects_storyKicker` («Entre bastidors»)
+  and `projects_backToWhatWeDo` («Torna a **Què fem**»). A host adds both to
+  its catalog.
 - **`ContactPage`** (`./content`) — the contact form's own page: heading,
   intro and `ContactForm`, from the `contact_heading` / `contact_intro`
   blocks of the `get-involved` page. The site serves it at
@@ -114,6 +132,14 @@ storyPath }`, resolved by the host). `MilestoneEditMap` gains `location`
 
 ## Changed
 
+- **`ProjectPage` is recomposed to the redesign** («Behind the scenes»), a
+  coordinated break for both hosts: `ProjectArticleData` gains a REQUIRED
+  `story: StoryBlock[]` (empty for a project whose page is still its body).
+  The page is the way back set on its side up the left edge, the kicker, the
+  title, the excerpt, `StoryBody`, the share row and a sticky `PagePreview`.
+  It no longer draws the date or the cover as a hero, and the back link reads
+  `projects_backToWhatWeDo` (it was `back_label`, which `WeeklyPage` keeps).
+  Its `edit` prop is `ProjectArticleEdit`.
 - **`PAGE_COPY_KEYS` gains the page `timeline`** (`['heading']`). ⚠ A host
   with a map over `PageId` — the site's seed, the CMS's page labels and copy
   formats — must add it.

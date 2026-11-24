@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { sampleProjectArticle } from '../../../fixtures.js';
+import { sampleProjectArticle, sampleProjectStory } from '../../../fixtures.js';
 import { entityEdit } from '../../../edit/helpers.js';
+import type { ProjectArticleEdit } from '../../../content/types.js';
 import ProjectPage from '../../pages/ProjectPage.svelte';
 import {
 	AFFORDANCES,
@@ -12,44 +13,57 @@ import {
 	textOf
 } from './helpers.js';
 
-const project = sampleProjectArticle;
+const project = sampleProjectStory;
 const props = { project };
-const edit = (() => {
+const edit: ProjectArticleEdit = (() => {
 	const field = entityEdit('projects', project.id, 'ca');
 	return {
 		title: field('title', { label: 'Títol' }),
 		excerpt: field('excerpt', { label: 'Resum' }),
-		body: field('body', { format: 'richtext', label: 'Cos' })
+		body: field('body', { format: 'richtext', label: 'Cos' }),
+		storyFor: (index) => ({
+			text: field(`story.${index}.text`, { format: 'richtext', label: `Text ${index}` }),
+			caption: field(`story.${index}.caption`, { label: `Peu ${index}` })
+		})
 	};
 })();
 
 describe('ProjectPage, read-only', () => {
-	it('titles itself from the project and renders header, hero, body, share and the preview card', async () => {
+	it('titles itself from the project and renders the way back, kicker, header, story, share and the preview', async () => {
 		const { container } = mountPage(ProjectPage, { props });
 		const page = host(container);
 
 		await expect.poll(() => document.title).toBe(`${project.title} — ViT`);
+		expect(textOf(page, '.kicker')).toEqual(['Entre bastidors']);
 		expect(textOf(page, 'h1')).toEqual([project.title]);
 		expect(textOf(page, '.excerpt')).toEqual([project.excerpt]);
-		expect(page.querySelector('.back a')?.getAttribute('href')).toBe('/what-we-do');
-		expect(page.querySelector('time')?.getAttribute('datetime')).toBe(project.publishedOn);
-		expect(page.querySelector('img.hero')?.getAttribute('src')).toBe(project.imageUrl);
-		expect(textOf(page, '.richtext h2')).toEqual(['Context']);
+		const back = page.querySelector('.back .vertical-label a')!;
+		expect(back.getAttribute('href')).toBe('/what-we-do');
+		expect(back.querySelector('strong')?.textContent).toBe('Què fem');
+		expect(page.querySelectorAll('.story-body .story-figure')).toHaveLength(2);
+		expect(textOf(page, '.story-text h2')).toEqual(['Els esbossos']);
 		expect(page.querySelector('.share')).not.toBeNull();
-		const preview = page.querySelector<HTMLAnchorElement>('aside a.preview')!;
+		const preview = page.querySelector<HTMLAnchorElement>('aside a.page-preview')!;
 		expect(preview.getAttribute('href')).toBe(project.externalUrl);
-		expect(preview.querySelector('img')?.getAttribute('src')).toBe(project.previewImageUrl);
 		expect(preview.textContent?.trim()).toBe('aqli.example.org/index ↗');
 	});
 
-	it('omits the preview aside without an external URL, and the body without one', () => {
+	it('reads the body as the story of a project that has none yet', () => {
+		const { container } = mountPage(ProjectPage, { props: { project: sampleProjectArticle } });
+		const page = host(container);
+
+		expect(page.querySelectorAll('.story-figure')).toHaveLength(0);
+		expect(textOf(page, '.story-text h2')).toEqual(['Context']);
+	});
+
+	it('omits the preview aside without an external URL, and the story with neither blocks nor body', () => {
 		const { container } = mountPage(ProjectPage, {
-			props: { project: { ...project, externalUrl: null, body: null } }
+			props: { project: { ...project, externalUrl: null, body: null, story: [] } }
 		});
 		const page = host(container);
 
 		expect(page.querySelector('aside')).toBeNull();
-		expect(page.querySelector('.richtext')).toBeNull();
+		expect(page.querySelector('.story-body')).toBeNull();
 	});
 
 	it('renders zero editing affordances, and byte-identically whether or not descriptors are passed', () => {
@@ -65,7 +79,7 @@ describe('ProjectPage, read-only', () => {
 });
 
 describe('ProjectPage, editing', () => {
-	it('routes title and excerpt inline, the body to RichText, and the back label through messageEdit', () => {
+	it('routes title and excerpt inline, each story block by its index, and the two wordings through messageEdit', () => {
 		const { container } = mountPage(ProjectPage, {
 			props: { ...props, edit },
 			adapter: fullAdapter(),
@@ -75,8 +89,20 @@ describe('ProjectPage, editing', () => {
 
 		expect(labelOf(page, 'h1')).toBe('Títol');
 		expect(labelOf(page, '.excerpt')).toBe('Resum');
-		expect(page.querySelector('.richtext .edit-row button')).not.toBeNull();
-		expect(labelOf(page, '.back .action-label')).toBe('Text back_label');
+		expect(labelOf(page, '.kicker')).toBe('Text projects_storyKicker');
+		expect(page.querySelectorAll('.story-text .edit-row button')).toHaveLength(3);
+		expect(labelOf(page, 'figcaption')).toBe('Peu 1');
+		expect(labelOf(page, '.back .action-label')).toBe('Text projects_backToWhatWeDo');
 		expect(page.querySelector('.back a')).toBeNull();
+	});
+
+	it('opens the body of a project that has no story yet', () => {
+		const { container } = mountPage(ProjectPage, {
+			props: { project: sampleProjectArticle, edit },
+			adapter: fullAdapter(),
+			config: { messageEdit }
+		});
+
+		expect(host(container).querySelectorAll('.story-text .edit-row button')).toHaveLength(1);
 	});
 });

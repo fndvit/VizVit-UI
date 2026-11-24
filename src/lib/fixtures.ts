@@ -17,6 +17,7 @@ import type {
 	WeeklyArticleData,
 	WeeklyCardData
 } from './content/types.js';
+import type { StoryBlock } from './content/story.js';
 import type { WeeklyListServerData } from './utils/weekly-list-contract.js';
 
 export const sampleWeekly: WeeklyCardData = {
@@ -335,7 +336,37 @@ export const sampleProjectArticle: ProjectArticleData = {
 	...sampleProject,
 	body: 'Un projecte amb història.\n\n## Context\n\nEl segon bloc.',
 	previewImageUrl: '/images/placeholders/wide.svg',
-	externalUrl: 'https://aqli.example.org/index'
+	externalUrl: 'https://aqli.example.org/index',
+	story: []
+};
+
+/** A mixed story: text, a figure with its caption, a pair, an empty block an editor has yet to fill. */
+export const sampleStory: StoryBlock[] = [
+	{ type: 'text', text: 'Vam començar amb una pregunta.\n\n## Els esbossos\n\nPaper i llapis.' },
+	{
+		type: 'figure',
+		images: [{ url: '/images/placeholders/portrait.svg' }],
+		caption: 'El primer esbós del gràfic.',
+		layout: 'left'
+	},
+	{
+		type: 'figure',
+		images: [
+			{ url: '/images/placeholders/portrait.svg' },
+			{ url: '/images/placeholders/cutout.svg' },
+			{ url: '/images/placeholders/wide.svg' }
+		],
+		caption: null,
+		layout: 'pair'
+	},
+	{ type: 'text', text: '' },
+	{ type: 'text', text: 'I així va quedar.' }
+];
+
+/** The same project once its story is written: the body stays, and is no longer what the page reads. */
+export const sampleProjectStory: ProjectArticleData = {
+	...sampleProjectArticle,
+	story: sampleStory
 };
 
 export const sampleWeeklyArticle: WeeklyArticleData = {

@@ -4,6 +4,7 @@
  * package states them itself so consumers owe it no schema library.
  */
 import type { EditDescriptor } from '../edit/types.js';
+import type { StoryBlock } from './story.js';
 import type {
 	ArmsPose,
 	HeadMode,
@@ -115,6 +116,12 @@ export interface ProjectCardData {
 export interface ProjectArticleData extends ProjectCardData {
 	body: string | null;
 	previewImageUrl: string | null;
+	/**
+	 * The story as blocks of text and figures (`content/story.ts`). Empty for a
+	 * project whose page is still its `body` alone — `renderStory` reads that
+	 * body as one text block, so the page asks one question either way.
+	 */
+	story: StoryBlock[];
 }
 
 /**
@@ -129,6 +136,27 @@ export interface ArticleEdit {
 	title?: EditDescriptor;
 	excerpt?: EditDescriptor;
 	body?: EditDescriptor;
+}
+
+/**
+ * What a CMS may open in ONE block of a project's story: a text block's
+ * text (the mini-format, like the body) or a figure's caption. The pictures,
+ * the layout, and adding, removing and reordering blocks are structural —
+ * the record form's, not the page's.
+ */
+export interface StoryBlockEdit {
+	text?: EditDescriptor;
+	caption?: EditDescriptor;
+}
+
+/**
+ * `ArticleEdit` for a project's page, which has a story: `storyFor` answers
+ * per block by its STORED index (`StorySection.index`), so a block left out
+ * of the drawing never shifts its neighbours' descriptors. The body's own
+ * descriptor still edits the one block a story-less project's body reads as.
+ */
+export interface ProjectArticleEdit extends ArticleEdit {
+	storyFor?: (index: number) => StoryBlockEdit | undefined;
 }
 
 /**
