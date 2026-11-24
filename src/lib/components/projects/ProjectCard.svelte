@@ -8,6 +8,8 @@
 	export interface ProjectEditMap {
 		title?: EditDescriptor;
 		excerpt?: EditDescriptor;
+		/** The «Collaboration with …» line, where a drawing shows one (showcase, feature row). */
+		partner?: EditDescriptor;
 		kind?: PropertyDescriptor;
 		publishedOn?: PropertyDescriptor;
 		externalUrl?: PropertyDescriptor;
@@ -34,6 +36,7 @@
 	import CardTitle from '../ui/CardTitle.svelte';
 	import DateText from '../ui/DateText.svelte';
 	import Link from '../ui/Link.svelte';
+	import { projectFrame, projectPanelRows, projectStoryHref } from './project-frame.js';
 
 	interface Props {
 		project: ProjectCardData;
@@ -52,34 +55,8 @@
 	// the story link or the external anchor.
 	const titleEditing = $derived(edit?.title !== undefined && (adapter?.isEditing ?? false));
 
-	/**
-	 * Default kind options are the raw union members: no message keys exist
-	 * for them, and a host wanting worded labels passes `options` in its
-	 * descriptor, which wins over these (same spread rule as the milestone
-	 * category select).
-	 */
-	const KIND_OPTIONS = [
-		{ value: 'collaboration', label: 'Collaboration' },
-		{ value: 'passion', label: 'Passion' }
-	];
-
-	const panelRows = $derived(
-		[
-			edit?.kind && {
-				descriptor: { options: KIND_OPTIONS, ...edit.kind },
-				value: project.kind as string
-			},
-			edit?.publishedOn && { descriptor: edit.publishedOn, value: project.publishedOn },
-			edit?.externalUrl && { descriptor: edit.externalUrl, value: project.externalUrl },
-			edit?.image && { descriptor: edit.image, value: project.imageUrl },
-			edit?.status && { descriptor: edit.status, value: !project.draft }
-		].filter((row) => row !== undefined)
-	);
-	const frameSpec = $derived(
-		edit && (panelRows.length > 0 || edit.record)
-			? { label: edit.label ?? project.title, hasPanel: panelRows.length > 0, record: edit.record }
-			: undefined
-	);
+	const panelRows = $derived(projectPanelRows(project, edit));
+	const frameSpec = $derived(projectFrame(project, edit, panelRows));
 </script>
 
 <article class={variant}>
@@ -98,7 +75,7 @@
 						{#snippet children(text, attrs)}<span {...attrs}>{text}</span>{/snippet}
 					</Editable>
 				{:else if project.hasStory}
-					<Link href={`/what-we-do/${project.slug}`}>{project.title}</Link>
+					<Link href={projectStoryHref(project)}>{project.title}</Link>
 				{:else if project.externalUrl}
 					<a href={project.externalUrl} rel="external noopener">{project.title}</a>
 				{:else}
@@ -114,7 +91,7 @@
 					value={config.messages.common_readMore()}
 				>
 					{#snippet control()}
-						<Link href={`/what-we-do/${project.slug}`} class="more">
+						<Link href={projectStoryHref(project)} class="more">
 							{config.messages.common_readMore()}
 						</Link>
 					{/snippet}

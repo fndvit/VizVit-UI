@@ -11,6 +11,11 @@ export { default as FeatureItem } from './components/features/FeatureItem.svelte
 export type { FeatureVariant, PageItemEditMap } from './components/features/FeatureItem.svelte';
 export { default as ProjectCard } from './components/projects/ProjectCard.svelte';
 export type { ProjectEditMap } from './components/projects/ProjectCard.svelte';
+export { default as ProjectFeature } from './components/projects/ProjectFeature.svelte';
+export { default as ProjectShowcase } from './components/projects/ProjectShowcase.svelte';
+export { default as ProjectTile } from './components/projects/ProjectTile.svelte';
+export { PROJECT_TILE_TITLES } from './components/projects/ProjectTile.svelte';
+export type { ProjectTileTitle } from './components/projects/ProjectTile.svelte';
 export { default as SortSelect } from './components/weeklies/SortSelect.svelte';
 export { default as TeamMemberCard } from './components/team/TeamMemberCard.svelte';
 export type { TeamMemberEditMap } from './components/team/TeamMemberCard.svelte';
@@ -68,6 +73,8 @@ export type { CopyEditFor, CopyKey, PageCopy, PageId } from './content/pages.js'
 export { PAGE_ITEM_SECTIONS, PAGE_MEDIA_KEYS } from './content/pages.js';
 export type { ItemPageId, ItemSection, MediaKey, MediaPageId, PageMedia } from './content/pages.js';
 export type { PageItemData, PictureData } from './content/types.js';
+export { PROJECT_SEE_ALL_HREF, WHAT_WE_DO_SHOWN, projectGroups } from './content/projects.js';
+export type { ProjectGroups } from './content/projects.js';
 export {
 	COMMENT_STATUSES,
 	CONTACT_CATEGORIES,
