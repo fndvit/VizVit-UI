@@ -96,6 +96,17 @@ storyPath }`, resolved by the host). `MilestoneEditMap` gains `location`
 - **Helpers** on `./content`: `MILESTONE_KIND_COLOR`,
   `MILESTONE_CATEGORY_MARKER`, `milestoneKindLabel`, `matchesTimelineFilter`,
   `timelineYears`, `timelineYearId`, `formatDateAt(iso, precision, locale)`.
+- **`TeamPortrait`** (`./content`) — a team member as a cut-out photo on a
+  mosaic tile with name, role and bio beside it, and the row's quote in a
+  speech bubble on hover and on keyboard focus; `variant="board"` is
+  greyscale with no tile and no role. `TeamMemberData` gains the optional
+  `quote` and `tile` (a `ShapeMarkerName`), and `TeamMemberEditMap` gains
+  `quote` (inline) and `tile` (a panel select).
+- **`TeamFigureField`** takes `as="portrait"` — a `TeamPortrait` at each
+  stored place, same canvas and handles — and `shapes={false}`.
+- **Wording key `collaborators_in`** («a» / «in» / «en»): the word between a
+  collaborator and what they collaborated in. Token
+  `--vit-portrait-text-width` (`11rem`).
 
 ## Changed
 
@@ -125,6 +136,17 @@ storyPath }`, resolved by the host). `MilestoneEditMap` gains `location`
 - **`WhatWeDoPage` no longer renders `ProjectCard`**, and its `h1` is
   visually hidden outside edit mode. Its props are unchanged; a host should
   pass the groups `projectGroups` answers, or the showcase repeats in a list.
+- **`WhoWeArePage` is the redesigned team page** and takes a new REQUIRED
+  prop, `media: PageMedia<'who-we-are'>`. The team is portraits on the
+  field's canvas (the stored `figureX/Y/Z` still place them), the board is
+  greyscale portraits in a fixed `Scatter` stagger, the collaborators run
+  beside the page's `collaborators` pictures, and the margins carry the
+  `who-we-are` `PageDecor`. Its `h1` is visually hidden and no longer edits
+  in place. A host must pass `media` and add `collaborators_in` to its
+  catalog. `TeamFigure` and `TeamMemberCard` are unchanged and still
+  exported; no page module reads them any more.
+- **`CollaboratorList`** reads «**Name** in Project» (it was «Name ·
+  Affiliation»), smaller, the link underlined in the text's own colour.
 - **`EditableEntity` gains `'page_items'`.** A host with an exhaustive map
   over the union (the CMS's editable-fields whitelist) must add the member.
 - **`PageItemData.marker`** is `ShapeMarkerName | null`.

@@ -123,6 +123,7 @@ export const defaultMessages: UiMessages = {
 	timeline_toFull: () => 'A la cronologia completa',
 	timeline_toProject: ({ project }) => `Al projecte ${project}`,
 	nav_whoWeAre: () => 'Qui som',
+	collaborators_in: () => 'a',
 	nav_whatWeDo: () => 'Què fem',
 	nav_getInvolved: () => "Implica-t'hi",
 	nav_weeklies: () => 'Weeklies',

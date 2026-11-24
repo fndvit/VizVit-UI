@@ -234,13 +234,39 @@ container query: the server renders both and no script decides.
 Props: `members: TeamMemberData[]`,
 `editFor?: (member) => TeamMemberEditMap | undefined`, `collection?:
 CollectionRef` (turns on the add slot — which prefers the host's `openRecord`
-form for a new member over a seeded row — and each figure's remove), `class?`.
+form for a new member over a seeded row — and each figure's remove),
+`as?: 'figure' | 'portrait'` (what stands at each place; a `TeamPortrait`
+takes the same canvas, positions and handles), `shapes?: boolean` (the brand
+shapes either side, on by default — off for a page whose margins carry
+`PageDecor`), `class?`.
 Where the adapter implements `savePlacement`, each figure on the canvas takes
 the `Placeable` handles through its `record` (see the edit-mode guide).
 
+## TeamPortrait
+
+One member as the team page draws them: the cut-out photo on a mosaic tile,
+the name, role and bio beside it, and the row's `quote` in a speech bubble
+that shows under the pointer and on keyboard focus (a portrait with a quote
+is a tab stop; the quote is in the document either way). The tile is the
+row's `tile`, a name from `SHAPE_MARKERS` — its shape in its hue over a
+ground the hue decides; null draws the photo alone.
+`variant: 'team' | 'board'` — the board is greyscale (a CSS filter), with no
+tile and no role.
+
+Props: `member: TeamMemberData`, `variant?`, `edit?: TeamMemberEditMap`
+(`role`, `bio`, `quote` inline; `name`, `photo` and `tile` in the frame's
+panel — the `tile` select's options come from `SHAPE_MARKERS` unless the host
+names its own; `record`, `removeOp`), `placement?`, `layers?` (the canvas's,
+as on `TeamFigure`), `class?`. Where the record opens the host's form, no
+text edits in place — the frame's rule — and an empty quote draws nothing.
+The text column is `--vit-portrait-text-width` wide.
+
 ## CollaboratorList
 
-Names with linked affiliations. Props: `collaborators: CollaboratorData[]`.
+«**Name** in Project»: the person in bold, the catalog's `collaborators_in`
+word, and the affiliation — the project they collaborated in — as an outbound
+link when the row has a `url`. Props: `collaborators: CollaboratorData[]`,
+`editFor?`, `collection?`.
 
 ## JobList
 
@@ -290,18 +316,18 @@ its interface wording from `UiMessages`, and renders the site's markup
 byte-for-byte when no `edit` is passed and the provider has no `messageEdit`
 — the inert `Editable`/`EditFrame`/`ActionLabel` path adds nothing.
 
-| Module             | Data props (the site's `+page.server.ts` shape)                        | Host adapters                                                                                                                              | `edit?`                                                                                             |
-| ------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `HomePage`         | `content: PageCopy<'home'>`, `areas`, `themes`                         | `onsearch(query)` — the host navigates to its /weeklies; `timelineMotion?`, `timelineEntry?`, `timelineExit?` (each `'swipe' \| 'scroll'`) | `HomePageEdit { copy?, areaFor?, areas? (collection), themeFor? }`                                  |
-| `WhoWeArePage`     | `content`, `featured` (as `TeamFigureField`), `board`, `collaborators` | —                                                                                                                                          | `WhoWeArePageEdit { copy?, memberFor?, collaboratorFor?, collaborators?, members?: CollectionRef }` |
-| `WhatWeDoPage`     | `content`, `latest?` (null = no showcase), `collaborations`, `passion` | —                                                                                                                                          | `WhatWeDoPageEdit { copy?, projectFor? }`                                                           |
-| `GetInvolvedPage`  | `content`, `jobs`                                                      | `form: ContactFormInstance` (preflighted, or the testing mock)                                                                             | `GetInvolvedPageEdit { copy?, jobFor?, jobs?: CollectionRef }`                                      |
-| `TimelinePage`     | `content: PageCopy<'timeline'>`, `milestones`                          | `query: { kind, category, format }` (server-parsed), `replaceUrl(path)`                                                                    |
-| `TransparencyPage` | `content`, `milestones`                                                | `query: { q, category }` (server-parsed), `replaceUrl(path)`                                                                               | `TransparencyPageEdit { copy?, milestoneFor?, milestones?: CollectionRef }`                         |
-| `LegalPage`        | `content: PageCopy<'legal'>`                                           | —                                                                                                                                          | `LegalPageEdit { copy? }`                                                                           |
-| `WeekliesPage`     | `content`, `themes: ThemeData[]`, `server: WeeklyListServerData`       | `fetchPage`, `replaceUrl(path)` — see `createWeeklyList`                                                                                   | `WeekliesPageEdit { copy?, weeklyFor?, themeFor? }`                                                 |
-| `ProjectPage`      | `project: ProjectArticleData`                                          | —                                                                                                                                          | `ArticleEdit { title?, excerpt?, body? }`                                                           |
-| `WeeklyPage`       | `weekly: WeeklyArticleData`, `related`, `comments`, `reactions`        | `isLoggedIn`, `commentForm`, `replyFormFor`, `reactionForms`                                                                               | `ArticleEdit`                                                                                       |
+| Module             | Data props (the site's `+page.server.ts` shape)                                                                                                           | Host adapters                                                                                                                              | `edit?`                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `HomePage`         | `content: PageCopy<'home'>`, `areas`, `themes`                                                                                                            | `onsearch(query)` — the host navigates to its /weeklies; `timelineMotion?`, `timelineEntry?`, `timelineExit?` (each `'swipe' \| 'scroll'`) | `HomePageEdit { copy?, areaFor?, areas? (collection), themeFor? }`                                  |
+| `WhoWeArePage`     | `content`, `media` (`PageMedia<'who-we-are'>`), `featured` (portraits on `TeamFigureField`'s canvas), `board` (portraits in a `Scatter`), `collaborators` | —                                                                                                                                          | `WhoWeArePageEdit { copy?, memberFor?, collaboratorFor?, collaborators?, members?: CollectionRef }` |
+| `WhatWeDoPage`     | `content`, `latest?` (null = no showcase), `collaborations`, `passion`                                                                                    | —                                                                                                                                          | `WhatWeDoPageEdit { copy?, projectFor? }`                                                           |
+| `GetInvolvedPage`  | `content`, `jobs`                                                                                                                                         | `form: ContactFormInstance` (preflighted, or the testing mock)                                                                             | `GetInvolvedPageEdit { copy?, jobFor?, jobs?: CollectionRef }`                                      |
+| `TimelinePage`     | `content: PageCopy<'timeline'>`, `milestones`                                                                                                             | `query: { kind, category, format }` (server-parsed), `replaceUrl(path)`                                                                    |
+| `TransparencyPage` | `content`, `milestones`                                                                                                                                   | `query: { q, category }` (server-parsed), `replaceUrl(path)`                                                                               | `TransparencyPageEdit { copy?, milestoneFor?, milestones?: CollectionRef }`                         |
+| `LegalPage`        | `content: PageCopy<'legal'>`                                                                                                                              | —                                                                                                                                          | `LegalPageEdit { copy? }`                                                                           |
+| `WeekliesPage`     | `content`, `themes: ThemeData[]`, `server: WeeklyListServerData`                                                                                          | `fetchPage`, `replaceUrl(path)` — see `createWeeklyList`                                                                                   | `WeekliesPageEdit { copy?, weeklyFor?, themeFor? }`                                                 |
+| `ProjectPage`      | `project: ProjectArticleData`                                                                                                                             | —                                                                                                                                          | `ArticleEdit { title?, excerpt?, body? }`                                                           |
+| `WeeklyPage`       | `weekly: WeeklyArticleData`, `related`, `comments`, `reactions`                                                                                           | `isLoggedIn`, `commentForm`, `replyFormFor`, `reactionForms`                                                                               | `ArticleEdit`                                                                                       |
 
 The page-copy vocabulary — `PAGE_COPY_KEYS` (which section keys each page
 reads), `GET_INVOLVED_REASON_KEYS` (the five reasons, in order), and the types

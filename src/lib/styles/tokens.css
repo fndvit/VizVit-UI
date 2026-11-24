@@ -158,6 +158,8 @@
 	   is a percent of, and a multiplier on every member's vertical offset —
 	   the field sets 0 on a narrow viewport, where figures simply wrap. */
 	--vit-team-figure-base: 10rem;
+	/* How wide the name, role and bio run beside a team portrait. */
+	--vit-portrait-text-width: 11rem;
 	--vit-team-figure-offsets: 1;
 	/* A figure's place on the field's canvas, in thousandths of its width, and
 	   its layer — each `TeamFigure` sets its own; these are the unplaced
