@@ -223,6 +223,24 @@ same tuple the module indexes. A `copy` editor is `(key: CopyKey<P>) =>
 EditDescriptor | undefined`: a CMS answers a `page-copy` ref per block and
 cannot name a block the page does not declare.
 
+Two more page formats are declared the same way, as data only for now (the
+components that render them arrive with the redesigned pages):
+
+- **Page media** — `PAGE_MEDIA_KEYS` (which picture slots a page has:
+  `who-we-are: ['collaborators']`, `get-involved: ['gallery']`), with
+  `MediaPageId`, `MediaKey<P>` and `PageMedia<P>` (every declared slot →
+  `PictureData[]`, an empty list for a slot nobody has filled). `PictureData
+{ url, href, label }` is the picture `ImageCollage` takes;
+  `TimelineAreaImage` is the same type under its first name.
+- **Page items** — `PAGE_ITEM_SECTIONS` (which lists a page has:
+  `transparency: ['mission', 'actions']`, `get-involved: ['services',
+'actions']`), with `ItemPageId`, `ItemSection<P>` and `PageItemData { id,
+draft?, label, marker, title, body, highlight, href }` — one item of a
+  list an editor grows. `marker` is a shape's name, a plain `string | null`
+  until the shape tuple is exported.
+
+All of it exports from here and from `./contract`.
+
 Wording is the module's own business: the h1 (`nav_*`), the empty states,
 «…o explora'n un», the back link and the section headings edit inline through
 `config.messageEdit`; the search placeholders, the sort options and the

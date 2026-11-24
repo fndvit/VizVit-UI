@@ -31,6 +31,20 @@ renamed to its version and a new, empty one takes its place — see
   `--vit-marker-size` (`1.5rem`) and `--vit-decor-tile` (`4.5rem`). A host
   that spells the token contract itself (vit-brain's `app.css`) must add
   them.
+- **Two page formats on the contract, data only** (`./content`, `./contract`)
+  — the declarations a host's repository and a CMS's editors bind to, ahead
+  of the components that render them:
+  - **Page media** — `PAGE_MEDIA_KEYS` (the picture slots each page has:
+    `who-we-are: ['collaborators']`, `get-involved: ['gallery']`) with
+    `MediaPageId`, `MediaKey<P>` and `PageMedia<P>`: every declared slot
+    answers a `PictureData[]`, empty when nobody has filled it.
+  - **Page items** — `PAGE_ITEM_SECTIONS` (the lists each page has:
+    `transparency: ['mission', 'actions']`, `get-involved: ['services',
+'actions']`) with `ItemPageId`, `ItemSection<P>` and `PageItemData { id,
+draft?, label, marker, title, body, highlight, href }`. `marker` is a
+    `ShapeMarkerName | null`.
+- **`PictureData { url, href, label }`** — the picture a collage takes, under
+  a name that is not an area's. `TimelineAreaImage` stays, as an alias of it.
 
 ## Changed
 

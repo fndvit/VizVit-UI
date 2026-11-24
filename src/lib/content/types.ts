@@ -182,15 +182,48 @@ export interface TimelineAreaData {
 }
 
 /**
- * One picture of an area's collage and where it leads — a project's page, a
- * story on another site — or nowhere (`null`): then it is a picture and no
- * link. The website stores the list as one jsonb column (`timeline_areas.images`).
+ * One picture of a collage and where it leads — a project's page, a story on
+ * another site — or nowhere (`null`): then it is a picture and no link. The
+ * website stores a list of them as one jsonb column, in two places: an area's
+ * collage (`timeline_areas.images`) and a page's picture slot
+ * (`page_media.images`, see `PAGE_MEDIA_KEYS`). One shape for both, because
+ * `ImageCollage` renders either and a CMS edits either with one field kind.
  */
-export interface TimelineAreaImage {
+export interface PictureData {
 	url: string;
 	href: string | null;
 	/** What it shows — the project's name — for the hover's «To the … project». Localized in the store. */
 	label: string | null;
+}
+
+/** An area's picture, by the name it was first exported under (0.35.0). */
+export type TimelineAreaImage = PictureData;
+
+/**
+ * One item of a page's list — a mission point, a service, a call-to-action
+ * link — one locale already applied. The website's `page_items` table holds
+ * them under a page and a section (`PAGE_ITEM_SECTIONS`); which of the fields
+ * a list shows is the section's design, so every text is nullable and the
+ * store only insists that an item says SOMETHING (a title, a body or a
+ * highlight).
+ */
+export interface PageItemData {
+	id: number;
+	/** CMS-only: true renders the «Esborrany» badge. The public site never sets it. */
+	draft?: boolean;
+	/** The short upper-case word beside the item (EMPOWER); null for none. */
+	label: string | null;
+	/**
+	 * The shape drawn beside the item, by name; null for none.
+	 * Narrows to the `SHAPE_MARKERS` tuple's member type when that tuple lands (#35).
+	 */
+	marker: string | null;
+	title: string | null;
+	body: string | null;
+	/** The line set apart from the body — a highlighted example. */
+	highlight: string | null;
+	/** Where the item leads: a root path or an https URL; null for an item that is no link. */
+	href: string | null;
 }
 
 export interface TeamMemberData {
