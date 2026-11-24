@@ -198,6 +198,21 @@ export interface UiMessages {
 	timeline_searchPlaceholder(): string;
 	timeline_filterLabel(): string;
 	timeline_empty(): string;
+	/**
+	 * The /timeline page (`TimelinePage`): the three chips, the format switch
+	 * and its two options, the year scrubber's name, and the two links under
+	 * an entry that is about a project. `timeline_goToProject` may carry `**`
+	 * runs around the project's name, like `timeline_toProject`.
+	 */
+	milestone_kind_collaboration(): string;
+	milestone_kind_passion(): string;
+	milestone_kind_appearance(): string;
+	timeline_formatLabel(): string;
+	timeline_formatExpanded(): string;
+	timeline_formatShort(): string;
+	timeline_yearsLabel(): string;
+	timeline_goToProject(params: { project: string }): string;
+	timeline_behindTheScenes(): string;
 	back_label(): string;
 	weeklie_sources(): string;
 	weeklie_keepExploring(): string;

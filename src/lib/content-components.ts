@@ -23,6 +23,11 @@ export type { CollaboratorEditMap } from './components/team/CollaboratorList.sve
 export { default as Timeline } from './components/timeline/Timeline.svelte';
 export { default as TimelineMilestone } from './components/timeline/TimelineMilestone.svelte';
 export type { MilestoneEditMap } from './components/timeline/TimelineMilestone.svelte';
+// The /timeline page's drawing of the same rows: the vertical rail, one
+// entry of it, and the rail in miniature.
+export { default as TimelineRail } from './components/timeline/TimelineRail.svelte';
+export { default as TimelineEntry } from './components/timeline/TimelineEntry.svelte';
+export { default as YearScrubber } from './components/timeline/YearScrubber.svelte';
 // The home timeline: the three areas as a scrolly, and one area of it.
 export { default as TimelineAreas } from './components/timeline/TimelineAreas.svelte';
 export { default as TimelineArea } from './components/timeline/TimelineArea.svelte';
@@ -44,6 +49,8 @@ export { default as GetInvolvedPage } from './components/pages/GetInvolvedPage.s
 export type { GetInvolvedPageEdit } from './components/pages/GetInvolvedPage.svelte';
 export { default as TransparencyPage } from './components/pages/TransparencyPage.svelte';
 export type { TransparencyPageEdit } from './components/pages/TransparencyPage.svelte';
+export { default as TimelinePage } from './components/pages/TimelinePage.svelte';
+export type { TimelinePageEdit } from './components/pages/TimelinePage.svelte';
 export { default as LegalPage } from './components/pages/LegalPage.svelte';
 export type { LegalPageEdit } from './components/pages/LegalPage.svelte';
 export { default as WeekliesPage } from './components/pages/WeekliesPage.svelte';
@@ -104,9 +111,16 @@ export type {
 } from './content/types.js';
 export {
 	MILESTONE_CATEGORY_COLOR,
+	MILESTONE_CATEGORY_MARKER,
+	MILESTONE_KIND_COLOR,
 	matchesMilestoneFilter,
-	milestoneCategoryLabel
+	matchesTimelineFilter,
+	milestoneCategoryLabel,
+	milestoneKindLabel,
+	timelineYearId,
+	timelineYears
 } from './utils/milestones.js';
+export type { TimelineYear } from './utils/milestones.js';
 // The two list rules: URL-mirrored filters, and the weeklies index over them.
 export { createUrlFilters } from './utils/url-filters.svelte.js';
 export type { UrlFilters, UrlFiltersConfig } from './utils/url-filters.svelte.js';
@@ -128,10 +142,23 @@ export {
 	transparencyHref
 } from './utils/milestone-list-contract.js';
 export type { MilestoneListFilters } from './utils/milestone-list-contract.js';
+// The /timeline page's URL contract and the two vocabularies its rows store
+// (the kind, how much of the date is known) — what a host's query schema, zod
+// enums and CHECK constraints derive from.
+export {
+	TIMELINE_DEFAULT_FORMAT,
+	TIMELINE_FORMATS,
+	TIMELINE_PARAMS,
+	TIMELINE_PATH,
+	timelineHref
+} from './utils/milestone-list-contract.js';
+export type { TimelineFilters, TimelineFormat } from './utils/milestone-list-contract.js';
+export { DATE_PRECISIONS, MILESTONE_KINDS } from './content/types.js';
+export type { DatePrecision, MilestoneKind, MilestoneProjectLink } from './content/types.js';
 export type {
 	WeeklyListFilters,
 	WeeklyListPage,
 	WeeklyListServerData
 } from './utils/weekly-list-contract.js';
 export { contactCategoryLabel } from './utils/contact.js';
-export { formatDate, yearOf } from './utils/dates.js';
+export { formatDate, formatDateAt, yearOf } from './utils/dates.js';

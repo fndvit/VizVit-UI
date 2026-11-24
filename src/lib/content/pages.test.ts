@@ -17,12 +17,13 @@ import type { PageItemData, PictureData, TimelineAreaImage } from './types.js';
  * itself, which is what the page modules index by.
  */
 describe('PAGE_COPY_KEYS', () => {
-	it('declares the seven static pages the website renders from copy', () => {
+	it('declares the eight static pages the website renders from copy', () => {
 		expect(Object.keys(PAGE_COPY_KEYS).sort()).toEqual(
 			[
 				'get-involved',
 				'home',
 				'legal',
+				'timeline',
 				'transparency',
 				'weeklies',
 				'what-we-do',
