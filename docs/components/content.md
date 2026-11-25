@@ -76,54 +76,45 @@ Horizontally scrolling milestone track (keyboard-focusable region);
 
 ## TimelineAreas
 
-The home timeline as a scrolly: a rail down the left with one node per area
-(lab, education, tools) and the areas as full-height sections beside it. The
-rail sticks while the sections flow. An area is current from the moment its
-heading reaches the upper third of the screen: its node is `aria-current`
-and sits at the top row, level with the heading, and every other node waits
-at the bottom of the screen in the areas' order — moving between those
-places as the reader scrolls. In the stacked flow an area's content enters
-and leaves with the scroll — rising into place and brightening over the
-lower third of the screen, fading and lifting as it goes out at the top —
-and the nodes follow their headings: a node rides level with its heading while it is on screen
-(ticked to it, its label hidden), parks at the top once the heading has
-scrolled past and waits at the bottom while it is still to come, so no step
-is ever named twice by a parked label and a heading at once. On a wide
-screen with JavaScript and motion allowed it is a STAGE: the frame is pinned
-for one screen of track per area and the areas lie over each other in it,
-the one reached shown and the others off the frame, so the screen holds
-still and the slide changes — a swipe with resistance: the wheel's travel
-accumulates and the page only yields (the current slide lifts, the next
-peeks in, ever more slowly) until a threshold, springing back if the gesture
-stops short and, once it is passed, the cards moving whole — the current up
-and out through the top of the frame, the next in through the bottom — on
-one ease-in-out curve of ~640 ms; from
-the splash to the first area and from area to area, arrow keys and a touch
-swipe going a slide outright, and past the last slide the page is the
-reader's again. The current node holds the top row; every other node,
-passed or to come, waits at the bottom in order, so all the steps stay in
-view. Stacked otherwise: the server
-render, a phone, reduced motion, and a CMS editing (every frame in reach). Each area is a slide: the document snaps to an area's top
-when the scroll rests near one (`scroll-snap-type: y proximity`, set on the
-document for the region's lifetime), so a wheel's turn lands the next area
-whole; a tick runs from the current node to its heading, and two decor
-clusters hold the right edge of the screen. The line draws itself in as the
-timeline rises into view. ONE document for every reader — without JavaScript, under
-reduced motion, on a narrow viewport or while a CMS edits, the same DOM reads
-top to bottom; only the rail's stickiness and the current mark are
-progressive. Props: `areas: TimelineAreaData[]`, `areaHref: (area) => string`
-(where «To our … timeline» goes — `areaDestination`'s one rule: the area's own `href`, else its category's history on the host's «see all» path, else no link; `HomePage` builds it from
-`common_seeAllHref` and the category), `editFor?: (area) => TimelineAreaEditMap`,
-`seeAll?: Snippet` (the closing link, bottom-right), `motion?: 'swipe' | 'scroll'`
-(`swipe`, the default, is the stage below; `scroll` is the stacked flow
-everywhere), and on the stage `entry?` and `exit?` (each `'swipe' |
-'scroll'`, `swipe` by default): whether the run begins with the splash as
-its first slide or at the first area after the page's own scroll, and
-whether it ends with a swipe on to what follows the timeline or lets the
-page scroll on from the last area. A reader the page's own scroll drops
-between two slides is caught by their first gesture, which drives to the
-slide in its direction. The stage sits under the fixed nav
-(`--vit-splash-offset`). Wording:
+The home timeline: ONE rail down the left of the content and every area
+(lab, education, tools, or any row an editor adds) a node on it — the
+area's tile of the mosaic (`areaMarker`), ticked to its name, the line and
+the ticks passing behind the tiles.
+
+One document, read two ways:
+
+- **Plain** — the server render, a narrow screen, reduced motion, no
+  JavaScript, a CMS editing. The areas are sections one under another, all
+  open, each wearing its own node in the rail's gutter. Nothing is pinned and
+  nothing is hidden: every edit frame is in reach.
+- **The stage** — a wide screen with JavaScript and motion allowed. The
+  frame is pinned under the fixed nav (`--vit-splash-offset`) for one screen
+  of track per area, and in it exactly ONE area is open: its name large and
+  light, its text, «To our … timeline» and its collage. The others are closed
+  to a line each on the rail, in the areas' order — the ones before the open
+  one stacked from the top, the ones after it stacked up from the foot
+  (`areaRows`, a pure function). A step opens the next: the open area's
+  content folds away upwards, the next one's rises with its name and unfolds
+  beneath it, and every name travels to its new row and changes size — all
+  on one ~640 ms ease-in-out curve, nothing that overshoots or comes back.
+  The frame is the screen, so it is the same height at every step. A closed
+  name is a link that opens its area, and focus landing in a closed area
+  opens it. On the stage the rail's label is the open area's visible name;
+  the section's `<h3>` keeps its place and its role without ink.
+
+Two decor clusters hold the right edge of the screen and ride with it.
+
+Props: `areas: TimelineAreaData[]`, `areaHref: (area) => string | null`
+(where «To our … timeline» goes — `areaDestination`'s one rule: the area's
+own `href`, else its category's history on the host's «see all» path, else
+no link), `editFor?: (area) => TimelineAreaEditMap`, `collection?`,
+`seeAll?: Snippet` (the closing link, bottom-right), and what STEPS the
+stage: `motion?: 'swipe' | 'scroll'` — `swipe` (the default) is one area per
+turn of the wheel, with resistance, arrow keys and a touch swipe going a
+step outright (`swipe-driver.ts`); `scroll` is the page's own scroll, the
+area it has reached being the open one. Under `swipe`, `entry?` and `exit?`
+(each `'swipe' | 'scroll'`) say whether the run begins with the splash as
+its first step and ends with a swipe on to what follows. Wording:
 `timeline_areasLabel`, `timeline_toArea({ area })`.
 
 ## ThemeCollage
@@ -144,17 +135,20 @@ length. Two columns and no stagger under 900px.
 
 ## TimelineArea
 
-One area, one column at the design's measure: heading, paragraph (with
-`**strong**` runs), the link to that area's history (`timeline_toArea`, whose
-`**` runs the wording carries, with a long rule and head running on from it)
-and, beneath, an `ImageCollage` of its first four pictures, each a link where
-its `href` says (`TimelineAreaImage { url, href, label }`). A full-height
-`<section>` whose `id` the rail anchors point at; `state` (`passed` /
-`current` / `upcoming`, set by `TimelineAreas`) holds its pieces back until
-the scroll brings it in. Props: `area`, `href`, `id`, `state?`,
+One area, one column at the design's measure: its name large and light,
+the paragraph (with `**strong**` runs), the link to that area's history
+(`timeline_toArea`, whose `**` runs the wording carries, with a long rule and
+head running on from it) and, beneath, an `ImageCollage` of its first four
+pictures, square-cornered, each a link where its `href` says
+(`TimelineAreaImage { url, href, label }`). A `<section>` in the flow whose
+`id` the rail anchors point at. Read as plain content it wears its own node
+(`node`, a `ShapeMarkerName`) in the rail's gutter; on the stage
+`TimelineAreas` passes none and says which rail row the heading stands on
+(`row`), and `state` (`passed` / `current` / `upcoming`) says whether it is
+the open one. Props: `area`, `href`, `id`, `state?`, `node?`, `row?`,
 `edit?: TimelineAreaEditMap` (`title`, `body` inline; `category`, `status`
 in the panel; `record` for the pencil — no image row, the record form owns
-the array, and no `removeOp`: an area is one row per category).
+the array).
 
 ## TimelineMilestone
 

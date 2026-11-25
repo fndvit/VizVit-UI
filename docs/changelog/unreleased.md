@@ -155,6 +155,27 @@ storyPath }`, resolved by the host). `MilestoneEditMap` gains `location`
 
 ## Changed
 
+- **The home timeline is one rail with one area open** (`TimelineAreas`,
+  `TimelineArea`) — the changed home design. Every area is a node on a
+  single rail (its tile of the mosaic, the line behind it); on the stage
+  exactly one is open and the others are closed to a line each, stacked
+  before and after it in order, and a step folds one away and unfolds the
+  next on one clock. The whole-card slide, the pull's lean, the nodes that
+  followed their headings and the scroll-linked reveal are gone
+  (`railPlaces`, `areaReveal` removed; `areaRows`, `openArea` added in
+  `rail-flow.ts`). **`motion="scroll"` now keeps the stage** — stepped by the
+  page's own scroll instead of the wheel — where it used to mean the stacked
+  flow everywhere; the stacked flow is what a narrow screen, reduced motion,
+  no JavaScript and an editing host get, with every area open. `TimelineArea`
+  lost `next` / `prev` and gained `node` / `row`; its name is the large light
+  line and its text the small one.
+- **A marker's magenta is the mosaic's deep one** (`ShapeMarker`:
+  `--color-wine`, was the mark's pink) — on every page that draws one.
+- **The lab's tile is the magenta square and education's the cream disc**
+  (`MILESTONE_CATEGORY_MARKER`, the two swapped): the home design names them;
+  the timeline's rail and Transparency's areas follow.
+- `ImageCollage`'s pictures are square-cornered.
+
 - **`StickySectionTitle`: the heading's own words travel to the rail — as a
   ribbon.** It faded in a second, separate label; now the title pours round
   a corner and down the left rail letter after letter along one curved road,

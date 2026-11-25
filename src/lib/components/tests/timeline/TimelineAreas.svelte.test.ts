@@ -1,11 +1,16 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { page } from 'vitest/browser';
 import { entityEdit, entityProperty } from '../../../edit/helpers.js';
 import type { EditAdapter } from '../../../edit/types.js';
 import { areaDestination } from '../../timeline/area-link.js';
+import { areaMarker } from '../../../utils/milestones.js';
 import { sampleAreas } from '../../../fixtures.js';
 import type { TimelineAreaEditMap } from '../../timeline/TimelineArea.svelte';
 import TimelineAreasProbe from './TimelineAreasProbe.svelte';
+// The stage's rows and sizes are the tokens': without the sheet a `var()` is
+// invalid and the rule it sits in is dropped.
+import '../../../styles/tokens.css';
 
 const AFFORDANCES = '[contenteditable], .vit-edit-frame, button.add';
 
@@ -173,5 +178,137 @@ describe('TimelineAreas', () => {
 		const section = container.querySelector('section.area')!;
 		expect(section.id).toBe('area-4');
 		expect(section.querySelector('.more')).toBeNull();
+	});
+});
+
+/**
+ * THE STAGE: a wide screen, motion allowed, no editing host. One area open,
+ * the others closed to their line on the rail.
+ */
+describe('TimelineAreas on the stage', () => {
+	afterEach(async () => {
+		window.scrollTo(0, 0);
+		await page.viewport(414, 896);
+	});
+
+	const settle = (ms = 900): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+	async function onStage(props: Record<string, unknown> = {}) {
+		await page.viewport(1300, 800);
+		const view = render(TimelineAreasProbe, { props: { areas: sampleAreas, ...props } });
+		await expect.poll(() => view.container.querySelector('.areas.stage')).not.toBeNull();
+		await settle(50);
+		return view;
+	}
+
+	const railItems = (container: Element): HTMLElement[] => [
+		...container.querySelectorAll<HTMLElement>('.rail li')
+	];
+	const openSections = (container: Element): string[] =>
+		[...container.querySelectorAll<HTMLElement>('section.area')]
+			.filter((section) => getComputedStyle(section.querySelector('.layout')!).opacity === '1')
+			.map((section) => section.id);
+
+	it('exactly one area is open; the others are closed to a line each, the rest after it stacked up from the foot in order', async () => {
+		const { container } = await onStage();
+		await settle();
+
+		expect(openSections(container)).toEqual([`area-${sampleAreas[0]!.id}`]);
+		const items = railItems(container);
+		expect(items.map((item) => item.className.match(/current|passed|upcoming/)?.[0])).toEqual(
+			sampleAreas.map((_, index) => (index === 0 ? 'current' : 'upcoming'))
+		);
+		// In the areas' order down the rail, the open one first.
+		const tops = items.map((item) => item.getBoundingClientRect().top);
+		expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+		// The open name is the heading's size; a closed one is the small line.
+		const size = (item: HTMLElement) =>
+			parseFloat(getComputedStyle(item.querySelector('.label')!).fontSize);
+		expect(size(items[0]!)).toBeGreaterThan(size(items[1]!) * 1.8);
+		// Every node is its area's tile, on the rail's line.
+		expect(
+			items.map((item) => item.querySelector('.node svg')?.getAttribute('data-marker'))
+		).toEqual(sampleAreas.map((area) => areaMarker(area)));
+		// On the stage the rail carries the nodes: the areas wear none of their own.
+		expect(container.querySelector('section.area .node')).toBeNull();
+	});
+
+	it('a closed name opens its area: the ones before it stack from the top, and the frame keeps its height', async () => {
+		const { container } = await onStage();
+		await settle();
+		const frame = container.querySelector<HTMLElement>('.frame')!;
+		const before = frame.getBoundingClientRect().height;
+
+		const target = 1;
+		container.querySelectorAll<HTMLAnchorElement>('.rail a')[target]!.click();
+		await expect
+			.poll(() => openSections(container), { timeout: 4000 })
+			.toEqual([`area-${sampleAreas[target]!.id}`]);
+		await settle();
+
+		const items = railItems(container);
+		expect(items.map((item) => item.className.match(/current|passed|upcoming/)?.[0])).toEqual(
+			sampleAreas.map((_, index) =>
+				index < target ? 'passed' : index === target ? 'current' : 'upcoming'
+			)
+		);
+		const tops = items.map((item) => item.getBoundingClientRect().top);
+		expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+		expect(container.querySelectorAll('.rail a')[target]!.getAttribute('aria-current')).toBe(
+			'true'
+		);
+		// The stage is the screen: the same height whichever area is open.
+		expect(frame.getBoundingClientRect().height).toBe(before);
+		// The open name stands where its section's heading is.
+		const label = items[target]!.querySelector('.label')!.getBoundingClientRect();
+		const heading = container
+			.querySelectorAll('section.area')
+			[target]!.querySelector('h3')!
+			.getBoundingClientRect();
+		expect(Math.abs(label.left - heading.left)).toBeLessThan(2);
+		expect(
+			Math.abs(label.top + label.height / 2 - (heading.top + heading.height / 2))
+		).toBeLessThan(4);
+	});
+
+	it('editing: no stage — every area open in the flow, each with its own node', async () => {
+		await page.viewport(1300, 800);
+		const { container } = render(TimelineAreasProbe, {
+			props: { areas: sampleAreas, editFor, adapter: editingAdapter() }
+		});
+		await settle(100);
+
+		expect(container.querySelector('.areas.stage')).toBeNull();
+		const sections = [...container.querySelectorAll<HTMLElement>('section.area')];
+		for (const section of sections) {
+			expect(getComputedStyle(section.querySelector('.layout')!).opacity).toBe('1');
+			expect(getComputedStyle(section.querySelector('h3')!).opacity).toBe('1');
+			expect(section.querySelector('.node svg')).not.toBeNull();
+		}
+		// One under another, none over the next.
+		const boxes = sections.map((section) => section.getBoundingClientRect());
+		boxes
+			.slice(1)
+			.forEach((box, at) => expect(box.top).toBeGreaterThanOrEqual(boxes[at]!.bottom - 1));
+		expect(getComputedStyle(container.querySelector('.rail')!).display).toBe('none');
+	});
+});
+
+describe('TimelineAreas as plain content', () => {
+	it('a narrow screen: every area open, one under another, each with its node on the rail — nothing pinned', async () => {
+		await page.viewport(414, 896);
+		const { container } = render(TimelineAreasProbe, { props: { areas: sampleAreas } });
+		await new Promise((resolve) => setTimeout(resolve, 100));
+
+		expect(container.querySelector('.areas.stage')).toBeNull();
+		expect(getComputedStyle(container.querySelector('.frame')!).position).not.toBe('sticky');
+		const sections = [...container.querySelectorAll<HTMLElement>('section.area')];
+		expect(
+			sections.map((section) => section.querySelector('.node svg')?.getAttribute('data-marker'))
+		).toEqual(sampleAreas.map((area) => areaMarker(area)));
+		const boxes = sections.map((section) => section.getBoundingClientRect());
+		boxes
+			.slice(1)
+			.forEach((box, at) => expect(box.top).toBeGreaterThanOrEqual(boxes[at]!.bottom - 1));
 	});
 });

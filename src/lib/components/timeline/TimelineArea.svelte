@@ -38,13 +38,21 @@
 	import ImageCollage from '../ui/ImageCollage.svelte';
 	import InlineText from '../ui/InlineText.svelte';
 	import ArrowLink from '../ui/ArrowLink.svelte';
+	import ShapeMarker from '../ui/ShapeMarker.svelte';
+	import type { ShapeMarkerName } from '../ui/tile-shapes.js';
 
 	/**
 	 * One area of the home timeline: the heading, the paragraph, the link to
-	 * that area's history and the collage. A full-height `<section>` so the
-	 * scrolly's rail has one screen per area to track; the `id` is what the
-	 * rail's anchors point at. Where the link goes is the host's answer,
-	 * passed down as `href` by `TimelineAreas`.
+	 * that area's history and the collage. A `<section>` in the flow; the
+	 * `id` is what the rail's anchors point at. Where the link goes is the
+	 * host's answer, passed down as `href` by `TimelineAreas`.
+	 *
+	 * Read as plain content (no stage: a narrow screen, reduced motion, no
+	 * JavaScript, an editing host) it wears its own NODE — the area's tile
+	 * of the mosaic, ticked to the heading — in the gutter where
+	 * `TimelineAreas` draws the rail. On the stage the rail carries the
+	 * nodes and the names itself, so the list asks for none (`node` unset)
+	 * and says which row of the rail the heading stands on (`row`).
 	 */
 	interface Props {
 		area: TimelineAreaData;
@@ -53,20 +61,20 @@
 		/** The section's id — the rail's anchor target. */
 		id: string;
 		/**
-		 * Where the reader is: on the stage the current card is in the frame
-		 * and one passed or to come is a screen above or below it (see
+		 * Where the reader is: on the stage the current area is the open one
+		 * and one passed or to come is closed to its line on the rail (see
 		 * TimelineAreas). `TimelineAreas` sets it; alone, an area is current.
 		 */
 		state?: 'passed' | 'current' | 'upcoming';
-		/** On the stage: the slide right after the current one, which peeks in as the reader pulls. */
-		next?: boolean;
-		/** On the stage: the slide right before it, which peeks in as the reader pulls back. */
-		prev?: boolean;
+		/** The area's own node, drawn beside the heading; unset where a rail draws the nodes. */
+		node?: ShapeMarkerName;
+		/** On the stage: the rail row the heading stands on — the area's index. */
+		row?: number;
 		/** Marks fields editable where an edit adapter is active. */
 		edit?: TimelineAreaEditMap;
 	}
 
-	let { area, href, id, state = 'current', next = false, prev = false, edit }: Props = $props();
+	let { area, href, id, state = 'current', node, row = 0, edit }: Props = $props();
 
 	const config = getUiConfig();
 
@@ -117,10 +125,9 @@
 	class:passed={state === 'passed'}
 	class:current={state === 'current'}
 	class:upcoming={state === 'upcoming'}
-	class:next
-	class:prev
 	{id}
 	aria-labelledby={`${id}-title`}
+	style={`--vit-area-row: ${row}`}
 >
 	<EditFrame spec={frameSpec}>
 		{#snippet panel()}
@@ -129,9 +136,14 @@
 		<div class="layout">
 			<div class="text">
 				{#if area.draft}<DraftBadge />{/if}
-				<Editable edit={edit?.title} value={area.title}>
-					{#snippet children(text, attrs)}<h3 id={`${id}-title`} {...attrs}>{text}</h3>{/snippet}
-				</Editable>
+				<div class="head">
+					{#if node}
+						<span class="node" aria-hidden="true"><ShapeMarker marker={node} /></span>
+					{/if}
+					<Editable edit={edit?.title} value={area.title}>
+						{#snippet children(text, attrs)}<h3 id={`${id}-title`} {...attrs}>{text}</h3>{/snippet}
+					</Editable>
+				</div>
 				{#if area.body}
 					<Editable edit={edit?.body} value={area.body}>
 						{#snippet children(text, attrs)}
@@ -153,35 +165,24 @@
 </section>
 
 <style>
-	/* A screen per area, its heading at the TOP — level with the current
-	   node on the rail (see TimelineAreas' rail places). `--vit-rail-top` is
-	   the rail's; the heading's half line height brings its middle to the
-	   node's. */
+	/* An area in the flow: its heading, its text, its link, its collage. The
+	   gutter to its left is the rail's (`TimelineAreas` draws the line); the
+	   two measures below are that component's too, spelled here because this
+	   one reads them for its own node. */
 	.area {
-		/* The stacked flow's scroll-linked entrance and exit (see
-		   TimelineAreas); whole and in place until the scroll says otherwise. */
-		--vit-area-reveal: 1;
-		--vit-area-shift: 0px;
+		--vit-area-node: 1.75rem;
+		--vit-area-gutter: 4.75rem;
 
-		display: flex;
-		flex-direction: column;
-		justify-content: flex-start;
-		min-height: var(--device-h);
-		padding-block: calc(var(--vit-rail-top) - 1.25rem) var(--space-5);
+		padding-block: var(--space-4);
 		box-sizing: border-box;
 		/* A rail anchor lands with the heading just under the fixed nav. */
 		scroll-margin-top: var(--vit-splash-offset);
 	}
 
-	/* The grid is its own element under the frame, so the frame (a wrapper
-	   only while editing) never has to be one of its cells. */
 	/* One column: the text, then the collage beneath it, at the design's
 	   measure — the right of the screen is the decor's. */
 	.layout {
 		max-width: 62%;
-		opacity: var(--vit-area-reveal);
-		transform: translateY(var(--vit-area-shift));
-		will-change: transform, opacity;
 	}
 
 	.text {
@@ -191,21 +192,55 @@
 		color: var(--color-navy);
 	}
 
+	.head {
+		position: relative;
+	}
+
+	/* The area's own node: on the rail's line, in the gutter, level with the
+	   heading's middle and ticked to it. The tick lies under the tile. */
+	.node {
+		position: absolute;
+		top: 50%;
+		left: calc(-1 * var(--vit-area-gutter));
+		width: var(--vit-area-node);
+		height: var(--vit-area-node);
+		transform: translateY(-50%);
+		--vit-marker-size: var(--vit-area-node);
+	}
+
+	.node::before {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		z-index: -1;
+		width: calc(var(--vit-area-gutter) - var(--vit-area-node) / 2 - var(--space-2));
+		height: 1px;
+		background: var(--color-navy);
+	}
+
+	.node :global(svg) {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* The design's open area: its name large and light. */
 	h3 {
 		margin: 0;
 		font-size: var(--text-2xl);
-		font-weight: 800;
-		letter-spacing: 0.02em;
-		text-transform: uppercase;
+		font-weight: 300;
+		letter-spacing: -0.01em;
 		line-height: var(--leading-tight);
 	}
 
 	.body {
 		margin: 0;
-		max-width: 38ch;
-		font-size: var(--text-lg);
+		max-width: 32ch;
+		font-size: var(--text-base);
 		font-weight: 300;
-		line-height: 1.35;
+		line-height: 1.3;
 	}
 
 	.body :global(strong) {
@@ -216,7 +251,7 @@
 	   long rule with a head runs on from it. */
 	.more {
 		margin: 0;
-		font-size: var(--text-base);
+		font-size: var(--text-sm);
 		font-weight: 300;
 	}
 
@@ -225,10 +260,9 @@
 	}
 
 	@media (max-width: 900px) {
-		/* Still a screen per area, under the rail strip. */
 		.area {
-			min-height: calc(var(--device-h) - 4rem);
-			padding-block: var(--space-4);
+			--vit-area-node: 1.25rem;
+			--vit-area-gutter: 2.75rem;
 		}
 
 		.layout {

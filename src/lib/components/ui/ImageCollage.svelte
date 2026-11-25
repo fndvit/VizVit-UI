@@ -119,8 +119,10 @@
 		min-height: 0;
 	}
 
+	/* Square-cornered prints, as the design draws them. */
 	.cell :global(img),
 	.cell :global(.placeholder) {
+		border-radius: 0;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;

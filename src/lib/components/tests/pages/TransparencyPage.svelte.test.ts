@@ -83,7 +83,7 @@ describe('TransparencyPage, read-only', () => {
 
 		expect(
 			rows.map((row) => row.querySelector('[data-marker]')?.getAttribute('data-marker'))
-		).toEqual(['disc-cream', 'hatch-navy', 'quarter-navy']);
+		).toEqual(['square-magenta', 'hatch-navy', 'quarter-navy']);
 		expect(rows.map((row) => row.querySelector('.more a')?.getAttribute('href') ?? null)).toEqual([
 			'/timeline?category=lab',
 			null,

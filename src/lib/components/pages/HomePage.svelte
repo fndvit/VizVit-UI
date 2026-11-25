@@ -60,11 +60,11 @@
 		themes: ThemeData[];
 		/** Called with the trimmed query after the search box's debounce. */
 		onsearch: (query: string) => void;
-		/** How the timeline moves: one slide at a time (`swipe`, the default) or as sections the page scrolls through. */
+		/** What steps the timeline's stage: one area per turn of the wheel (`swipe`, the default) or the page's own scroll. */
 		timelineMotion?: 'swipe' | 'scroll';
-		/** How the reader enters it from the splash: a swipe (default) or the page's own scroll. */
+		/** Under `swipe`: how the reader enters it from the splash — a swipe (default) or the page's own scroll. */
 		timelineEntry?: 'swipe' | 'scroll';
-		/** How the reader leaves it for the weeklies: a swipe (default) or the page's own scroll. */
+		/** Under `swipe`: how the reader leaves it for the weeklies — a swipe (default) or the page's own scroll. */
 		timelineExit?: 'swipe' | 'scroll';
 		edit?: HomePageEdit;
 	}

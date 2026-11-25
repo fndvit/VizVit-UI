@@ -57,15 +57,15 @@ export const MILESTONE_KIND_COLOR: Record<MilestoneKind, string> = {
 
 /**
  * Category → the mosaic tile that marks an entry on the rail. The AREA
- * decides the shape (the three areas of the home page keep one each: a
- * magenta square for education, a cream disc for the lab, a navy quarter for
- * the tools); the rest take the remaining tiles. Keyed for the same reason
+ * decides the shape (the three areas of the home page keep one each, as
+ * its design draws them: a magenta square for the lab, a cream disc for
+ * education, a navy quarter for the tools); the rest take the remaining tiles. Keyed for the same reason
  * as the colour map above.
  */
 export const MILESTONE_CATEGORY_MARKER: Record<MilestoneCategory, ShapeMarkerName> = {
 	foundation: 'square-navy',
-	lab: 'disc-cream',
-	education: 'square-magenta',
+	lab: 'square-magenta',
+	education: 'disc-cream',
 	collaboration: 'triangle-navy',
 	press: 'hatch-navy',
 	tools: 'quarter-navy'

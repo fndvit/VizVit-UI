@@ -1,54 +1,58 @@
 import { describe, expect, it } from 'vitest';
-import { areaOfSlide, areaReveal, railPlaces, slideOfArea } from './rail-flow.js';
+import { areaOfSlide, areaRows, openArea, slideOfArea } from './rail-flow.js';
 
-const HEIGHT = 800;
-/** The tokens at 16px: 4rem, 2.5rem, 1.5rem, 5.5rem. */
-const G = { top: 64, step: 40, stack: 24, bottom: 88 };
-
-describe('railPlaces', () => {
-	it('parks the headings scrolled past in the top stack, rides level with the one on screen, and holds the rest at the bottom', () => {
-		const { places, tops, active } = railPlaces([-100, 300, 2000], HEIGHT, G);
-
-		expect(places).toEqual(['passed', 'current', 'upcoming']);
-		expect(tops[0]).toBe(G.stack);
-		expect(tops[1]).toBe(300);
-		expect(tops[2]).toBe(HEIGHT - G.bottom);
-		expect(active).toBe(1);
+describe('areaRows', () => {
+	it('one area is open, the ones before it are passed and the ones after are to come', () => {
+		for (const count of [1, 2, 3, 5]) {
+			for (let active = 0; active < count; active++) {
+				const rows = areaRows(count, active);
+				expect(rows).toHaveLength(count);
+				expect(rows.filter((row) => row.place === 'current')).toHaveLength(1);
+				expect(rows.map((row) => row.place)).toEqual(
+					Array.from({ length: count }, (_, index) =>
+						index < active ? 'passed' : index === active ? 'current' : 'upcoming'
+					)
+				);
+			}
+		}
 	});
 
-	it('stacks several parked nodes a step apart, in the areas order, so every step stays in view', () => {
-		const { places, tops } = railPlaces([-500, -400, 1500, 1600], HEIGHT, G);
-
-		expect(places).toEqual(['passed', 'passed', 'upcoming', 'upcoming']);
-		expect(tops[1] - tops[0]).toBe(G.step);
-		expect(tops[3] - tops[2]).toBe(G.step);
-		expect(tops[3]).toBe(HEIGHT - G.bottom);
+	it("ranks from the top down to the open one, and from the foot up after it — in the areas' order", () => {
+		expect(areaRows(3, 0)).toEqual([
+			{ place: 'current', row: 0 },
+			{ place: 'upcoming', row: 1 },
+			{ place: 'upcoming', row: 0 }
+		]);
+		expect(areaRows(3, 1)).toEqual([
+			{ place: 'passed', row: 0 },
+			{ place: 'current', row: 1 },
+			{ place: 'upcoming', row: 0 }
+		]);
+		expect(areaRows(3, 2)).toEqual([
+			{ place: 'passed', row: 0 },
+			{ place: 'passed', row: 1 },
+			{ place: 'current', row: 2 }
+		]);
 	});
 
-	it('points at the last passed area between two headings, and at the first before any', () => {
-		expect(railPlaces([-500, -400, 1500], HEIGHT, G).active).toBe(1);
-		expect(railPlaces([1500, 1600, 1700], HEIGHT, G).active).toBe(0);
-	});
-});
-
-describe('areaReveal', () => {
-	it('is fully shown mid-screen, dim and lifted at the top edge, dim and lowered off the bottom', () => {
-		expect(areaReveal({ top: 200, bottom: 600 }, HEIGHT, 60)).toEqual({ reveal: 1, shift: 0 });
-
-		const leaving = areaReveal({ top: -300, bottom: 60 }, HEIGHT, 60);
-		expect(leaving.reveal).toBe(0);
-		expect(leaving.shift).toBe(-48);
-
-		const entering = areaReveal({ top: 800, bottom: 1200 }, HEIGHT, 60);
-		expect(entering.reveal).toBe(0);
-		expect(entering.shift).toBe(48);
+	it('an area keeps its top rank whether it is passed or open: opening the next one moves nothing above it', () => {
+		for (let active = 1; active < 5; active++) {
+			const before = areaRows(5, active - 1);
+			const after = areaRows(5, active);
+			for (let index = 0; index < active; index++) {
+				expect(after[index]!.row).toBe(index);
+				if (index < active - 1) expect(before[index]).toEqual(after[index]);
+			}
+		}
 	});
 
-	it('moves nothing under reduced motion', () => {
-		expect(areaReveal({ top: 800, bottom: 1200 }, HEIGHT, 60, true)).toEqual({
-			reveal: 1,
-			shift: 0
-		});
+	it('a step out of range opens the nearest area; no areas, no rows', () => {
+		expect(openArea(3, -2)).toBe(0);
+		expect(openArea(3, 9)).toBe(2);
+		expect(openArea(3, Number.NaN)).toBe(0);
+		expect(openArea(0, 4)).toBe(0);
+		expect(areaRows(0, 0)).toEqual([]);
+		expect(areaRows(3, 9).map((row) => row.place)).toEqual(['passed', 'passed', 'current']);
 	});
 });
 

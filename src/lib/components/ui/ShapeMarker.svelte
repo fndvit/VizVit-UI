@@ -89,8 +89,9 @@
 		--marker-hue: var(--color-navy);
 	}
 
+	/* The design's markers wear the mosaic's deep magenta, not the mark's pink. */
 	.magenta {
-		--marker-hue: var(--color-magenta);
+		--marker-hue: var(--color-wine);
 	}
 
 	.cream {
