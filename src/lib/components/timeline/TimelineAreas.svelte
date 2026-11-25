@@ -27,7 +27,7 @@
 	 * pinned and nothing is hidden, so every edit frame is in reach.
 	 *
 	 * THE STAGE (a wide screen, JavaScript, motion allowed): a frame pinned
-	 * under the header for as long as a track of one screen per area scrolls
+	 * under the header for as long as its track scrolls (under half a screen per area)
 	 * past, and in it exactly one area OPEN — its name large, its text, its
 	 * link, its collage — while the others are closed to a line each on the
 	 * rail, in the areas' order: the ones before it stacked from the top,
@@ -148,11 +148,23 @@
 	/** The screen the stage fills: the viewport under the nav. */
 	const screenHeight = (): number => window.innerHeight - navOffset();
 
-	/** On the stage: how many screens of the track have scrolled past, to the nearest. */
+	/**
+	 * How much scroll one area costs when the page's own scroll steps the
+	 * stage, as a share of the screen. Under half a screen: a turn of the
+	 * wheel or a short swipe opens the next area — a whole screen each made
+	 * a reader scroll through three screens of nothing moving. The swipe
+	 * motion keeps a full screen per area: its driver snaps to screens.
+	 */
+	const SCROLL_STEP = 0.45;
+	const stepShare = $derived(motion === 'swipe' ? 1 : SCROLL_STEP);
+	/** The scroll between one area and the next. */
+	const stepLength = (): number => screenHeight() * stepShare;
+
+	/** On the stage: how many steps of the track have scrolled past, to the nearest. */
 	function activeOnStage(region: HTMLElement, count: number): number {
 		const top = region.getBoundingClientRect().top - navOffset();
-		const screens = Math.round(-top / screenHeight());
-		return Math.min(count - 1, Math.max(0, screens));
+		const steps = Math.round(-top / stepLength());
+		return Math.min(count - 1, Math.max(0, steps));
 	}
 
 	/**
@@ -175,7 +187,7 @@
 						region.getBoundingClientRect().top +
 						window.scrollY -
 						navOffset() +
-						index * screenHeight(),
+						index * stepLength(),
 					behavior: 'smooth'
 				});
 			return () => {
@@ -264,7 +276,7 @@
 	class:stage
 	role="region"
 	aria-label={config.messages.timeline_areasLabel()}
-	style={`--n: ${areas.length}; --vit-slide-ms: ${SLIDE_MS}ms`}
+	style={`--n: ${areas.length}; --area-step: ${stepShare}; --vit-slide-ms: ${SLIDE_MS}ms`}
 	bind:this={root}
 >
 	<div class="frame" bind:this={frame}>
@@ -453,13 +465,15 @@
 		top: calc(var(--device-h) - 14.5rem);
 	}
 
-	/* THE STAGE: the region is the track, one screen per area; the frame is
-	   pinned to the screen for the track's length. `dvh` is the screen's
-	   REAL height where `100vh` can run past the bottom edge; the token
-	   stays as the fallback. */
+	/* THE STAGE: the region is the track — the screen the frame fills, plus
+	   one step (`--area-step`, a share of the screen) for every area after
+	   the first; the frame is pinned to the screen for the track's length.
+	   `dvh` is the screen's REAL height where `100vh` can run past the
+	   bottom edge; the token stays as the fallback. */
 	.stage {
-		height: calc(var(--n) * (var(--device-h) - var(--vit-splash-offset)));
-		height: calc(var(--n) * (100dvh - var(--vit-splash-offset)));
+		--track-screens: calc(1 + (var(--n) - 1) * var(--area-step, 1));
+		height: calc(var(--track-screens) * (var(--device-h) - var(--vit-splash-offset)));
+		height: calc(var(--track-screens) * (100dvh - var(--vit-splash-offset)));
 	}
 
 	.stage .frame {
