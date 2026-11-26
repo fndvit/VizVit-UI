@@ -155,11 +155,11 @@
 					<p class="more"><ArrowLink {href} text={linkLabel} /></p>
 				{/if}
 			</div>
-			{#if area.images.length > 0}
-				<div class="collage">
-					<ImageCollage images={area.images} />
-				</div>
-			{/if}
+			<!-- An area without pictures keeps the collage's place, in grey: what
+			     is missing shows as missing. -->
+			<div class="collage">
+				<ImageCollage images={area.images} placeholder />
+			</div>
 		</div>
 	</EditFrame>
 </section>

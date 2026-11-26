@@ -153,8 +153,8 @@
 				<svg
 					class="mouse"
 					viewBox="0 0 24 36"
-					width="20"
-					height="30"
+					width="14"
+					height="21"
 					aria-hidden="true"
 					focusable="false"
 				>
@@ -246,7 +246,7 @@
 		width: 44%;
 		max-width: 26ch;
 		margin: 0;
-		font-size: clamp(1.5rem, 2.6cqw, 2.25rem);
+		font-size: clamp(1.25rem, 2cqw, 1.75rem);
 		font-weight: 300;
 		line-height: 1.15;
 		color: var(--color-navy);
@@ -268,7 +268,7 @@
 	}
 
 	.hint {
-		font-size: var(--text-sm);
+		font-size: var(--text-xs);
 		font-weight: 700;
 	}
 
@@ -431,7 +431,7 @@
 
 		.tagline {
 			width: auto;
-			font-size: var(--text-xl);
+			font-size: var(--text-lg);
 		}
 
 		.scroll {

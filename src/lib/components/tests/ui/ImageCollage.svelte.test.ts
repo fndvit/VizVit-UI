@@ -27,6 +27,14 @@ describe('ImageCollage', () => {
 		expect(areas.every((area) => area.length > 0)).toBe(true);
 	});
 
+	it('with no images, draws a grey placeholder frame only when asked to', () => {
+		const { container } = render(ImageCollage, { props: { images: [], placeholder: true } });
+
+		expect(container.querySelectorAll('.collage.empty .cell')).toHaveLength(1);
+		expect(container.querySelector('.collage .placeholder')).not.toBeNull();
+		expect(container.querySelector('img')).toBeNull();
+	});
+
 	it('renders nothing for no images, and the alt on the large image only', () => {
 		expect(
 			render(ImageCollage, { props: { images: [] } }).container.querySelector('.collage')

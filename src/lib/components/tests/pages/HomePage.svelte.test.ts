@@ -68,6 +68,11 @@ describe('HomePage, read-only', () => {
 		expect(page.querySelectorAll('.ctas .arrow')).toHaveLength(2);
 	});
 
+	it('offers no search box to a host that hands it no search', () => {
+		const { container } = mountPage(HomePage, { props: { ...props, onsearch: undefined } });
+		expect(host(container).querySelector('form[role="search"]')).toBeNull();
+	});
+
 	it('hands the search box the query and nothing else — the host navigates', async () => {
 		const onsearch = vi.fn();
 		const { container } = mountPage(HomePage, { props: { ...props, onsearch } });

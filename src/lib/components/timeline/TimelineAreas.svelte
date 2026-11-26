@@ -9,6 +9,7 @@
 	import { areaRows } from './rail-flow.js';
 	import { watchScroll } from '../../utils/scroll-progress.js';
 	import ShapeMarker from '../ui/ShapeMarker.svelte';
+	import type { ShapeMarkerName } from '../ui/tile-shapes.js';
 	import TileMosaic from '../ui/TileMosaic.svelte';
 	import TimelineArea, { type TimelineAreaEditMap } from './TimelineArea.svelte';
 	import AddSlot from '../../edit/chrome/AddSlot.svelte';
@@ -119,6 +120,9 @@
 	let jumpTo: ((index: number) => void) | null = null;
 
 	const rows = $derived(areaRows(areas.length, active));
+
+	/** The tile the rail's line starts from. */
+	const RAIL_START: ShapeMarkerName = 'square-navy';
 
 	$effect(() => {
 		if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -296,6 +300,11 @@
 		     name at its row. Off the stage the areas wear their own nodes and
 		     this list is not drawn. -->
 		<div class="rail-column">
+			<!-- Where the line begins: a tile of its own at the rail's head. It
+			     belongs to the frame, so it stays put while the frame is pinned
+			     under the nav — the line never runs up into the header with
+			     nothing at its start. -->
+			<span class="start" aria-hidden="true"><ShapeMarker marker={RAIL_START} /></span>
 			<ol class="rail">
 				{#each areas as area, index (area.id)}
 					{@const at = rows[index]}
@@ -357,6 +366,10 @@
 		   two for its own node. */
 		--vit-area-node: 1.75rem;
 		--vit-area-gutter: 4.75rem;
+		/* The tile the line starts from: its side, and how far under the
+		   frame's top edge (the nav's foot, while pinned) it stands. */
+		--vit-area-start: 0.875rem;
+		--vit-area-start-top: 0.5rem;
 		/* On the stage: the first row, the room between two closed rows, and
 		   the foot the rows to come stand up from. */
 		--vit-area-top: var(--vit-rail-top);
@@ -399,11 +412,30 @@
 	.rail-column::before {
 		content: '';
 		position: absolute;
-		top: 0;
+		/* From the middle of the start tile down. */
+		top: calc(var(--vit-area-start-top) + var(--vit-area-start) / 2);
 		bottom: 0;
 		left: calc(var(--vit-area-node) / 2 - 0.5px);
 		width: 1px;
 		background: var(--color-navy);
+	}
+
+	/* The line's first tile: small, centred on the line, clear of the first
+	   area's node below it. */
+	.start {
+		position: absolute;
+		top: var(--vit-area-start-top);
+		left: calc((var(--vit-area-node) - var(--vit-area-start)) / 2);
+		z-index: 1;
+		width: var(--vit-area-start);
+		height: var(--vit-area-start);
+		--vit-marker-size: var(--vit-area-start);
+	}
+
+	.start :global(svg) {
+		display: block;
+		width: 100%;
+		height: 100%;
 	}
 
 	/* Off the stage the areas wear their own nodes. */

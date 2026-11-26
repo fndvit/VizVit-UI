@@ -73,7 +73,7 @@ describe('TimelineAreas', () => {
 		);
 	});
 
-	it('renders the collage from the first four images, and none for an area without any', () => {
+	it('renders the collage from the first four images, and a grey placeholder for an area without any', () => {
 		const { container } = render(TimelineAreasProbe, {
 			props: {
 				areas: [
@@ -90,7 +90,21 @@ describe('TimelineAreas', () => {
 		expect(withImages?.querySelectorAll('.collage img')).toHaveLength(4);
 		// The first two pictures of the lab lead somewhere; the rest are pictures.
 		expect(withImages?.querySelectorAll('.collage a.door')).toHaveLength(2);
-		expect(without?.querySelector('.collage')).toBeNull();
+		expect(without?.querySelector('.collage img')).toBeNull();
+		expect(without?.querySelector('.collage .placeholder')).not.toBeNull();
+	});
+
+	it('starts the rail from a tile of its own, above the first area', () => {
+		const { container } = render(TimelineAreasProbe, { props: { areas: sampleAreas } });
+
+		const start = container.querySelector<HTMLElement>('.rail-column > .start');
+		expect(start?.getAttribute('aria-hidden')).toBe('true');
+		expect(start?.querySelector('svg[data-marker]')).not.toBeNull();
+		// Clear of the first area's own node below it.
+		const node = container.querySelector<HTMLElement>('section.area .node')!;
+		expect(start!.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+			node.getBoundingClientRect().top
+		);
 	});
 
 	it("renders the body's **runs** as strong elements", () => {

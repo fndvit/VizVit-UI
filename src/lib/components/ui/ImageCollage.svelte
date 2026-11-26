@@ -30,9 +30,16 @@
 		alt?: string;
 		/** The accessible name — and the mask's text — of a linked picture without a label. */
 		linkLabel?: string;
+		/**
+		 * With no pictures at all, draw the frame anyway as one grey
+		 * placeholder — so a page shows that pictures are still to be added
+		 * rather than closing up over the gap. Off by default: a host that
+		 * gives no pictures usually wants no collage.
+		 */
+		placeholder?: boolean;
 	}
 
-	let { images, alt = '', linkLabel }: Props = $props();
+	let { images, alt = '', linkLabel, placeholder = false }: Props = $props();
 
 	const config = getUiConfig();
 	const fallback = $derived(linkLabel ?? config.messages.common_readMore());
@@ -94,6 +101,12 @@
 			</div>
 		{/each}
 	</div>
+{:else if placeholder}
+	<div class="collage one empty">
+		<div class="cell big" style:grid-area={LAYOUTS[1]?.[0]}>
+			<CardMedia src={null} {alt} />
+		</div>
+	</div>
 {/if}
 
 <style>
@@ -111,6 +124,11 @@
 
 	.collage.one {
 		aspect-ratio: 4 / 3;
+	}
+
+	/* No pictures yet: the four-picture frame's own shape, in grey. */
+	.collage.empty {
+		aspect-ratio: 4.25 / 2.25;
 	}
 
 	.cell {

@@ -58,8 +58,8 @@
 		content: PageCopy<'home'>;
 		areas: TimelineAreaData[];
 		themes: ThemeData[];
-		/** Called with the trimmed query after the search box's debounce. */
-		onsearch: (query: string) => void;
+		/** Called with the trimmed query after the search box's debounce; without it the page offers no search box. */
+		onsearch?: (query: string) => void;
 		/** What steps the timeline's stage: one area per turn of the wheel (`swipe`, the default) or the page's own scroll. */
 		timelineMotion?: 'swipe' | 'scroll';
 		/** Under `swipe`: how the reader enters it from the splash — a swipe (default) or the page's own scroll. */
@@ -150,14 +150,16 @@
 							edit={edit?.copy?.('weeklies_intro')}
 							role="lede"
 						/>
-						<SearchInput
-							placeholder={msg.weeklies_searchPlaceholder()}
-							label={msg.weeklies_searchPlaceholder()}
-							onsearch={(query) => onsearch(query)}
-							debounceMs={800}
-							placeholderEdit={placeholderProperty}
-							shape="pill"
-						/>
+						{#if onsearch}
+							<SearchInput
+								placeholder={msg.weeklies_searchPlaceholder()}
+								label={msg.weeklies_searchPlaceholder()}
+								{onsearch}
+								debounceMs={800}
+								placeholderEdit={placeholderProperty}
+								shape="pill"
+							/>
+						{/if}
 						<Editable
 							edit={config.messageEdit?.('weeklies_exploreOne')}
 							value={msg.weeklies_exploreOne()}

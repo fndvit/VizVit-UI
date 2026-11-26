@@ -1,3 +1,13 @@
+<script module lang="ts">
+	/**
+	 * Whether a mosaic answers the pointer when its host does not say. OFF
+	 * for now — the review asked for the hover to rest while the tiles are
+	 * redrawn; the effect is all still here, so `true` (or `hover` on one
+	 * mosaic) brings it back as it was.
+	 */
+	export const TILE_HOVER_DEFAULT = false;
+</script>
+
 <script lang="ts">
 	import {
 		TILE_HATCH,
@@ -58,6 +68,8 @@
 		 * newsletter band asks for navy, the mark's pink and cream.
 		 */
 		hues?: readonly string[];
+		/** Tiles turn and change hue under the pointer; `TILE_HOVER_DEFAULT` when unset. */
+		hover?: boolean;
 	}
 
 	let {
@@ -68,7 +80,8 @@
 		focus,
 		clear = [],
 		arrive = false,
-		hues
+		hues,
+		hover = TILE_HOVER_DEFAULT
 	}: Props = $props();
 
 	/** A cell is cleared when ANY of it lies under a zone — text never meets a tile's edge. */
@@ -201,6 +214,7 @@
 
 <svg
 	class="mosaic"
+	class:hover
 	viewBox={`0 0 ${cols * U} ${rows * U}`}
 	preserveAspectRatio="xMidYMid slice"
 	aria-hidden="true"
@@ -268,6 +282,10 @@
 	   feels nothing, so its turn never changes what is under the pointer. */
 	.cell {
 		fill: transparent;
+		pointer-events: none;
+	}
+
+	.hover .cell {
 		pointer-events: all;
 	}
 
@@ -286,14 +304,14 @@
 	/* The hatching keeps its pattern, under the pointer too — only its
 	   stripes flip with the turn. */
 	.tile > .hatch,
-	.tile:hover > .hatch {
+	.hover .tile:hover > .hatch {
 		fill: var(--tile-hatch);
 	}
 
 	/* Under the pointer a tile turns a quarter at once, with a little
 	   overshoot, and takes the next hue; a disc has no corner to turn, so
 	   it swells instead. */
-	.tile:hover > .shape {
+	.hover .tile:hover > .shape {
 		transform: rotate(90deg) scale(1.08);
 		fill: var(--tile-next);
 		transition:
@@ -301,7 +319,7 @@
 			fill var(--vit-tile-turn) ease-out;
 	}
 
-	.tile.disc:hover > .shape {
+	.hover .tile.disc:hover > .shape {
 		transform: scale(1.22);
 	}
 
@@ -333,7 +351,7 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.shape,
-		.tile:hover > .shape {
+		.hover .tile:hover > .shape {
 			transition: none;
 		}
 
@@ -341,8 +359,8 @@
 			animation: none;
 		}
 
-		.tile:hover > .shape,
-		.tile.disc:hover > .shape {
+		.hover .tile:hover > .shape,
+		.hover .tile.disc:hover > .shape {
 			transform: none;
 		}
 	}
