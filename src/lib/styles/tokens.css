@@ -64,6 +64,24 @@
 	--text-xl: 1.75rem;
 	--text-2xl: 2.25rem;
 	--text-hero: clamp(2.25rem, 5vw, 3.5rem);
+	/* The site's type scale, as the design's style guide sets it (Neue Haas
+	   Grotesk Display Pro; its cuts 25 XThin, 35 Thin, 45 Light, 65 Medium
+	   and 75 Bold are weights 100, 200, 300, 500 and 700). One step each:
+	   a page's title (XThin), a section's (Medium), a subsection's (XThin),
+	   a card's (Medium), body and nav (Thin; Light for a nav item, Bold for
+	   the current one), small body and captions (Light), labels (Medium). */
+	--vit-type-display: 3rem;
+	--vit-type-h1: 2.5rem;
+	--vit-type-h2: 2rem;
+	--vit-type-h3: 1.5rem;
+	--vit-type-body: 1.25rem;
+	--vit-type-caption: 1rem;
+	--vit-type-label: 0.875rem;
+	--vit-weight-xthin: 100;
+	--vit-weight-thin: 200;
+	--vit-weight-light: 300;
+	--vit-weight-medium: 500;
+	--vit-weight-bold: 700;
 	--leading-tight: 1.15;
 	--leading-body: 1.6;
 
