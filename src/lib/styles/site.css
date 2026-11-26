@@ -13,7 +13,14 @@
 
 .vit-site {
 	margin: 0;
-	font-family: var(--font-sans);
+	/* The site's face is Neue Haas Grotesk Display (the design's). The
+	   package ships no font file — it is licensed — so the host loads it
+	   (an Adobe Fonts kit names it `neue-haas-grotesk-display`; self-hosted
+	   files use the family's own name) and, until it does, Helvetica Neue —
+	   the same design's later cut — stands in before the system stack. */
+	font-family:
+		'neue-haas-grotesk-display', 'Neue Haas Grotesk Display Pro', 'Neue Haas Grotesk Display',
+		'Helvetica Neue', Helvetica, var(--font-sans);
 	font-size: var(--text-base);
 	line-height: var(--leading-body);
 	color: var(--color-ink);
