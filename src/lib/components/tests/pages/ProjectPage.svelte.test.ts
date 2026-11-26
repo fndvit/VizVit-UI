@@ -45,7 +45,7 @@ describe('ProjectPage, read-only', () => {
 		expect(page.querySelector('.share')).not.toBeNull();
 		const preview = page.querySelector<HTMLAnchorElement>('aside a.page-preview')!;
 		expect(preview.getAttribute('href')).toBe(project.externalUrl);
-		expect(preview.textContent?.trim()).toBe('aqli.example.org/index ↗');
+		expect(preview.querySelector('.visually-hidden')?.textContent).toBe('aqli.example.org/index ↗');
 	});
 
 	it('reads the body as the story of a project that has none yet', () => {
@@ -56,13 +56,16 @@ describe('ProjectPage, read-only', () => {
 		expect(textOf(page, '.story-text h2')).toEqual(['Context']);
 	});
 
-	it('omits the preview aside without an external URL, and the story with neither blocks nor body', () => {
+	it('keeps the preview column without an external URL — the frame, not a link — and omits the story with neither blocks nor body', () => {
 		const { container } = mountPage(ProjectPage, {
-			props: { project: { ...project, externalUrl: null, body: null, story: [] } }
+			props: {
+				project: { ...project, externalUrl: null, previewImageUrl: null, body: null, story: [] }
+			}
 		});
 		const page = host(container);
 
-		expect(page.querySelector('aside')).toBeNull();
+		expect(page.querySelector('aside a')).toBeNull();
+		expect(page.querySelector('aside .page-preview .placeholder')).not.toBeNull();
 		expect(page.querySelector('.story-body')).toBeNull();
 	});
 

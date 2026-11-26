@@ -1,35 +1,30 @@
 <script module lang="ts">
 	import type { CopyEditFor } from '../../content/pages.js';
-	import type { JobOpeningData, PageItemData } from '../../content/types.js';
+	import type { PageItemData } from '../../content/types.js';
 	import type { CollectionRef } from '../../edit/types.js';
 	import type { PageItemEditMap } from '../features/FeatureItem.svelte';
-	import type { JobEditMap } from '../jobs/JobList.svelte';
 
 	/**
 	 * What a CMS may open on /get-involved. The services and the calls to
 	 * action are `page_items` rows: `itemFor` answers per row (both lists ask
 	 * it), and `services` / `actions` name each list's collection — its
 	 * `scope` is the section — which turns on that list's add slot and
-	 * removes. `jobs` does the same for the openings. The gallery's pictures
-	 * are the record form's, like every picture list.
+	 * removes. The gallery's pictures are the record form's, like every
+	 * picture list.
 	 */
 	export interface GetInvolvedPageEdit {
 		copy?: CopyEditFor<'get-involved'>;
 		itemFor?: (item: PageItemData) => PageItemEditMap | undefined;
 		services?: CollectionRef;
 		actions?: CollectionRef;
-		jobFor?: (job: JobOpeningData) => JobEditMap | undefined;
-		jobs?: CollectionRef;
 	}
 </script>
 
 <script lang="ts">
 	import { getUiConfig } from '../../config/context.js';
 	import type { ItemSection, PageCopy, PageMedia } from '../../content/pages.js';
-	import { collectionEditing } from '../../edit/collection.svelte.js';
 	import Editable from '../../edit/Editable.svelte';
 	import FeatureList from '../features/FeatureList.svelte';
-	import JobList from '../jobs/JobList.svelte';
 	import PageShell from '../layout/PageShell.svelte';
 	import CopyIntro from '../ui/CopyIntro.svelte';
 	import ImageCollage from '../ui/ImageCollage.svelte';
@@ -37,9 +32,9 @@
 
 	/**
 	 * What the foundation can do for a visitor, and how to answer back: the
-	 * services as five labelled blocks laid off the grid, the page's photos,
-	 * «Love what we do?» with its calls to action, and — only while there is
-	 * one — the open roles.
+	 * services as five labelled blocks laid off the grid, the page's photos
+	 * and «Love what we do?» with its calls to action. The page lists no
+	 * open roles: the foundation does not want a careers band here.
 	 *
 	 * The contact FORM is not here: it lives on `ContactPage`
 	 * (/get-involved/contact), and «Send us a mail» is one of the `actions`
@@ -48,30 +43,19 @@
 	 *
 	 * `items` is keyed by section, the way the host's repository lists them
 	 * (`PAGE_ITEM_SECTIONS['get-involved']`); an empty section renders
-	 * nothing. The careers band is absent without an opening — an empty
-	 * «we are hiring» is worse than none — but an editor still gets it, since
-	 * its add slot is how the first opening is made.
+	 * nothing.
 	 */
 	interface Props {
 		content: PageCopy<'get-involved'>;
 		items: Record<ItemSection<'get-involved'>, PageItemData[]>;
 		media: PageMedia<'get-involved'>;
-		jobs: JobOpeningData[];
 		edit?: GetInvolvedPageEdit;
 	}
 
-	let { content, items, media, jobs, edit }: Props = $props();
+	let { content, items, media, edit }: Props = $props();
 
 	const config = getUiConfig();
 	const msg = $derived(config.messages);
-
-	// Only the question "may an editor add an opening here": the list itself
-	// builds its own editing from the same two props.
-	const openings = collectionEditing<JobOpeningData, JobEditMap>(() => ({
-		collection: edit?.jobs,
-		editFor: undefined
-	}));
-	const showCareers = $derived(jobs.length > 0 || openings.add !== undefined);
 </script>
 
 <PageShell title={msg.nav_getInvolved()} variant="full">
@@ -117,18 +101,6 @@
 					collection={edit?.actions}
 				/>
 			</section>
-
-			{#if showCareers}
-				<section class="careers" aria-labelledby="careers-heading">
-					<Editable edit={edit?.copy?.('careers_heading')} value={content.careers_heading}>
-						{#snippet children(text, attrs)}
-							<h2 class="section-heading" id="careers-heading" {...attrs}>{text}</h2>
-						{/snippet}
-					</Editable>
-					<CopyIntro text={content.careers_intro} edit={edit?.copy?.('careers_intro')} />
-					<JobList {jobs} editFor={edit?.jobFor} collection={edit?.jobs} />
-				</section>
-			{/if}
 		</div>
 	</div>
 </PageShell>

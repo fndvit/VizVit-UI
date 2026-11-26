@@ -11,6 +11,7 @@
 	import BrandMark from '../ui/BrandMark.svelte';
 	import InlineText from '../ui/InlineText.svelte';
 	import Link from '../ui/Link.svelte';
+	import SocialIcon, { socialName, type SocialNetwork } from '../ui/SocialIcon.svelte';
 	import type { SiteLinkEditMap } from './site-link-edit.js';
 
 	/**
@@ -18,6 +19,9 @@
 	 * with the foundation's name beside it (`footer_name`, its `**runs**`
 	 * bold), and the site's pages as a column at the right — Home first,
 	 * then the links, the current page in bold — with the rights line under.
+	 * Under the name, the foundation's social networks, each as its icon.
+	 * The footer sits on the page's own band (`.band`): the mark starts where
+	 * the nav's does and the links end where the nav's do.
 	 *
 	 * The links are a prop rather than a package constant: the host app owns
 	 * its routes, and Nav and Footer render the same list — the foundation
@@ -25,6 +29,12 @@
 	 */
 	interface Props {
 		links: SiteLink[];
+		/**
+		 * The site's profiles on social networks, in the order to show them.
+		 * The host's to give — the package knows the glyphs, not the handles;
+		 * none, and the row is not drawn.
+		 */
+		socials?: { network: SocialNetwork; href: string }[];
 		/** The page's URL, to mark the current link; defaults to the config's. */
 		url?: URL;
 		/** Edit descriptors for the link labels — see Nav. */
@@ -37,6 +47,7 @@
 
 	let {
 		links,
+		socials = [],
 		url = undefined,
 		editFor = undefined,
 		propertiesFor = undefined,
@@ -56,6 +67,10 @@
 	const current = $derived(currentPage(config.canonicalPathname(currentUrl)));
 	const isCurrent = (href: string): boolean => current.isCurrent(href);
 
+	// Only an https destination is a profile: anything else is dropped, the
+	// `Link` rule for a destination someone else wrote.
+	const profiles = $derived(socials.filter((social) => /^https:\/\/[^/\\\s]/.test(social.href)));
+
 	const year = new Date().getFullYear();
 </script>
 
@@ -68,8 +83,19 @@
 					<p class="name" {...attrs}><InlineText {text} {attrs} /></p>
 				{/snippet}
 			</Editable>
+			{#if profiles.length > 0}
+				<ul class="socials">
+					{#each profiles as social (social.network)}
+						<li>
+							<a href={social.href} rel="external noopener" aria-label={socialName(social.network)}>
+								<SocialIcon network={social.network} size={28} />
+							</a>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 		</div>
-		<ul>
+		<ul class="pages">
 			<li>
 				<ActionLabel edit={config.messageEdit?.('nav_home')} value={msg.nav_home()}>
 					{#snippet control()}
@@ -132,9 +158,42 @@
 	.brand {
 		--vit-brand-mark: var(--color-surface);
 
-		display: flex;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
 		align-items: center;
+		gap: var(--space-4) var(--space-3);
+	}
+
+	/* The networks: a row of icons under the mark and the name. */
+	.socials {
+		grid-column: 1 / -1;
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
 		gap: var(--space-3);
+		margin: 0;
+		padding: 0;
+	}
+
+	.socials a {
+		display: block;
+		color: inherit;
+		opacity: 0.9;
+		transition: opacity var(--transition-fast);
+	}
+
+	.socials a:hover,
+	.socials a:focus-visible {
+		opacity: 1;
+	}
+
+	.socials a:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 3px;
+	}
+
+	.socials :global(svg) {
+		display: block;
 	}
 
 	.brand :global(a.mark) {
@@ -155,7 +214,7 @@
 		font-weight: 700;
 	}
 
-	ul {
+	.pages {
 		list-style: none;
 		display: flex;
 		flex-direction: column;
@@ -166,15 +225,15 @@
 		font-weight: 300;
 	}
 
-	ul :global(a) {
+	.pages :global(a) {
 		text-decoration: none;
 	}
 
-	ul :global(a:hover) {
+	.pages :global(a:hover) {
 		text-decoration: underline;
 	}
 
-	ul :global(a[aria-current='page']) {
+	.pages :global(a[aria-current='page']) {
 		font-weight: 700;
 	}
 

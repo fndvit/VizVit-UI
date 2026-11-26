@@ -13,8 +13,9 @@
 	 * A project's «behind the scenes»: the way back set on its side up the
 	 * left edge, the kicker over the title, the excerpt as the opening
 	 * paragraph, the story as blocks of text and pictures (`StoryBody`), the
-	 * share row — and, when the project points somewhere, the live page's
-	 * preview staying in view beside it all (`PagePreview`).
+	 * share row — and the live page's preview staying in view beside it all
+	 * (`PagePreview`): every project has the column, the placeholder standing
+	 * in where a screenshot or a destination is still owed.
 	 *
 	 * Whether a project HAS a page is the host's load's decision (`hasStory`:
 	 * a project with neither story nor body 404s there).
@@ -36,7 +37,7 @@
 </script>
 
 <PageShell title={project.title} description={project.excerpt} variant="article">
-	<div class="project" class:previewed={Boolean(project.externalUrl)}>
+	<div class="project">
 		<p class="back">
 			<ActionLabel
 				edit={config.messageEdit?.('projects_backToWhatWeDo')}
@@ -69,24 +70,18 @@
 			<ShareRow title={project.title} />
 		</div>
 
-		{#if project.externalUrl}
-			<aside>
-				<PagePreview href={project.externalUrl} imageUrl={project.previewImageUrl} />
-			</aside>
-		{/if}
+		<aside>
+			<PagePreview href={project.externalUrl} imageUrl={project.previewImageUrl} />
+		</aside>
 	</div>
 </PageShell>
 
 <style>
 	.project {
 		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-columns: auto minmax(0, 2.6fr) minmax(0, 1fr);
 		gap: var(--space-5);
 		align-items: start;
-	}
-
-	.project.previewed {
-		grid-template-columns: auto minmax(0, 2.6fr) minmax(0, 1fr);
 	}
 
 	/* The way back stays beside the story for as long as it scrolls. */
@@ -127,8 +122,7 @@
 	}
 
 	@media (max-width: 900px) {
-		.project,
-		.project.previewed {
+		.project {
 			grid-template-columns: 1fr;
 		}
 

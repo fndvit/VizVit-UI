@@ -13,6 +13,12 @@ export { default as DecorShapes } from './components/ui/DecorShapes.svelte';
 export { default as FilterChips } from './components/ui/FilterChips.svelte';
 export { default as GhostButton } from './components/ui/GhostButton.svelte';
 export { default as Icon, type IconName } from './components/ui/Icon.svelte';
+export {
+	default as SocialIcon,
+	SOCIAL_NETWORKS,
+	socialName,
+	type SocialNetwork
+} from './components/ui/SocialIcon.svelte';
 export { default as IconButton } from './components/ui/IconButton.svelte';
 // The collage and the brand mosaic: décor and composition, no domain.
 export { default as ImageCollage } from './components/ui/ImageCollage.svelte';

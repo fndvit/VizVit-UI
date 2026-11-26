@@ -23,10 +23,47 @@ const current = (root: ParentNode): string[] =>
 	);
 
 describe('Nav', () => {
-	it('marks no primary link as current on the home page', () => {
+	it('opens with Home, and marks it — and only it — on the home page', () => {
 		const { container } = renderAt('https://fundaciovit.org/');
 
-		expect(current(container)).toEqual([]);
+		expect(container.querySelector('ul.links a')?.textContent?.trim()).toBe(m.nav_home());
+		expect(current(container)).toEqual([m.nav_home()]);
+	});
+
+	// The review's rule: the page a reader is on is the bold entry, with no
+	// rule under it — and it takes no more room than when it was not.
+	it('shows the current entry in bold, not underlined, at the width it had', () => {
+		const here = renderAt('https://fundaciovit.org/what-we-do');
+		const link = here.container.querySelector<HTMLAnchorElement>(
+			'ul.links a[aria-current="page"]'
+		)!;
+		const style = getComputedStyle(link);
+		expect(Number(style.fontWeight)).toBeGreaterThanOrEqual(700);
+		expect(style.textDecorationLine).toBe('none');
+		expect(parseFloat(style.borderBottomWidth) || 0).toBe(0);
+		const width = link.getBoundingClientRect().width;
+		const href = link.getAttribute('href');
+		here.unmount();
+
+		const away = renderAt('https://fundaciovit.org/');
+		const same = away.container.querySelector<HTMLAnchorElement>(`ul.links a[href="${href}"]`)!;
+		expect(Number(getComputedStyle(same).fontWeight)).toBeLessThan(700);
+		expect(same.getBoundingClientRect().width).toBeCloseTo(width, 0);
+	});
+
+	it('keeps the mark at the left and every other entry at the right', async () => {
+		const narrow = { width: window.innerWidth, height: window.innerHeight };
+		await page.viewport(1280, 800);
+		const { container } = renderAt('https://fundaciovit.org/');
+		const bar = container.querySelector('nav')!.getBoundingClientRect();
+		const logo = container.querySelector('.logo')!.getBoundingClientRect();
+		const links = container.querySelector('ul.links')!.getBoundingClientRect();
+		const last = [...container.querySelectorAll('.menu > ul')].at(-1)!.getBoundingClientRect();
+
+		expect(logo.left - bar.left).toBeLessThan(40);
+		expect(links.left).toBeGreaterThan(bar.left + bar.width / 3);
+		expect(bar.right - last.right).toBeLessThan(40);
+		await page.viewport(narrow.width, narrow.height);
 	});
 
 	it('marks the section a page belongs to', () => {
@@ -92,6 +129,16 @@ describe('Nav', () => {
 		for (const link of localeLinks) {
 			expect(new URL(link.href).search).toBe('?q=dades&page=2');
 		}
+	});
+
+	it('draws no language switcher for a host that offers one language', () => {
+		const one = render(NavConfigProbe, {
+			props: { links: SAMPLE_LINKS, url: new URL('https://fundaciovit.org/en/'), locales: ['en'] }
+		});
+
+		expect(one.container.querySelector('ul.locales')).toBeNull();
+		// The rest of the bar is untouched.
+		expect(one.container.querySelectorAll('ul.links a').length).toBe(SAMPLE_LINKS.length + 1);
 	});
 
 	it('marks the account item current on the account page', () => {

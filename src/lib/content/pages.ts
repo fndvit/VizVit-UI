@@ -54,8 +54,6 @@ export const PAGE_COPY_KEYS = {
 		'services_intro',
 		'support_heading',
 		'support_body',
-		'careers_heading',
-		'careers_intro',
 		'contact_heading',
 		'contact_intro'
 	],

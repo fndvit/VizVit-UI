@@ -110,6 +110,17 @@
 
 		<div class="menu" id="site-menu" class:open={isMenuOpen}>
 			<ul class="links">
+				<!-- Home first, as in the footer: the mark links there too, but a
+				     reader looks for the word. -->
+				<li>
+					<Link
+						href="/"
+						data-label={msg.nav_home()}
+						aria-current={isCurrent('/') ? 'page' : undefined}
+					>
+						{msg.nav_home()}
+					</Link>
+				</li>
 				{#each links as link (link.href)}
 					{@const map = list.mapFor(link)}
 					<li>
@@ -125,7 +136,11 @@
 							label={map?.label ?? link.label}
 						>
 							{#snippet control()}
-								<Link href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
+								<Link
+									href={link.href}
+									data-label={link.label}
+									aria-current={isCurrent(link.href) ? 'page' : undefined}
+								>
 									{link.label}
 								</Link>
 							{/snippet}
@@ -149,20 +164,24 @@
 				</ul>
 			{/if}
 
-			<ul class="locales" aria-label={msg.lang_switcherLabel()}>
-				{#each config.locales as locale (locale)}
-					<li>
-						<Link
-							href={currentPath + currentUrl.search}
-							{locale}
-							data-sveltekit-reload
-							aria-current={config.locale() === locale ? 'true' : undefined}
-						>
-							{locale}
-						</Link>
-					</li>
-				{/each}
-			</ul>
+			<!-- A switcher needs something to switch to: a host offering one
+			     language (its `locales`) gets none. -->
+			{#if config.locales.length > 1}
+				<ul class="locales" aria-label={msg.lang_switcherLabel()}>
+					{#each config.locales as locale (locale)}
+						<li>
+							<Link
+								href={currentPath + currentUrl.search}
+								{locale}
+								data-sveltekit-reload
+								aria-current={config.locale() === locale ? 'true' : undefined}
+							>
+								{locale}
+							</Link>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 		</div>
 	</nav>
 </header>
@@ -193,11 +212,12 @@
 		text-decoration: none;
 	}
 
+	/* The mark at the left edge, everything else at the right. */
 	.menu {
 		display: flex;
 		flex: 1;
 		align-items: center;
-		justify-content: space-between;
+		justify-content: flex-end;
 		gap: var(--space-4);
 	}
 
@@ -209,12 +229,26 @@
 		padding: 0;
 	}
 
+	/* The current page is the bold one — no rule under it. A link holds the
+	   width of its bold form at all times (the hidden copy of its label), so
+	   moving between pages never nudges its neighbours. */
 	.links :global(a) {
+		display: inline-flex;
+		flex-direction: column;
 		text-decoration: none;
 		color: var(--color-ink-secondary);
 		padding: var(--space-1) 0;
-		border-bottom: 2px solid transparent;
 		transition: color var(--transition-fast);
+	}
+
+	.links :global(a[data-label])::after {
+		content: attr(data-label);
+		height: 0;
+		overflow: hidden;
+		visibility: hidden;
+		font-weight: 700;
+		user-select: none;
+		pointer-events: none;
 	}
 
 	.links :global(a:hover) {
@@ -223,11 +257,7 @@
 
 	.links :global(a[aria-current='page']) {
 		color: var(--color-ink);
-		border-bottom-color: var(--color-brand);
-	}
-
-	.account {
-		margin-left: auto;
+		font-weight: 700;
 	}
 
 	.account :global(a) {
@@ -235,7 +265,6 @@
 		color: var(--color-ink-secondary);
 		font-weight: 600;
 		padding: var(--space-1) 0;
-		border-bottom: 2px solid transparent;
 		transition: color var(--transition-fast);
 	}
 
@@ -245,7 +274,7 @@
 
 	.account :global(a[aria-current='page']) {
 		color: var(--color-ink);
-		border-bottom-color: var(--color-brand);
+		font-weight: 700;
 	}
 
 	.locales :global(a) {
