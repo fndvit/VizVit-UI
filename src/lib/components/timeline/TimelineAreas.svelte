@@ -9,7 +9,6 @@
 	import { areaRows } from './rail-flow.js';
 	import { watchScroll } from '../../utils/scroll-progress.js';
 	import ShapeMarker from '../ui/ShapeMarker.svelte';
-	import type { ShapeMarkerName } from '../ui/tile-shapes.js';
 	import TileMosaic from '../ui/TileMosaic.svelte';
 	import TimelineArea, { type TimelineAreaEditMap } from './TimelineArea.svelte';
 	import AddSlot from '../../edit/chrome/AddSlot.svelte';
@@ -120,9 +119,6 @@
 	let jumpTo: ((index: number) => void) | null = null;
 
 	const rows = $derived(areaRows(areas.length, active));
-
-	/** The tile the rail's line starts from. */
-	const RAIL_START: ShapeMarkerName = 'square-navy';
 
 	$effect(() => {
 		if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -285,14 +281,16 @@
 >
 	<div class="frame" bind:this={frame}>
 		<!-- The decor rides with the screen: two clusters at the right edge,
-		     top and bottom, behind whatever is open. -->
+		     behind whatever is open — the design's: two tiles over three at
+		     the top, a pair lower down. -->
 		<div class="decor" aria-hidden="true">
 			<div class="screen">
 				<div class="corner top">
-					<TileMosaic cols={2} rows={2} seed={31} density={1} />
+					<div class="tiles two"><TileMosaic cols={2} rows={1} seed={31} density={1} /></div>
+					<div class="tiles three"><TileMosaic cols={3} rows={1} seed={47} density={1} /></div>
 				</div>
 				<div class="corner bottom">
-					<TileMosaic cols={2} rows={2} seed={47} density={1} />
+					<div class="tiles two"><TileMosaic cols={2} rows={1} seed={12} density={1} /></div>
 				</div>
 			</div>
 		</div>
@@ -300,11 +298,6 @@
 		     name at its row. Off the stage the areas wear their own nodes and
 		     this list is not drawn. -->
 		<div class="rail-column">
-			<!-- Where the line begins: a tile of its own at the rail's head. It
-			     belongs to the frame, so it stays put while the frame is pinned
-			     under the nav — the line never runs up into the header with
-			     nothing at its start. -->
-			<span class="start" aria-hidden="true"><ShapeMarker marker={RAIL_START} /></span>
 			<ol class="rail">
 				{#each areas as area, index (area.id)}
 					{@const at = rows[index]}
@@ -360,26 +353,28 @@
 <style>
 	.areas {
 		/* The side of a decor cluster; the full-timeline link keeps clear of it. */
-		--vit-corner: 10.5rem;
+		/* One décor tile's side: the design's 103 of 1440, smaller with the
+		   window so a cluster never reaches the pictures. */
+		--vit-corner-tile: clamp(4rem, 7.15vw, 6.4375rem);
+		--vit-corner: calc(2 * var(--vit-corner-tile));
 		/* The rail: a node's side, and the gutter from the line's column to
 		   where every name and heading starts. `TimelineArea` spells the same
 		   two for its own node. */
-		--vit-area-node: 1.75rem;
-		--vit-area-gutter: 4.75rem;
-		/* The tile the line starts from: its side, and how far under the
-		   frame's top edge (the nav's foot, while pinned) it stands. */
-		--vit-area-start: 0.875rem;
-		--vit-area-start-top: 0.5rem;
+		--vit-area-node: 2.4375rem;
+		--vit-area-gutter: 6.6875rem;
+		/* The line's weight. Every node stands BESIDE the line, its edge on
+		   the line's — the design never sets a shape over it. */
+		--vit-area-line: 2px;
 		/* On the stage: the first row, the room between two closed rows, and
 		   the foot the rows to come stand up from. */
-		--vit-area-top: var(--vit-rail-top);
-		--vit-area-step: 4rem;
-		--vit-area-foot: var(--vit-rail-bottom);
+		--vit-area-top: 3.75rem;
+		--vit-area-step: clamp(3.5rem, 10.75vh, 6rem);
+		--vit-area-foot: clamp(5.5rem, 17.5vh, 9.75rem);
 		/* The rail row an area's heading stands on; each area sets its own (its index). */
 		--vit-area-row: 0;
 		/* The open name's size, and the closed one's. */
-		--vit-area-open: var(--text-2xl);
-		--vit-area-closed: var(--text-base);
+		--vit-area-open: var(--vit-type-h1);
+		--vit-area-closed: var(--vit-type-lead);
 		/* How far below its open place an area still to come waits: from its
 		   row at the foot up to its row under the ones before it. The same
 		   for every one of them — its two ranks always add up to the last. */
@@ -400,7 +395,7 @@
 		grid-template-columns: var(--vit-area-gutter) 1fr;
 		/* In the site's own column: the rail stands a little inside its left
 		   edge, the décor reaches the window's right. */
-		padding-inline: max(var(--space-4), calc((100% - var(--content-max)) / 2 + var(--space-6))) 0;
+		padding-inline: max(var(--space-4), calc((100% - var(--content-max)) / 2 + 8.8125rem)) 0;
 	}
 
 	/* The rail's column: the line, from the splash above to the foot. */
@@ -412,30 +407,13 @@
 	.rail-column::before {
 		content: '';
 		position: absolute;
-		/* From the middle of the start tile down. */
-		top: calc(var(--vit-area-start-top) + var(--vit-area-start) / 2);
+		/* From the frame's top — the splash's foot, or the nav's while the
+		   frame is pinned — to its foot, as the design runs it. */
+		top: 0;
 		bottom: 0;
-		left: calc(var(--vit-area-node) / 2 - 0.5px);
-		width: 1px;
+		left: 0;
+		width: var(--vit-area-line);
 		background: var(--color-navy);
-	}
-
-	/* The line's first tile: small, centred on the line, clear of the first
-	   area's node below it. */
-	.start {
-		position: absolute;
-		top: var(--vit-area-start-top);
-		left: calc((var(--vit-area-node) - var(--vit-area-start)) / 2);
-		z-index: 1;
-		width: var(--vit-area-start);
-		height: var(--vit-area-start);
-		--vit-marker-size: var(--vit-area-start);
-	}
-
-	.start :global(svg) {
-		display: block;
-		width: 100%;
-		height: 100%;
 	}
 
 	/* Off the stage the areas wear their own nodes. */
@@ -461,7 +439,8 @@
 		margin: 0 0 var(--space-5);
 		padding-inline-end: calc(var(--vit-corner) + var(--space-4));
 		text-align: right;
-		font-size: var(--text-sm);
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
 	}
 
 	/* The two clusters hang from a sticky screen inside a layer the size of
@@ -485,16 +464,30 @@
 	.corner {
 		position: absolute;
 		right: 0;
-		width: var(--vit-corner);
-		height: var(--vit-corner);
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+	}
+
+	.tiles {
+		height: var(--vit-corner-tile);
+	}
+
+	.tiles.two {
+		width: calc(2 * var(--vit-corner-tile));
+	}
+
+	.tiles.three {
+		width: calc(3 * var(--vit-corner-tile));
 	}
 
 	.corner.top {
-		top: 4rem;
+		top: 4.4375rem;
 	}
 
 	.corner.bottom {
-		top: calc(var(--device-h) - 14.5rem);
+		top: calc(var(--device-h) - var(--vit-splash-offset) - 14rem);
+		top: calc(100dvh - var(--vit-splash-offset) - 14rem);
 	}
 
 	/* THE STAGE: the region is the track — the screen the frame fills, plus
@@ -503,6 +496,17 @@
 	   `dvh` is the screen's REAL height where `100vh` can run past the
 	   bottom edge; the token stays as the fallback. */
 	.stage {
+		/* The widest the open area's collage may be and still stand clear of
+		   the names waiting below: the screen less the rows around it (the
+		   open one's, the closed ones between, the foot) and the text above
+		   the pictures, at the collage's own proportion (836 × 416). */
+		--vit-area-collage-fit: calc(
+			(
+					100dvh - var(--vit-splash-offset) - var(--vit-area-top) - (var(--n) - 2) *
+						var(--vit-area-step) - var(--vit-area-foot) - 9.5rem
+				) *
+				836 / 416
+		);
 		--track-screens: calc(1 + (var(--n) - 1) * var(--area-step, 1));
 		height: calc(var(--track-screens) * (var(--device-h) - var(--vit-splash-offset)));
 		height: calc(var(--track-screens) * (100dvh - var(--vit-splash-offset)));
@@ -528,7 +532,8 @@
 	   counts up from the foot. Moving between two steps is `top` changing. */
 	.rail li {
 		position: absolute;
-		left: 0;
+		/* Beside the line: the node's edge on the line's, never over it. */
+		left: var(--vit-area-line);
 		top: calc(var(--vit-area-top) + var(--row) * var(--vit-area-step));
 		transform: translateY(-50%);
 		transition: top var(--vit-slide-ms) var(--vit-area-ease);
@@ -544,7 +549,9 @@
 		position: absolute;
 		top: 50%;
 		left: calc(var(--vit-area-node) / 2);
-		width: calc(var(--vit-area-gutter) - var(--vit-area-node) / 2 - var(--space-2));
+		width: calc(
+			var(--vit-area-gutter) - var(--vit-area-line) - var(--vit-area-node) / 2 - 0.8125rem
+		);
 		height: 1px;
 		background: var(--color-navy);
 	}
@@ -553,7 +560,7 @@
 		position: relative;
 		display: flex;
 		align-items: center;
-		gap: calc(var(--vit-area-gutter) - var(--vit-area-node));
+		gap: calc(var(--vit-area-gutter) - var(--vit-area-line) - var(--vit-area-node));
 		color: var(--color-navy);
 		text-decoration: none;
 	}
@@ -576,7 +583,7 @@
 	   place as its row changes. */
 	.label {
 		font-size: var(--vit-area-closed);
-		font-weight: 300;
+		font-weight: var(--vit-weight-thin);
 		letter-spacing: -0.01em;
 		line-height: var(--leading-tight);
 		white-space: nowrap;
@@ -646,8 +653,8 @@
 
 	.stage .see-all {
 		position: absolute;
-		right: calc(var(--vit-corner) + var(--space-4));
-		bottom: var(--space-4);
+		right: calc(3 * var(--vit-corner-tile) + 0.8125rem);
+		bottom: 3rem;
 		margin: 0;
 		padding: 0;
 	}
@@ -656,6 +663,7 @@
 		.areas {
 			--vit-area-node: 1.25rem;
 			--vit-area-gutter: 2.75rem;
+			--vit-area-line: 1px;
 		}
 
 		.frame {

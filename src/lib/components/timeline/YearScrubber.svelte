@@ -154,7 +154,7 @@
 	ol {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: 0.5rem;
 		align-items: flex-end;
 	}
 
@@ -162,13 +162,15 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-end;
-		gap: var(--space-1);
+		gap: 0.375rem;
 	}
 
 	.year-link {
-		font-size: var(--text-sm);
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-light);
+		line-height: 1.125;
 		font-variant-numeric: tabular-nums;
-		color: var(--color-ink-secondary);
+		color: var(--color-ink);
 		text-decoration: none;
 	}
 
@@ -191,7 +193,7 @@
 
 	/* The space a month or more with nothing leaves between two runs. */
 	.run-start {
-		margin-top: 0.7rem;
+		margin-top: 1.0625rem;
 	}
 
 	/* The link is the target — wider and taller than the dot it shows, and
@@ -201,12 +203,13 @@
 		align-items: center;
 		justify-content: flex-end;
 		width: 1.75rem;
-		height: 0.7rem;
+		/* The design's step: a 7px dot every 17px. */
+		height: 1.0625rem;
 	}
 
 	.dot span {
-		width: 6px;
-		height: 6px;
+		width: 7px;
+		height: 7px;
 		border-radius: 50%;
 		background: var(--color-axis);
 		transition:

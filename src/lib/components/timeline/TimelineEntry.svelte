@@ -214,7 +214,9 @@
 			<EditPanel rows={panelRows} />
 		{/snippet}
 		<p class="meta">
-			{#if kind}<span class="visually-hidden">{milestoneKindLabel(kind, msg)}:</span>{/if}
+			{#if kind}<span class="kind" class:visually-hidden={expanded}
+					>{milestoneKindLabel(kind, msg)}<span class="visually-hidden">:</span></span
+				>{/if}
 			<time datetime={milestone.occurredOn}>{date}</time>{#if showsLocation}<span
 					class="sep"
 					aria-hidden="true">&nbsp;·&nbsp;</span
@@ -244,7 +246,11 @@
 			</Editable>
 		{/if}
 		{#if expanded && (reveals || pictures.length > 0)}
-			<div class="stage" class:with-pictures={pictures.length > 0}>
+			<div
+				class="stage"
+				class:with-pictures={pictures.length > 0}
+				class:few={pictures.length > 0 && pictures.length < 3}
+			>
 				{#if reveals}
 					<div class="reveal">
 						<div class="reveal-inner">
@@ -318,13 +324,14 @@
 		gap: var(--space-1);
 		/* The block an expanded entry with pictures reserves: the collage
 		   alone at rest, the text and a smaller collage when asked. */
-		--entry-stage: 23rem;
+		--entry-stage: 25rem;
 		/* The room left between the title and the hairline that points at it. */
-		--entry-tick-gap: 0.375rem;
-		/* The node's side, and half the gutter `TimelineRail` leaves for the
-		   rail (3rem of its 6rem; 1.25rem of its 2.5rem inset when narrow). */
-		--entry-node: 1.75rem;
-		--entry-reach: 3rem;
+		--entry-tick-gap: 0.4375rem;
+		/* The node's side (the design's 39px tile), and how far the rail's
+		   line is from the entry's inner edge: half the gutter `TimelineRail`
+		   leaves for it (6rem of its 12rem). */
+		--entry-node: 2.4375rem;
+		--entry-reach: 6rem;
 		--entry-ease: cubic-bezier(0.3, 0.8, 0.3, 1);
 		/* Clear of the fixed nav when a scrubber dot brings the reader here. */
 		scroll-margin-block: calc(var(--vit-splash-offset) + var(--space-5));
@@ -337,8 +344,10 @@
 
 	.meta {
 		margin: 0;
-		font-size: var(--text-sm);
-		color: var(--color-ink-secondary);
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-light);
+		line-height: 1.2;
+		color: var(--color-ink);
 	}
 
 	/* The title, the hairline that ties it to its node, and the node — all
@@ -352,14 +361,15 @@
 
 	h3 {
 		margin: 0;
-		font-size: var(--text-lg);
-		font-weight: 700;
+		font-size: var(--vit-type-body);
+		font-weight: var(--vit-weight-medium);
 		line-height: 1.2;
 		color: var(--entry-color);
 	}
 
-	/* The node sits ON the rail, above the rail's line and its own
-	   connector: the lines pass behind it and stop at its edge. */
+	/* The node stands BESIDE the rail, never on it: a tile with one edge
+	   against the line, on the entry's own side — the line stays whole and
+	   the tile hangs off it, as the design draws it. */
 	.node {
 		position: absolute;
 		top: 50%;
@@ -371,32 +381,36 @@
 
 	.left .node {
 		right: calc(-1 * var(--entry-reach));
-		transform: translate(50%, -50%);
+		transform: translateY(-50%);
 	}
 
 	.right .node {
 		left: calc(-1 * var(--entry-reach));
-		transform: translate(-50%, -50%);
+		transform: translateY(-50%);
 	}
 
-	/* From the node's near edge — never under it — to just short of the
-	   title: the same short hairline on both sides, lying in the rail's
-	   gutter, so it always ends right at the text it points at. */
+	/* From the node's far edge to just short of the title, so the hairline
+	   always ends right at the text it points at — however long the title
+	   is: on the left it runs from the end of the title all the way to the
+	   node; on the right it is the short stretch of the gutter. */
 	.connector {
-		position: absolute;
-		top: 50%;
 		z-index: 1;
-		width: calc(var(--entry-reach) - var(--entry-node) / 2 - var(--entry-tick-gap));
 		height: 1px;
 		background: var(--color-navy);
 	}
 
 	.left .connector {
-		right: calc(-1 * var(--entry-reach) + var(--entry-node) / 2);
+		flex: 1 1 0;
+		min-width: var(--space-2);
+		margin-left: calc(var(--entry-tick-gap) - var(--space-2));
+		margin-right: calc(-1 * (var(--entry-reach) - var(--entry-node)));
 	}
 
 	.right .connector {
-		left: calc(-1 * var(--entry-reach) + var(--entry-node) / 2);
+		position: absolute;
+		top: 50%;
+		left: calc(-1 * var(--entry-reach) + var(--entry-node));
+		width: calc(var(--entry-reach) - var(--entry-node) - var(--entry-tick-gap));
 	}
 
 	/* The reserved block. With pictures its height is fixed and the two
@@ -408,6 +422,11 @@
 
 	.stage.with-pictures {
 		height: var(--entry-stage);
+	}
+
+	/* One or two prints stand smaller than a full collage, as drawn. */
+	.stage.few {
+		--entry-stage: 16.5rem;
 	}
 
 	/* The text: a grid row that grows from nothing to its content — an
@@ -454,28 +473,46 @@
 
 	.body {
 		margin: 0;
-		font-size: var(--text-sm);
-		max-width: 34rem;
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-light);
+		line-height: 1.2;
+		max-width: 25rem;
 	}
 
-	/* THE SHORT FORMAT: one line an entry — the date and place, the title,
-	   the text — every one starting from the same left edge, the rail to
-	   their left. The date keeps a column of its own so the titles line up
-	   under each other; the text takes what is left and is cut where the
-	   line ends. */
+	/* THE SHORT FORMAT: one line an entry, read as one sentence — the kind
+	   in its colour, the date and place, the title, then the text — every
+	   one starting from the same left edge, the rail and its tile to their
+	   left. The text takes what is left of the line and is cut where it
+	   ends. */
 	.entry.short {
-		--entry-node: 1.25rem;
-		--entry-reach: 2.25rem;
+		/* From the rail's line to the text: the tile, its hairline, a gap. */
+		--entry-reach: 5.875rem;
+		--entry-tick-gap: 0.6875rem;
 		flex-direction: row;
 		align-items: baseline;
-		gap: var(--space-3);
+		gap: 0.3em;
+		/* A row as tall as its tile, so two tiles never touch. */
+		min-height: var(--entry-node);
+		padding-block: calc((var(--entry-node) - 1.2 * var(--vit-type-caption)) / 2);
+		box-sizing: border-box;
+		font-size: var(--vit-type-caption);
 	}
 
 	.short .meta {
-		flex: 0 0 11rem;
-		overflow: hidden;
+		flex: 0 0 auto;
+		font-weight: var(--vit-weight-bold);
 		white-space: nowrap;
-		text-overflow: ellipsis;
+	}
+
+	.short .kind {
+		margin-right: 0.3em;
+		font-weight: var(--vit-weight-medium);
+		color: var(--entry-color);
+	}
+
+	/* The date (and place) and the title read as one run: «date · title». */
+	.short .meta::after {
+		content: ' ·';
 	}
 
 	/* Not the node's frame here: the node and its hairline hang off the
@@ -490,7 +527,9 @@
 	.short h3 {
 		min-width: 0;
 		overflow: hidden;
-		font-size: var(--text-base);
+		font-size: inherit;
+		font-weight: var(--vit-weight-bold);
+		color: var(--color-ink);
 		white-space: nowrap;
 		text-overflow: ellipsis;
 	}
@@ -498,12 +537,18 @@
 	.short .node {
 		left: calc(-1 * var(--entry-reach));
 		right: auto;
-		transform: translate(-50%, -50%);
+		transform: translateY(-50%);
 	}
 
 	.short .connector {
-		left: calc(-1 * var(--entry-reach) + var(--entry-node) / 2);
+		position: absolute;
+		top: 50%;
+		left: calc(-1 * var(--entry-reach) + var(--entry-node));
 		right: auto;
+		flex: none;
+		width: calc(var(--entry-reach) - var(--entry-node) - var(--entry-tick-gap));
+		min-width: 0;
+		margin: 0;
 	}
 
 	.brief {
@@ -513,7 +558,7 @@
 		overflow: hidden;
 		white-space: nowrap;
 		text-overflow: ellipsis;
-		color: var(--color-ink-secondary);
+		color: var(--color-ink);
 	}
 
 	/* Editing: the text is being written, so all of it shows. */
@@ -525,25 +570,6 @@
 		flex-basis: 100%;
 		overflow: visible;
 		white-space: normal;
-	}
-
-	/* THE EXPANDED FORMAT, on the rail's left: everything is set against
-	   the rail — the date, the title and the text end at it, the collage
-	   fills the column — so the title stands a hairline away from its node
-	   exactly as one on the right does. */
-	@media (min-width: 721px) {
-		.entry.expanded.left {
-			text-align: right;
-		}
-
-		.expanded.left .title-row,
-		.expanded.left .links {
-			justify-content: flex-end;
-		}
-
-		.expanded.left .body {
-			margin-left: auto;
-		}
 	}
 
 	/* What is left of the stage: the collage fills it and follows it. It
@@ -653,33 +679,32 @@
 	}
 
 	/* One column: the rail runs down the left edge and every entry hangs
-	   off it, whichever side it would stand on. */
+	   off it, its tile beside the line, whichever side it would stand on. */
 	@media (max-width: 720px) {
-		.entry {
-			--entry-reach: 1.25rem;
+		.entry,
+		.entry.short {
+			--entry-node: 1.5rem;
+			--entry-reach: 2.25rem;
 		}
 
 		.left .node,
-		.right .node {
+		.right .node,
+		.short .node {
 			left: calc(-1 * var(--entry-reach));
 			right: auto;
-			transform: translate(-50%, -50%);
+			transform: translateY(-50%);
 		}
 
-		.connector {
+		.connector,
+		.short .connector {
 			display: none;
 		}
 
 		/* No room for one line: the date and the title share the first, the
 		   text — still one line, still cut — takes the second. */
 		.entry.short {
-			--entry-reach: 1.25rem;
 			flex-wrap: wrap;
 			row-gap: 0;
-		}
-
-		.short .meta {
-			flex: 0 0 auto;
 		}
 
 		.short .title-row {

@@ -158,7 +158,7 @@
 			<!-- An area without pictures keeps the collage's place, in grey: what
 			     is missing shows as missing. -->
 			<div class="collage">
-				<ImageCollage images={area.images} placeholder />
+				<ImageCollage images={area.images} placeholder composition="staggered" />
 			</div>
 		</div>
 	</EditFrame>
@@ -170,8 +170,9 @@
 	   two measures below are that component's too, spelled here because this
 	   one reads them for its own node. */
 	.area {
-		--vit-area-node: 1.75rem;
-		--vit-area-gutter: 4.75rem;
+		--vit-area-node: 2.4375rem;
+		--vit-area-gutter: 6.6875rem;
+		--vit-area-line: 2px;
 
 		padding-block: var(--space-4);
 		box-sizing: border-box;
@@ -179,16 +180,20 @@
 		scroll-margin-top: var(--vit-splash-offset);
 	}
 
-	/* One column: the text, then the collage beneath it, at the design's
-	   measure — the right of the screen is the decor's. */
+	/* One column: the text, then the collage beneath it. The layout is the
+	   collage's measure (`cqw`), so its pictures keep the design's sizes
+	   however wide the column runs. */
 	.layout {
-		max-width: 62%;
+		container-type: inline-size;
 	}
 
+	/* The text is as wide as the collage's large picture: the small ones
+	   rise beside it, never under it. */
 	.text {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: 0.375rem;
+		max-width: 24rem;
 		color: var(--color-navy);
 	}
 
@@ -196,12 +201,13 @@
 		position: relative;
 	}
 
-	/* The area's own node: on the rail's line, in the gutter, level with the
+	/* The area's own node: BESIDE the rail's line — its edge on the line's,
+	   never over it, as the design draws every one — level with the
 	   heading's middle and ticked to it. The tick lies under the tile. */
 	.node {
 		position: absolute;
 		top: 50%;
-		left: calc(-1 * var(--vit-area-gutter));
+		left: calc(-1 * var(--vit-area-gutter) + var(--vit-area-line));
 		width: var(--vit-area-node);
 		height: var(--vit-area-node);
 		transform: translateY(-50%);
@@ -214,7 +220,9 @@
 		top: 50%;
 		left: 50%;
 		z-index: -1;
-		width: calc(var(--vit-area-gutter) - var(--vit-area-node) / 2 - var(--space-2));
+		width: calc(
+			var(--vit-area-gutter) - var(--vit-area-line) - var(--vit-area-node) / 2 - 0.8125rem
+		);
 		height: 1px;
 		background: var(--color-navy);
 	}
@@ -226,21 +234,20 @@
 		height: 100%;
 	}
 
-	/* The design's open area: its name large and light. */
+	/* The design's open area: its name at the section title's size, thin. */
 	h3 {
 		margin: 0;
-		font-size: var(--text-2xl);
-		font-weight: 300;
+		font-size: var(--vit-type-h1);
+		font-weight: var(--vit-weight-thin);
 		letter-spacing: -0.01em;
 		line-height: var(--leading-tight);
 	}
 
 	.body {
 		margin: 0;
-		max-width: 32ch;
-		font-size: var(--text-base);
-		font-weight: 300;
-		line-height: 1.3;
+		font-size: var(--vit-type-lead);
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.2;
 	}
 
 	.body :global(strong) {
@@ -250,23 +257,52 @@
 	/* «To our **lab timeline** ————→»: the wording carries the bold, and a
 	   long rule with a head runs on from it. */
 	.more {
-		margin: 0;
-		font-size: var(--text-sm);
-		font-weight: 300;
+		margin: 0.25rem 0 0;
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.2;
 	}
 
+	/* The collage at the design's width (836 of its pixels), narrower where
+	   the column or — on the stage, `--vit-area-collage-fit` — the screen
+	   is. Its first 29/836 is the small pictures' rise: tucked up beside
+	   the link above, so the large picture starts just under the text. */
 	.collage {
-		margin-top: var(--space-3);
+		--vit-area-collage: min(52.25rem, 100cqw, var(--vit-area-collage-fit, 100cqw));
+
+		width: var(--vit-area-collage);
+		margin-top: calc(0.625rem - var(--vit-area-collage) * 29 / 836);
+	}
+
+	/* The small pictures rise beside the link: the link stays on top of the
+	   row they share. */
+	.text {
+		position: relative;
+		z-index: 1;
 	}
 
 	@media (max-width: 900px) {
 		.area {
 			--vit-area-node: 1.25rem;
 			--vit-area-gutter: 2.75rem;
+			--vit-area-line: 1px;
 		}
 
-		.layout {
+		.text {
 			max-width: none;
+		}
+
+		h3 {
+			font-size: var(--text-2xl);
+		}
+
+		.body {
+			font-size: var(--text-base);
+		}
+
+		/* No room beside the link here: the collage starts under it. */
+		.collage {
+			margin-top: var(--space-3);
 		}
 	}
 </style>

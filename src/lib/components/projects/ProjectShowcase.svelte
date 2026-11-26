@@ -77,46 +77,53 @@
 </article>
 
 <style>
+	/* The design's measures at 1440: the words in a 280 column, the picture
+	   880 wide beside it, 20 between — and the words start a little under
+	   the picture's top edge. */
 	.showcase {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-		gap: var(--space-5);
+		grid-template-columns: minmax(0, 280fr) minmax(0, 880fr);
+		gap: 1.25rem;
 		align-items: start;
 	}
 
 	.text {
 		min-width: 0;
-		font-weight: 300;
+		padding-block-start: 1.75rem;
+		color: var(--color-navy);
 	}
 
 	/* The band's heading, drawn as the kicker whatever element the host gave it. */
 	.kicker :global(*) {
 		margin: 0 0 var(--space-3);
-		font-size: var(--text-sm);
-		font-weight: 400;
-		line-height: 1.3;
+		font-size: var(--vit-type-body);
+		font-weight: var(--vit-weight-light);
+		line-height: 1.2;
 		color: var(--color-navy);
 	}
 
 	h3 {
 		margin: 0 0 var(--space-3);
-		font-size: var(--text-2xl);
-		font-weight: 300;
-		line-height: 1.15;
+		font-size: var(--vit-type-display);
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.2;
 		color: var(--color-navy);
 	}
 
 	.partner {
-		margin: 0 0 var(--space-4);
-		font-size: var(--text-sm);
-		font-weight: 700;
-		color: var(--color-navy);
+		margin: 0 0 2.5rem;
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-medium);
+		line-height: 1.2;
 	}
 
+	/* A blank line in the excerpt is a new paragraph, as the design sets two. */
 	.excerpt {
-		margin: 0 0 var(--space-3);
-		font-size: var(--text-sm);
-		color: var(--color-ink-secondary);
+		margin: 0 0 var(--space-4);
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.2;
+		white-space: pre-line;
 	}
 
 	.more {
@@ -133,6 +140,14 @@
 		.showcase {
 			grid-template-columns: minmax(0, 1fr);
 			gap: var(--space-3);
+		}
+
+		.text {
+			padding-block-start: 0;
+		}
+
+		h3 {
+			font-size: var(--vit-type-h1);
 		}
 	}
 </style>

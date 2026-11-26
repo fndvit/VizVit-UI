@@ -169,11 +169,13 @@
 		gap: var(--space-4);
 	}
 
+	/* The design's measures, taken on its 1440px frame (a 1180px column).
+	   Titles are the page-title step of the scale. */
 	.display {
 		margin: 0 0 var(--space-3);
-		font-size: var(--text-2xl);
-		font-weight: 300;
-		line-height: 1.15;
+		font-size: var(--vit-type-display);
+		font-weight: var(--vit-weight-xthin);
+		line-height: 1.2;
 		color: var(--color-navy);
 	}
 
@@ -181,17 +183,65 @@
 	   text to the eye, as drawn. */
 	.lead {
 		margin: 0;
-		font-size: var(--text-sm);
-		font-weight: 400;
-		line-height: var(--leading-body);
-		color: var(--color-ink);
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.2;
+		color: var(--color-navy);
 	}
 
-	/* The intros read as a column under their heading, not the full measure. */
+	/* Every text of the page is the small body size, Thin, on the face's own
+	   line, under a Medium title. Spelled against the pieces this page
+	   composes, whose own sizes are another page's. */
+	.inner :global(.intro),
+	.inner :global(.feature .body),
+	.inner :global(.areas .body) {
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.2;
+		color: var(--color-navy);
+	}
+
+	.inner :global(.feature .title),
+	.inner :global(.areas h3) {
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-medium);
+		line-height: 1.2;
+	}
+
+	.inner :global(.feature .body),
+	.inner :global(.areas .body) {
+		margin-top: 0.625rem;
+	}
+
+	.inner :global(.arrow-link) {
+		font-size: var(--vit-type-caption);
+	}
+
+	/* A point's and an area's tile: 39px, 19px from its text. */
+	.inner {
+		--vit-marker-size: 2.4375rem;
+	}
+
+	.inner :global(.with-marker),
+	.inner :global(.areas .area) {
+		gap: 1.1875rem;
+	}
+
+	.areas :global(ul.areas) {
+		gap: var(--space-4) var(--space-3);
+	}
+
+	/* The intros read as a 562px column under their heading. */
 	.mission header,
 	.reports header,
 	.statutes > :global(:not(.actions)) {
-		max-width: 34rem;
+		max-width: 35rem;
+	}
+
+	.mission header :global(.intro),
+	.reports header :global(.intro),
+	.statutes :global(.intro) {
+		max-width: none;
 	}
 
 	.statutes,
@@ -199,20 +249,58 @@
 		gap: var(--space-3);
 	}
 
+	.statutes .display,
+	.reports .display {
+		margin-bottom: 0;
+	}
+
 	/* Each band's links close it, set to the right as drawn. */
 	.actions {
 		display: flex;
 		justify-content: flex-end;
-		max-width: 34rem;
+		max-width: 33.5rem;
 	}
 
 	.reports .actions {
 		max-width: none;
+		margin-top: var(--space-5);
+		padding-right: 3.4rem;
+	}
+
+	@media (min-width: 901px) {
+		.inner {
+			padding-top: 4.625rem;
+		}
+
+		/* The bands' own distances: the décor has the room between them. */
+		.areas {
+			margin-top: 2.4rem;
+		}
+
+		.statutes {
+			margin-top: 11.75rem;
+		}
+
+		.reports {
+			margin-top: 7rem;
+		}
+
+		.reports header {
+			margin-bottom: 2rem;
+		}
 	}
 
 	@media (max-width: 900px) {
+		.display {
+			font-size: var(--vit-type-h1);
+		}
+
 		.actions {
 			justify-content: flex-start;
+		}
+
+		.reports .actions {
+			padding-right: 0;
 		}
 	}
 </style>

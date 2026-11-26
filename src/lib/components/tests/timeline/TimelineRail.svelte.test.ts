@@ -364,7 +364,7 @@ describe('TimelineEntry, expanded', () => {
 		}
 	});
 
-	it("puts the node above the rail and its connector, the connector ending at the node's edge on its middle", async () => {
+	it("hangs the node beside the rail, above its connector, the connector ending at the node's edge on its middle", async () => {
 		const { container } = await mount();
 		for (const id of [11, 12]) {
 			const one = entry(container, id);
@@ -394,12 +394,13 @@ describe('TimelineEntry, expanded', () => {
 				: title.left - line.right;
 			expect(reach).toBeGreaterThan(0);
 			expect(reach).toBeLessThan(10);
-			// The node is centred on the rail.
+			// The node hangs BESIDE the rail, never on it: one edge against the
+			// line, the whole tile on the entry's own side.
 			const rail = container.querySelector('.rail')?.getBoundingClientRect();
 			if (!rail) throw new Error('no rail');
-			expect(
-				Math.abs(nodeBox.left + nodeBox.width / 2 - (rail.left + rail.width / 2))
-			).toBeLessThan(1.5);
+			const railLine = rail.left + rail.width / 2;
+			const edge = one.classList.contains('left') ? nodeBox.right : nodeBox.left;
+			expect(Math.abs(edge - railLine)).toBeLessThan(1.5);
 		}
 	});
 

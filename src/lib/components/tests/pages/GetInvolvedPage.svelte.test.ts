@@ -47,6 +47,19 @@ describe('GetInvolvedPage, read-only', () => {
 		expect(page.querySelector('[data-preset="get-involved"]')).not.toBeNull();
 	});
 
+	it('sets two photos as the pair the design draws, and any other number as a collage', () => {
+		const pair = host(mountPage(GetInvolvedPage, { props }).container);
+		expect(pair.querySelectorAll('.gallery.pair .photo img')).toHaveLength(2);
+
+		const three = host(
+			mountPage(GetInvolvedPage, {
+				props: { ...props, media: { gallery: sampleAreas[0].images.slice(0, 3) } }
+			}).container
+		);
+		expect(three.querySelector('.gallery.pair')).toBeNull();
+		expect(three.querySelectorAll('.gallery img')).toHaveLength(3);
+	});
+
 	it('has no careers band, and drops the gallery without a picture', () => {
 		const { container } = mountPage(GetInvolvedPage, {
 			props: { ...props, media: { gallery: [] } }

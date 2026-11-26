@@ -187,6 +187,14 @@
 			z-index: var(--vit-team-figure-z, 0);
 		}
 
+		/* A portrait's tile is the design's 182px on its 1180px column — wider
+		   than a figure's art — and its head rises above the tile, so the
+		   canvas keeps that much more room at its foot. */
+		.portraits .canvas {
+			--vit-team-figure-base: 15.4cqi;
+			margin-bottom: 6cqi;
+		}
+
 		/* The one being read, or moved, above every layer. */
 		.canvas > :global(.vit-team-figure:hover),
 		.canvas > :global(.vit-team-figure:focus-within) {

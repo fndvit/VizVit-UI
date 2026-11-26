@@ -123,43 +123,55 @@
 	.collage {
 		/* The gutter a sideways name stands in, either side of every picture;
 		   the picture's side; and the stagger's one unit. */
-		--theme-gutter: 1.75rem;
-		--theme-side: min(17rem, 100% - 2 * var(--theme-gutter));
-		--theme-shift: 1.5rem;
+		/* The design's measures (of 1440): pictures 280 square, 300 from one
+		   column's to the next, a name 24 high in a gutter of 27. Narrower
+		   than three columns, the picture gives. */
+		--theme-gutter: 1.6875rem;
+		--theme-side: min(17.5rem, (100cqw - 4.125rem) / 3 - 1.25rem);
 
+		/* Its own width is the pictures' measure (`cqw`). */
+		container-type: inline-size;
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		column-gap: var(--space-4);
-		row-gap: var(--space-5);
+		grid-template-columns: repeat(3, minmax(0, 18.75rem));
+		/* The first column starts a little inside the lead's edge. */
+		padding-inline-start: 4.125rem;
+		gap: 0;
 		align-items: start;
 	}
 
+	/* The lead keeps the band's own edge: back out of the columns' inset. */
 	.lead {
 		grid-column: 1 / 3;
 		grid-row: 1;
+		margin-inline-start: -4.125rem;
 	}
 
 	.third {
 		grid-column: 3;
 		grid-row: 1;
+		/* Its name starts a little under the lead's heading. */
+		margin-top: 2.4375rem;
 	}
 
+	/* The second row, as the design staggers it: the outer two level, a
+	   little under the third picture; the middle one five rem higher,
+	   beside it. */
 	.first {
 		grid-column: 1;
 		grid-row: 2;
-		margin-top: calc(2 * var(--theme-shift));
+		margin-top: 1.25rem;
 	}
 
 	.second {
 		grid-column: 2;
 		grid-row: 2;
-		margin-top: calc(-2 * var(--theme-shift));
+		margin-top: -3.75rem;
 	}
 
 	.fourth {
 		grid-column: 3;
 		grid-row: 2;
-		margin-top: calc(-1 * var(--theme-shift));
+		margin-top: 1.25rem;
 	}
 
 	/* Every item is the same three columns — gutter, picture, gutter — and
@@ -169,7 +181,9 @@
 		display: grid;
 		grid-template-columns: var(--theme-gutter) var(--theme-side) var(--theme-gutter);
 		grid-template-rows: auto auto auto;
-		row-gap: var(--space-2);
+		/* A column is narrower than the item: the gutters lap the neighbours'. */
+		justify-self: center;
+		row-gap: 0.125rem;
 		color: var(--color-navy);
 		text-decoration: none;
 	}
@@ -187,9 +201,9 @@
 		overflow: hidden;
 		white-space: nowrap;
 		text-overflow: ellipsis;
-		font-size: var(--text-base);
-		font-weight: 700;
-		letter-spacing: 0.02em;
+		font-size: var(--vit-type-h3);
+		font-weight: var(--vit-weight-bold);
+		letter-spacing: 0.01em;
 		text-transform: uppercase;
 		line-height: 1.1;
 	}
@@ -209,8 +223,9 @@
 		grid-column: 1;
 		justify-self: start;
 		transform: rotate(180deg);
-		/* Turned, its start is the foot: stand it at the picture's foot. */
-		align-self: end;
+		/* Reading upwards, it ends at the picture's top — where the design
+		   stands it. */
+		align-self: start;
 	}
 
 	.fourth .label {
@@ -270,10 +285,18 @@
 			--theme-side: 100%;
 
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+			padding-inline-start: 0;
+			column-gap: var(--space-4);
+			row-gap: var(--space-5);
+		}
+
+		.theme :global(.item) {
+			justify-self: stretch;
 		}
 
 		.lead {
 			grid-column: 1 / 3;
+			margin-inline-start: 0;
 		}
 
 		.first,

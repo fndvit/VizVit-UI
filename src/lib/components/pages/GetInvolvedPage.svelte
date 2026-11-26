@@ -26,6 +26,7 @@
 	import Editable from '../../edit/Editable.svelte';
 	import FeatureList from '../features/FeatureList.svelte';
 	import PageShell from '../layout/PageShell.svelte';
+	import CardMedia from '../ui/CardMedia.svelte';
 	import CopyIntro from '../ui/CopyIntro.svelte';
 	import ImageCollage from '../ui/ImageCollage.svelte';
 	import PageDecor from '../ui/PageDecor.svelte';
@@ -81,7 +82,15 @@
 				/>
 			</section>
 
-			{#if media.gallery.length > 0}
+			{#if media.gallery.length === 2}
+				<!-- The design's pair: the wide photo, and a narrower one to its
+				     right standing lower. Decorative, like every collage. -->
+				<div class="gallery pair">
+					{#each media.gallery as image, index (image.url + index)}
+						<div class="photo"><CardMedia src={image.url} alt="" /></div>
+					{/each}
+				</div>
+			{:else if media.gallery.length > 0}
 				<div class="gallery">
 					<ImageCollage images={media.gallery} />
 				</div>
@@ -122,19 +131,41 @@
 		gap: var(--space-6);
 	}
 
+	/* The design's measures, taken on its 1440px frame (a 1180px column).
+	   Titles are the page-title step of the scale. */
 	.display {
-		margin: 0 0 var(--space-3);
-		font-size: var(--text-2xl);
-		font-weight: 300;
-		line-height: 1.15;
+		margin: 0 0 var(--space-4);
+		font-size: var(--vit-type-display);
+		font-weight: var(--vit-weight-xthin);
+		line-height: 1.2;
 		color: var(--color-navy);
-		max-width: 12em;
 	}
 
-	/* The intro reads as a narrow column under the heading, as drawn. */
-	.services header,
-	.support {
-		max-width: 22rem;
+	/* Every text of the page is the small body size, Thin, on the face's own
+	   line; the example under a service is Medium. Spelled against the
+	   pieces this page composes, whose own sizes are another page's. */
+	.inner :global(.intro),
+	.inner :global(.feature .body),
+	.inner :global(.feature .highlight) {
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.2;
+		color: var(--color-navy);
+	}
+
+	.inner :global(.feature .highlight) {
+		margin-top: 0.625rem;
+		font-weight: var(--vit-weight-medium);
+		color: var(--color-brand);
+	}
+
+	.inner :global(.arrow-link) {
+		font-size: var(--vit-type-caption);
+	}
+
+	/* The intro reads as a 370px column under the heading, as drawn. */
+	.services header {
+		max-width: 23rem;
 	}
 
 	.services {
@@ -143,23 +174,91 @@
 		gap: var(--space-4);
 	}
 
-	/* The photos stand right of centre, the next heading reaching under them. */
+	/* The photos stand right of centre — 784px of the column, flush with its
+	   right edge — and the next heading reaches up beside the second one. */
 	.gallery {
-		width: min(100%, 34rem);
+		width: min(100%, 49rem);
+		margin-top: var(--space-4);
 		margin-left: auto;
-		margin-bottom: calc(-1 * var(--space-5));
+		margin-bottom: calc(-6.25rem - var(--space-6));
 	}
 
+	/* 450×373 and 314×368, 20px apart, the second 155px lower. */
+	.pair {
+		display: grid;
+		grid-template-columns: 450fr 314fr;
+		gap: 1.25rem;
+		align-items: start;
+	}
+
+	.pair .photo:first-child {
+		aspect-ratio: 450 / 373;
+	}
+
+	.pair .photo:last-child {
+		aspect-ratio: 314 / 368;
+		margin-top: 31%;
+	}
+
+	.pair .photo :global(img),
+	.pair .photo :global(.placeholder) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border-radius: 0;
+		object-fit: cover;
+	}
+
+	/* «Love what we do?»: a 384px column, its text the body size. */
 	.support {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		max-width: 24rem;
+	}
+
+	.support .display {
+		margin-bottom: 0.8rem;
+	}
+
+	.support :global(.intro) {
+		margin-bottom: 1.375rem;
+		font-size: var(--vit-type-body);
+	}
+
+	.support :global(.feature-list) {
+		gap: 0.8rem;
+	}
+
+	@media (min-width: 901px) {
+		.inner {
+			padding-top: 8rem;
+		}
+
+		/* The heading stands clear of the décor at the page's left edge, on
+		   two lines. */
+		.services .display {
+			margin-left: 7.4rem;
+			max-width: 17.5rem;
+		}
+
+		/* The services start level with the intro's foot, to its right. */
+		.services > :global(.scatter) {
+			margin-top: -5.5rem;
+		}
 	}
 
 	@media (max-width: 900px) {
+		.display {
+			font-size: var(--vit-type-h1);
+		}
+
 		.gallery {
 			margin-inline: 0;
 			margin-bottom: 0;
+		}
+
+		.pair .photo:last-child {
+			margin-top: 0;
 		}
 
 		.services header,

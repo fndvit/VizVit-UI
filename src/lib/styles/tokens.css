@@ -6,12 +6,12 @@
 	   both read at AA (4.9:1); the tint is the mark at half strength. */
 	--color-brand: #e0005c;
 	--color-brand-light: #ff80b5;
-	--color-navy: #1f2a5e;
+	--color-navy: #292663;
 	--color-orange: #eb6834;
 	--color-magenta: #e87ba4;
-	--color-cream: #f6f1e7;
+	--color-cream: #f1ecdf;
 	/* The splash mosaic's fourth hue, beside navy, magenta and cream. */
-	--color-wine: #9b2f5c;
+	--color-wine: #c01f70;
 	/* The teal of a labelled block (`LabelledBlock`): the old brand teal
 	   (`--series-1`) deepened until small text in it reads at AA on white. */
 	--color-teal: #007a8f;
@@ -22,7 +22,7 @@
 	--vit-brand-mark: #ff006a;
 	/* What sits above the splash (`SplashHero`), so it can be one screen tall:
 	   the website nav's height. A host with a taller header sets it. */
-	--vit-splash-offset: 3.75rem;
+	--vit-splash-offset: 6.0625rem;
 	/* The timeline rail (`TimelineAreas`), in rem: the current node's row from
 	   the top, the step between parked nodes, where the passed stack starts
 	   from the top and the upcoming stack ends from the bottom. The CSS places
@@ -33,6 +33,14 @@
 	--vit-rail-stack: 1.5rem;
 	--vit-rail-bottom: 5.5rem;
 	--color-band-grey: #ececec;
+	/* Three values a parent or a script hands a component, at rest: the
+	   widest the home stage lets an area's collage be (`TimelineAreas` sets
+	   it on the stage), how far a project's page capture has travelled in
+	   its frame (`PagePreview` sets it as the story is read), and the wash
+	   over a project tile's picture (`ProjectTile`). */
+	--vit-area-collage-fit: 100cqw;
+	--vit-preview-shift: 0px;
+	--vit-tile-tint: rgb(191 28 114 / 50%);
 
 	/* Ink & surfaces */
 	--color-ink: #101418;
@@ -64,24 +72,39 @@
 	--text-xl: 1.75rem;
 	--text-2xl: 2.25rem;
 	--text-hero: clamp(2.25rem, 5vw, 3.5rem);
-	/* The site's type scale, as the design's style guide sets it (Neue Haas
-	   Grotesk Display Pro; its cuts 25 XThin, 35 Thin, 45 Light, 65 Medium
-	   and 75 Bold are weights 100, 200, 300, 500 and 700). One step each:
-	   a page's title (XThin), a section's (Medium), a subsection's (XThin),
-	   a card's (Medium), body and nav (Thin; Light for a nav item, Bold for
-	   the current one), small body and captions (Light), labels (Medium). */
+	/* The site's type scale, as the design's style guide records it from the
+	   pages (Neue Haas Grotesk Display Pro; its cuts 25 XThin, 35 Thin, 45
+	   Light, 55 Roman, 65 Medium and 75 Bold are weights 100, 200, 300, 400,
+	   500 and 700). By role: a page's or a major section's title (48, XThin);
+	   an area's title (40, Thin) and a project's name in a list (36, Thin);
+	   a subsection (32) and a card's title (24); the homepage statement (30),
+	   newsletter copy (24) and a short introduction (20), all Thin; header
+	   and footer navigation (20, Light — Bold for the current page); body
+	   text and links (16, Thin, Bold for emphasis); captions and privacy
+	   copy (16, Light); utility labels (14, Medium). */
 	--vit-type-display: 3rem;
 	--vit-type-h1: 2.5rem;
+	--vit-type-project: 2.25rem;
 	--vit-type-h2: 2rem;
+	--vit-type-statement: 1.875rem;
 	--vit-type-h3: 1.5rem;
-	--vit-type-body: 1.25rem;
+	--vit-type-lead: 1.25rem;
+	--vit-type-nav: 1.25rem;
+	--vit-type-body: 1rem;
 	--vit-type-caption: 1rem;
 	--vit-type-label: 0.875rem;
 	--vit-weight-xthin: 100;
 	--vit-weight-thin: 200;
 	--vit-weight-light: 300;
+	--vit-weight-roman: 400;
 	--vit-weight-medium: 500;
 	--vit-weight-bold: 700;
+	/* The site's ink — text and arrows — and the newsletter copy's blue. */
+	--vit-site-ink: #00123c;
+	--vit-newsletter-ink: #162166;
+	/* The band behind the newsletter, and the nav's shadow. */
+	--vit-newsletter-band: #f4f4f4;
+	--vit-nav-shadow: 0 0 15.9px rgb(0 0 0 / 0.25);
 	--leading-tight: 1.15;
 	--leading-body: 1.6;
 

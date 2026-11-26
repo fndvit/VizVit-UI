@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
+import { tick } from 'svelte';
 import { entityEdit, entityProperty } from '../../../edit/helpers.js';
 import type { EditAdapter } from '../../../edit/types.js';
 import { areaDestination } from '../../timeline/area-link.js';
@@ -94,17 +95,20 @@ describe('TimelineAreas', () => {
 		expect(without?.querySelector('.collage .placeholder')).not.toBeNull();
 	});
 
-	it('starts the rail from a tile of its own, above the first area', () => {
+	it('stands every node beside the line, never over it, and starts the line with no tile of its own', async () => {
 		const { container } = render(TimelineAreasProbe, { props: { areas: sampleAreas } });
+		await tick();
 
-		const start = container.querySelector<HTMLElement>('.rail-column > .start');
-		expect(start?.getAttribute('aria-hidden')).toBe('true');
-		expect(start?.querySelector('svg[data-marker]')).not.toBeNull();
-		// Clear of the first area's own node below it.
-		const node = container.querySelector<HTMLElement>('section.area .node')!;
-		expect(start!.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-			node.getBoundingClientRect().top
-		);
+		const column = container.querySelector<HTMLElement>('.rail-column')!;
+		expect(column.querySelector('.start')).toBeNull();
+		const line = getComputedStyle(column, '::before');
+		const lineRight =
+			column.getBoundingClientRect().left + parseFloat(line.left) + parseFloat(line.width);
+		const nodes = [...container.querySelectorAll<HTMLElement>('.rail li .node, section.area .node')]
+			.map((node) => node.getBoundingClientRect())
+			.filter((box) => box.width > 0);
+		expect(nodes.length).toBeGreaterThan(0);
+		for (const box of nodes) expect(box.left).toBeGreaterThanOrEqual(lineRight - 0.5);
 	});
 
 	it("renders the body's **runs** as strong elements", () => {

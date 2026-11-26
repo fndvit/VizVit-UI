@@ -36,8 +36,9 @@
 	 * The foundation's public documents as /transparency's «Financial
 	 * reports» draws them: one labelled column per category
 	 * (`DOCUMENT_CATEGORIES`' order — agreements, grants, contracts), set at
-	 * three heights rather than on one line, the last with its label on the
-	 * outer edge. One column on a narrow screen, in the same order.
+	 * two heights rather than on one line: the agreements with their label
+	 * up the left edge, the grants lower under a label of their own on a
+	 * rule, the contracts with theirs down the right edge. One column on a narrow screen, in the same order.
 	 *
 	 * The rows are the website's `documents`, in their stored order within a
 	 * category. A category with no document draws nothing for a reader; an
@@ -67,10 +68,10 @@
 	/** How each column is drawn: the hue of its label and rule, and the edge they stand on. */
 	const DRAWING: Record<
 		DocumentCategory,
-		{ side: 'left' | 'right'; tone: 'navy' | 'magenta' | 'teal' }
+		{ side: 'left' | 'right' | 'top'; tone: 'navy' | 'magenta' | 'teal' }
 	> = {
 		agreement: { side: 'left', tone: 'navy' },
-		grant: { side: 'left', tone: 'teal' },
+		grant: { side: 'top', tone: 'teal' },
 		contract: { side: 'right', tone: 'magenta' }
 	};
 </script>
@@ -92,19 +93,21 @@
 	.documents {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: var(--space-4);
+		/* A 344px block on a 393px step. */
+		gap: var(--space-4) 3rem;
 		align-items: start;
 	}
 
-	/* Three heights, as drawn: the grants hang lowest, the contracts sit a
-	   little above the agreements. Keyed on the category, not the position,
-	   so a column a reader does not get leaves the others where they were. */
-	.documents > :global(.agreement) {
-		margin-top: var(--space-4);
+	/* As drawn: the agreements and the contracts start level, the grants
+	   hang 127px lower between them, and the contracts lean in towards the
+	   grants. Keyed on the category, not the position, so a column a reader
+	   does not get leaves the others where they were. */
+	.documents > :global(.grant) {
+		margin-top: 7.9rem;
 	}
 
-	.documents > :global(.grant) {
-		margin-top: var(--space-6);
+	.documents > :global(.contract) {
+		margin-left: -3.25rem;
 	}
 
 	@media (max-width: 900px) {
@@ -112,9 +115,12 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 
-		.documents > :global(.agreement),
 		.documents > :global(.grant) {
 			margin-top: 0;
+		}
+
+		.documents > :global(.contract) {
+			margin-left: 0;
 		}
 	}
 </style>

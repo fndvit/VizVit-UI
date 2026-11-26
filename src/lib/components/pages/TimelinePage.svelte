@@ -218,28 +218,33 @@
 
 	h1 {
 		margin: 0;
-		font-weight: 300;
+		font-size: var(--vit-type-display);
+		font-weight: var(--vit-weight-xthin);
+		line-height: 1.2;
+		color: var(--color-navy);
 	}
 
 	.controls {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-2);
+		gap: 0.9375rem;
 		align-items: center;
-		margin-block: var(--space-4);
+		margin-block: 1.375rem;
 	}
 
-	/* The filters: compact outlined pills, the chosen one filled — the same
-	   drawing as the format switch beside the heading. The chip itself is
-	   the shared `GhostButton`; this page only dresses it. */
+	/* The filters, as the design draws them: rounded frames in the brand's
+	   colour with the name in it, the chosen one filled — the same drawing
+	   as the format switch beside the heading. The chip itself is the
+	   shared `GhostButton`; this page only dresses it. */
 	.controls :global(button.chip) {
-		padding: 0.2rem var(--space-3);
-		border: 1px solid var(--color-navy);
-		border-radius: 999px;
+		padding: 0.5625rem 1.25rem;
+		border: 2px solid var(--color-brand);
+		border-radius: 0.5rem;
 		background: transparent;
-		color: var(--color-navy);
-		font-size: var(--text-sm);
-		line-height: 1.5;
+		color: var(--color-brand);
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-light);
+		line-height: 1.2;
 		transition:
 			background var(--transition-fast),
 			border-color var(--transition-fast),
@@ -247,8 +252,7 @@
 	}
 
 	.controls :global(button.chip:hover) {
-		border-color: var(--color-brand);
-		color: var(--color-brand);
+		background: color-mix(in srgb, var(--color-brand) 10%, transparent);
 	}
 
 	.controls :global(button.chip[aria-pressed='true']) {
@@ -271,7 +275,7 @@
 	.history {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
-		gap: var(--space-4);
+		gap: 0.8125rem;
 		align-items: start;
 	}
 

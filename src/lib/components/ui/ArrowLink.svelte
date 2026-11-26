@@ -48,13 +48,13 @@
 
 <style>
 	.arrow-link {
-		font-size: var(--text-base);
-		font-weight: 300;
+		font-size: var(--vit-type-body);
+		font-weight: var(--vit-weight-thin, 200);
 	}
 
 	/* Inline, so the sentence wraps like text and the tail rides its last word. */
 	.arrow-link :global(a) {
-		color: var(--color-navy);
+		color: var(--vit-site-ink);
 		text-decoration: none;
 	}
 
@@ -74,7 +74,7 @@
 	.arrow {
 		position: relative;
 		margin-inline-start: var(--space-1);
-		padding-inline-start: 5rem;
+		padding-inline-start: 4.375rem;
 		background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 100% 1px;
 		transition: padding-inline-start var(--transition-fast);
 	}

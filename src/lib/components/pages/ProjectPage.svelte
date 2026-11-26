@@ -77,45 +77,63 @@
 </PageShell>
 
 <style>
+	/* The design's page at 1440, on the site's 1180 column: the way back
+	   stands 41 in from its left edge, the story starts 100 in, and the
+	   capture is a 280 column down the right edge, level with the kicker. */
 	.project {
 		display: grid;
-		grid-template-columns: auto minmax(0, 2.6fr) minmax(0, 1fr);
-		gap: var(--space-5);
+		grid-template-columns: 6.25rem minmax(0, 1fr) 17.5rem;
 		align-items: start;
+		color: var(--color-navy);
 	}
 
 	/* The way back stays beside the story for as long as it scrolls. */
 	.back {
-		margin: 0;
+		margin: 0 0 0 2.5rem;
 		position: sticky;
 		top: calc(var(--vit-splash-offset) + var(--space-4));
 	}
 
+	.back :global(.vertical-label) {
+		font-size: var(--vit-type-caption);
+	}
+
+	/* The story's blocks reach 686 of the column; the rest is air before
+	   the capture. */
 	.story {
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-5);
 		min-width: 0;
+		max-width: 42.875rem;
+		padding-inline-end: var(--space-5);
 	}
 
 	.kicker {
-		margin: 0;
-		font-size: var(--text-sm);
+		margin: 0.5rem 0 0;
+		font-size: var(--vit-type-body);
+		font-weight: var(--vit-weight-light);
+		line-height: 1.2;
 	}
 
 	h1 {
-		margin: 0 0 var(--space-3);
-		font-size: var(--text-xl);
-		font-weight: 700;
+		margin: 0 0 1rem;
+		font-size: var(--vit-type-h2);
+		font-weight: var(--vit-weight-medium);
+		line-height: 1.2;
+		color: var(--color-navy);
 	}
 
+	/* The opening paragraph, in the story's own narrow measure. */
 	.excerpt {
 		margin: 0;
-		max-width: 34rem;
-		font-size: var(--text-sm);
+		max-width: 19.0625rem;
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.2;
 	}
 
-	/* The preview's column is as tall as the story, so its sticky link has
+	/* The preview's column is as tall as the story, so its sticky frame has
 	   the whole story to travel. */
 	aside {
 		align-self: stretch;
@@ -124,10 +142,17 @@
 	@media (max-width: 900px) {
 		.project {
 			grid-template-columns: 1fr;
+			gap: var(--space-4);
 		}
 
 		.back {
 			position: static;
+			margin: 0;
+		}
+
+		.story {
+			max-width: none;
+			padding-inline-end: 0;
 		}
 
 		/* On its side it would take a row of its own height; lay it flat. */

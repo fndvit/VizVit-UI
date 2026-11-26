@@ -25,17 +25,18 @@
 	import { projectFrame, projectPanelRows, projectStoryHref } from './project-frame.js';
 
 	/**
-	 * A passion project as a tile: its cover and its title, the title set on
-	 * its side or as a caption (`title`). Under the pointer — and whenever
-	 * focus is inside it — the picture blurs behind a mask that offers the
-	 * tile's destinations: «To **this** project» (its own site, when it has
-	 * one) and «To the **behind the scenes**» (its story here, when it has
-	 * one).
+	 * A passion project as a tile: its cover — a square print under the
+	 * design's magenta tint — and its title, set on its side or as a caption
+	 * (`title`). Under the pointer — and whenever focus is inside it — the
+	 * picture blurs and the tile offers its destinations where the design
+	 * draws them: «To **this** project» (its own site, when it has one) over
+	 * the middle of the picture, and «To the **behind the scenes**» (its
+	 * story here, when it has one) under the picture's right corner.
 	 *
 	 * The two doors are real links in the markup, so a keyboard reaches them
-	 * in order and the mask shows itself as focus arrives; a device with no
-	 * hover has them under the picture all the time. A tile with neither
-	 * destination is a picture and a title and has no mask.
+	 * in order and they show as focus arrives; a device with no hover has
+	 * them under the picture all the time. A tile with neither destination
+	 * is a picture and a title.
 	 */
 	interface Props {
 		project: ProjectCardData;
@@ -88,7 +89,7 @@
 						</li>
 					{/if}
 					{#if project.hasStory}
-						<li>
+						<li class="story">
 							<ArrowLink href={projectStoryHref(project)} text={msg.projects_behindTheScenes()} />
 						</li>
 					{/if}
@@ -103,11 +104,14 @@
 		display: grid;
 		gap: var(--space-2);
 		grid-template-columns: minmax(0, 1fr);
+		/* The design's tile: a 280 square, whatever column it is given. */
+		max-width: 17.5rem;
 	}
 
 	.tile.turned {
 		grid-template-columns: auto minmax(0, 1fr);
 		align-items: end;
+		max-width: calc(17.5rem + var(--vit-type-body) * 2.4 + var(--space-2));
 	}
 
 	.tile.turned.title-right {
@@ -122,17 +126,27 @@
 		order: 2;
 	}
 
+	/* The design's tile name: bold capitals at the body's size. */
 	h3 {
 		margin: 0;
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-size: var(--vit-type-body);
+		font-weight: var(--vit-weight-bold);
 		line-height: 1.2;
 		text-transform: uppercase;
 		color: var(--color-navy);
 	}
 
+	/* On its side the name keeps the tile's size and wraps within the
+	   picture's height, as the design's two-line label does. */
+	.tile.turned h3 :global(.vertical-label) {
+		max-height: 17.5rem;
+		font-size: inherit;
+		letter-spacing: 0;
+		white-space: normal;
+	}
+
 	.tile.title-below h3 {
-		text-align: center;
+		text-align: end;
 	}
 
 	.picture {
@@ -140,26 +154,55 @@
 		min-width: 0;
 	}
 
+	/* Clipped to its own box, so the blur keeps a clean edge. */
 	.picture :global(img) {
 		display: block;
 		width: 100%;
+		clip-path: inset(0);
 		transition: filter var(--transition-fast);
 	}
 
+	/* The design's magenta wash: the print keeps its lights and darks and
+	   takes the brand's hue. */
+	.picture::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: var(--vit-tile-tint, rgb(191 28 114 / 50%));
+		mix-blend-mode: color;
+		pointer-events: none;
+	}
+
+	/* The doors: one over the middle of the picture, one under its right
+	   corner — out of the flow, so offering them moves nothing. */
 	.doors {
 		position: absolute;
 		inset: 0;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: var(--space-3);
+		z-index: 1;
+		display: grid;
+		place-items: center;
 		margin: 0;
 		padding: var(--space-3);
 		list-style: none;
-		background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+		font-size: var(--vit-type-caption);
 		opacity: 0;
 		transition: opacity var(--transition-fast);
+	}
+
+	.story {
+		position: absolute;
+		top: calc(100% + var(--space-2));
+		right: 0;
+		white-space: nowrap;
+	}
+
+	/* A caption stands under this picture: the story's door keeps inside it. */
+	.title-below .story {
+		top: auto;
+		bottom: var(--space-2);
+		right: var(--space-2);
+		padding: 0.125rem var(--space-2);
+		background: color-mix(in srgb, var(--color-surface) 80%, transparent);
 	}
 
 	.picture:hover .doors,
@@ -169,33 +212,53 @@
 
 	.picture:hover :global(img),
 	.picture:focus-within :global(img) {
-		filter: blur(6px);
+		filter: blur(2px);
 	}
 
 	.door {
-		font-weight: 300;
-		color: var(--color-navy);
+		font-weight: var(--vit-weight-thin);
+		color: var(--color-ink);
+		text-decoration: none;
+	}
+
+	.door :global(strong) {
+		font-weight: var(--vit-weight-bold);
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 	}
 
-	.door :global(strong) {
-		font-weight: 700;
+	.door:focus-visible {
+		outline: 2px solid var(--color-brand);
+		outline-offset: 4px;
 	}
 
 	/* No pointer to hover with: the doors stand under the picture, always. */
 	@media (hover: none) {
 		.doors {
 			position: static;
+			display: flex;
+			flex-direction: column;
 			align-items: flex-start;
+			gap: var(--space-2);
 			padding: var(--space-2) 0 0;
-			background: none;
 			opacity: 1;
+		}
+
+		.story,
+		.title-below .story {
+			position: static;
+			padding: 0;
+			background: none;
 		}
 
 		.picture:hover :global(img),
 		.picture:focus-within :global(img) {
 			filter: none;
+		}
+
+		.picture::after {
+			bottom: auto;
+			aspect-ratio: 1;
 		}
 	}
 

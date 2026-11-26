@@ -84,26 +84,33 @@
 </div>
 
 <style>
+	/* The design's switch: a caption, then a rounded frame in the brand's
+	   colour holding the choices — the chosen one a filled block inside it,
+	   in bold. */
 	.segmented {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-2);
-		font-size: var(--text-sm);
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-light);
+		line-height: 1.2;
 		color: var(--color-navy);
 	}
 
 	.track {
 		display: inline-flex;
+		gap: 0.25rem;
 		padding: 2px;
-		border: 1px solid var(--color-brand);
-		border-radius: 999px;
+		border: 2px solid var(--color-brand);
+		border-radius: 0.5rem;
 		background: var(--color-surface);
 	}
 
 	.option {
-		padding: 0.2rem var(--space-3);
+		min-height: 1.75rem;
+		padding: 0 0.5625rem;
 		border: 0;
-		border-radius: 999px;
+		border-radius: 0.3125rem;
 		background: transparent;
 		color: inherit;
 		font: inherit;
@@ -116,7 +123,7 @@
 	.option[aria-checked='true'] {
 		background: var(--color-brand);
 		color: var(--color-surface);
-		font-weight: 700;
+		font-weight: var(--vit-weight-bold);
 	}
 
 	.option:focus-visible {

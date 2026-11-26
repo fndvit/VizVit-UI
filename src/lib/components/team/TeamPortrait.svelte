@@ -286,7 +286,8 @@
 		position: relative;
 		display: grid;
 		grid-template-columns: var(--portrait-size) minmax(0, var(--vit-portrait-text-width));
-		gap: var(--space-2);
+		/* The design's 14px between the tile and the column of text. */
+		gap: 0.875rem;
 		align-items: start;
 	}
 
@@ -383,31 +384,37 @@
 		transition: transform 0.5s var(--portrait-ease);
 	}
 
+	/* The text starts level with the tile's top edge, as drawn; every line
+	   of it is the design's small body size — the name Bold, the role
+	   Light, the bio Thin — on the face's own line height. */
 	.text {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
-		padding-top: var(--space-2);
+		color: var(--color-navy);
+		font-size: var(--vit-type-caption);
+		line-height: 1.2;
 	}
 
 	h3 {
 		margin: 0;
-		font-size: var(--text-sm);
-		font-weight: 700;
-		line-height: 1.2;
+		font-size: inherit;
+		font-weight: var(--vit-weight-bold);
+		line-height: inherit;
 	}
 
 	.role {
 		margin: 0;
-		font-size: var(--text-sm);
-		line-height: 1.2;
+		font-weight: var(--vit-weight-light);
 	}
 
 	.bio {
-		margin: var(--space-1) 0 0;
-		font-size: var(--text-xs);
-		line-height: 1.35;
-		color: var(--color-ink);
+		margin: 0.625rem 0 0;
+		font-weight: var(--vit-weight-thin);
+	}
+
+	/* The board has no role between the name and the bio: they run on. */
+	.board .bio {
+		margin-top: 0;
 	}
 
 	/* The speech bubble: an outlined box above the head with a pointed tail

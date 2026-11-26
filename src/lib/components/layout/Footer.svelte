@@ -19,7 +19,8 @@
 	 * with the foundation's name beside it (`footer_name`, its `**runs**`
 	 * bold), and the site's pages as a column at the right — Home first,
 	 * then the links, the current page in bold — with the rights line under.
-	 * Under the name, the foundation's social networks, each as its icon.
+	 * Under the name, the foundation's social networks, each as its glyph in
+	 * a white ring, as the design draws them.
 	 * The footer sits on the page's own band (`.band`): the mark starts where
 	 * the nav's does and the links end where the nav's do.
 	 *
@@ -88,7 +89,7 @@
 					{#each profiles as social (social.network)}
 						<li>
 							<a href={social.href} rel="external noopener" aria-label={socialName(social.network)}>
-								<SocialIcon network={social.network} size={28} />
+								<SocialIcon network={social.network} size={18} />
 							</a>
 						</li>
 					{/each}
@@ -146,12 +147,18 @@
 		color: var(--color-surface);
 	}
 
+	/* The design's foot: 449px tall at 1440, its content set in from the
+	   nav's edges (the mark starts 235px in, the nav's at 129) — the same
+	   inset the newsletter above it keeps. */
 	.inner {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
 		gap: var(--space-5) var(--space-6);
 		align-items: start;
-		padding-block: var(--space-6);
+		box-sizing: border-box;
+		min-height: 28rem;
+		padding-block: 6.375rem var(--space-5);
+		padding-inline: calc(var(--space-3) + clamp(0rem, 7.3vw, 6.625rem));
 	}
 
 	/* The mark in white: BrandMark reads its colour from the token. */
@@ -161,7 +168,7 @@
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr);
 		align-items: center;
-		gap: var(--space-4) var(--space-3);
+		gap: 2.75rem var(--space-2);
 	}
 
 	/* The networks: a row of icons under the mark and the name. */
@@ -170,21 +177,21 @@
 		list-style: none;
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-3);
+		gap: 1.125rem;
 		margin: 0;
 		padding: 0;
 	}
 
+	/* Each network in a ring: 30px across, a 2px white line. */
 	.socials a {
-		display: block;
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		width: 1.875rem;
+		height: 1.875rem;
+		border: 2px solid currentColor;
+		border-radius: 50%;
 		color: inherit;
-		opacity: 0.9;
-		transition: opacity var(--transition-fast);
-	}
-
-	.socials a:hover,
-	.socials a:focus-visible {
-		opacity: 1;
 	}
 
 	.socials a:focus-visible {
@@ -198,16 +205,16 @@
 
 	.brand :global(a.mark) {
 		display: block;
-		width: 7rem;
+		width: 7.6875rem;
 		flex: none;
 	}
 
 	.name {
 		margin: 0;
 		max-width: 12rem;
-		font-size: var(--text-lg);
-		font-weight: 300;
-		line-height: 1.25;
+		font-size: 1.375rem;
+		font-weight: var(--vit-weight-light, 300);
+		line-height: 1.2;
 	}
 
 	.name :global(strong) {
@@ -218,27 +225,25 @@
 		list-style: none;
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: 1.25rem;
 		margin: 0;
 		padding: 0;
-		font-size: var(--text-lg);
-		font-weight: 300;
+		font-size: var(--vit-type-nav);
+		font-weight: var(--vit-weight-light, 300);
+		line-height: 1.2;
 	}
 
 	.pages :global(a) {
 		text-decoration: none;
 	}
 
-	.pages :global(a:hover) {
-		text-decoration: underline;
-	}
-
 	.pages :global(a[aria-current='page']) {
-		font-weight: 700;
+		font-weight: var(--vit-weight-bold, 700);
 	}
 
 	.rights {
 		grid-column: 1 / -1;
+		align-self: end;
 		margin: 0;
 		font-size: var(--text-sm);
 		opacity: 0.7;

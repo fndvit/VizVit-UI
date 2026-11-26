@@ -172,7 +172,8 @@
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-6);
+		/* The design's step between two bands. */
+		gap: 4.5rem;
 	}
 
 	/* The outline's h1, off-screen; base.css's `.visually-hidden`, spelled
@@ -204,36 +205,57 @@
 		border-radius: 0;
 	}
 
-	/* A band's title: the design's large light line, in navy. */
+	/* A band's title: the design's page-title line — 48, the thinnest cut —
+	   in navy. */
 	.what-we-do :global(.section-heading) {
 		margin: 0 0 var(--space-3);
-		font-size: var(--text-2xl);
-		font-weight: 300;
-		line-height: 1.15;
+		font-size: var(--vit-type-display);
+		font-weight: var(--vit-weight-xthin);
+		line-height: 1.2;
 		color: var(--color-navy);
 	}
 
+	/* A band's opening lines: the body's size, thin, in a 380 measure. */
+	.what-we-do :global(p.intro) {
+		max-width: 23.75rem;
+		font-size: var(--vit-type-body);
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.2;
+		color: var(--color-navy);
+	}
+
+	/* The rows start 30 under the title and stand 90 apart. */
 	.stack {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-6);
-		margin-block-start: var(--space-5);
+		gap: 5.625rem;
+		margin-block-start: 1.875rem;
 	}
 
 	.tiles {
 		margin-block-start: var(--space-4);
 	}
 
+	/* Wide enough for the scatter, the tiles rise beside the band's opening
+	   lines — the design's first tile stands level with them, on the right. */
+	@media (min-width: 901px) {
+		.tiles {
+			margin-block-start: -3rem;
+		}
+	}
+
 	.see-all {
-		margin: var(--space-5) 0 0;
+		margin: 3.75rem 0 0;
 	}
 
-	/* The page's arrow links are the design's small line, not a button's. */
+	/* The page's arrow links are the design's caption line, not a button's. */
 	.what-we-do :global(.arrow-link.arrow-link) {
-		font-size: var(--text-sm);
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
+		color: var(--color-navy);
 	}
 
-	/* The showcase opens the page with air above it. */
+	/* The showcase opens the page 100 under the nav. */
 	.latest {
 		margin-block-start: var(--space-5);
 	}

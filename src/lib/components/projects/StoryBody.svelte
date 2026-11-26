@@ -77,63 +77,72 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-5);
+		color: var(--color-navy);
 	}
 
-	/* The words keep a narrow measure, as the design sets them; the pictures
-	   are what take the width. */
+	/* The words keep the design's narrow measure — 305 of the story's 686 —
+	   in its thin caption size; the pictures are what take the width. */
 	.story-text {
-		max-width: 34rem;
-		font-size: var(--text-sm);
+		max-width: 19.0625rem;
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.2;
 	}
 
 	.story-figure {
 		margin: 0;
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: 0.6875rem;
 	}
 
 	.story-figure :global(img) {
 		display: block;
 		width: 100%;
 		height: auto;
+		border-radius: 0;
 	}
 
+	/* The design's sizes, as shares of the 686: a print held left is 375,
+	   one held right 320, the widest 440. */
 	.left {
-		width: 62%;
+		width: 55%;
 		align-self: flex-start;
 	}
 
 	.right {
-		width: 55%;
+		width: 47%;
 		align-self: flex-end;
 	}
 
 	.wide {
-		width: 100%;
+		width: 64%;
 	}
 
 	.pair .pictures {
 		display: grid;
-		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-		gap: var(--space-3);
+		grid-template-columns: minmax(0, 330fr) minmax(0, 339fr);
+		gap: 1.0625rem;
 		align-items: start;
 	}
 
-	/* The second of a pair sits a little lower — the design's step. */
-	.pair .pictures > :global(:nth-child(2)) {
-		margin-top: var(--space-5);
+	/* The first of a pair stands lower — the design's step of 44. */
+	.pair .pictures > :global(:nth-child(1)) {
+		margin-top: 2.75rem;
 	}
 
+	/* A caption is the story's own text, under its picture. */
 	figcaption {
-		max-width: 28rem;
-		font-size: var(--text-xs);
-		color: var(--color-ink-secondary);
+		max-width: 19.0625rem;
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.2;
 	}
 
 	@media (max-width: 720px) {
 		.left,
-		.right {
+		.right,
+		.wide {
 			width: 100%;
 		}
 
@@ -141,7 +150,7 @@
 			grid-template-columns: 1fr;
 		}
 
-		.pair .pictures > :global(:nth-child(2)) {
+		.pair .pictures > :global(:nth-child(1)) {
 			margin-top: 0;
 		}
 	}

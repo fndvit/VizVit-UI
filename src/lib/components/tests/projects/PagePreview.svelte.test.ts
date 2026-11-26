@@ -30,18 +30,28 @@ describe('PagePreview', () => {
 		expect(position).toBe(window.matchMedia('(max-width: 900px)').matches ? 'static' : 'sticky');
 	});
 
-	it('answers the pointer in place: a mask naming the address, nothing travelling', () => {
+	it('answers the pointer with nothing but the link: no mask, no lift, the frame a hairline without a shadow', () => {
 		const { container } = render(PagePreview, {
 			props: { href, imageUrl: '/images/placeholders/portrait.svg' }
 		});
 		const door = link(container);
-		const mask = door.querySelector<HTMLElement>('.mask')!;
+		const screen = door.querySelector<HTMLElement>('.screen')!;
 
-		expect(mask.getAttribute('aria-hidden')).toBe('true');
-		expect(mask.textContent?.trim()).toBe('aqli.example.org/index ↗');
-		expect(getComputedStyle(mask).opacity).toBe('0');
+		expect(door.querySelector('.mask')).toBeNull();
 		expect(getComputedStyle(door).transitionProperty).not.toContain('transform');
-		expect(getComputedStyle(door.querySelector('.screen')!).transform).toBe('none');
+		expect(getComputedStyle(screen).transform).toBe('none');
+		expect(getComputedStyle(screen).boxShadow).toBe('none');
+		expect(getComputedStyle(screen).overflow).toBe('hidden');
+	});
+
+	it('keeps the capture at its top until the story carries the frame down its column', async () => {
+		const { container } = render(PagePreview, {
+			props: { href, imageUrl: '/images/placeholders/portrait.svg' }
+		});
+		const door = link(container);
+
+		// Nothing to travel here — the column is no taller than the frame.
+		await expect.poll(() => door.style.getPropertyValue('--vit-preview-shift')).toBe('0px');
 	});
 
 	it('without a screenshot keeps the tall frame as a grey placeholder, the address under it', () => {
@@ -60,6 +70,5 @@ describe('PagePreview', () => {
 
 		expect(container.querySelector('a')).toBeNull();
 		expect(container.querySelector('div.page-preview .screen .placeholder')).not.toBeNull();
-		expect(container.querySelector('.mask')).toBeNull();
 	});
 });

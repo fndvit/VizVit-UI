@@ -24,11 +24,11 @@ export interface ScatterPlace {
 }
 
 export const SCATTER_PRESETS = {
-	/** Three points, as the mission's: left, far right a little lower, middle lower still. */
+	/** Three points, as the mission's: left, far right 67px lower, the third between them on the row below. */
 	trio: [
 		{ col: 2, span: 4, shift: 0 },
-		{ col: 8, span: 4, shift: 2 },
-		{ col: 5, span: 4, shift: 1 }
+		{ col: 8, span: 4, shift: 4.2 },
+		{ col: 5, span: 4, shift: 0.5 }
 	],
 	/** Five blocks, as the services': one high on the right, then two rows of two, each pair stepped. */
 	quintet: [
@@ -38,14 +38,14 @@ export const SCATTER_PRESETS = {
 		{ col: 5, span: 4, shift: 1 },
 		{ col: 9, span: 4, shift: 1 }
 	],
-	/** A run of six for a list of people, as the board's: pairs that never line up. */
+	/** A run of six for a list of people, as the board's: one alone on top, then three stepped down to the right and back, then two. */
 	cast: [
 		{ col: 6, span: 4, shift: 0 },
-		{ col: 1, span: 4, shift: 2 },
-		{ col: 5, span: 4, shift: 3 },
-		{ col: 9, span: 4, shift: 0 },
-		{ col: 3, span: 4, shift: 2 },
-		{ col: 8, span: 4, shift: 1 }
+		{ col: 1, span: 4, shift: 0 },
+		{ col: 5, span: 4, shift: 6 },
+		{ col: 9, span: 4, shift: 3 },
+		{ col: 3, span: 4, shift: 2.5 },
+		{ col: 8, span: 4, shift: 0 }
 	],
 	/** Four picture tiles, as the passion projects': a low one, a middle one, a tall one right, one beneath it. */
 	tiles: [

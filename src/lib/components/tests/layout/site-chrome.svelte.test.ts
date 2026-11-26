@@ -43,7 +43,9 @@ describe('site chrome', () => {
 		expect(profiles[0]?.getAttribute('rel')).toBe('external noopener');
 		const icon = profiles[0]!.querySelector('svg')!;
 		expect(icon.getAttribute('data-network')).toBe('instagram');
-		expect(icon.getBoundingClientRect().width).toBeGreaterThan(20);
+		// The glyph sits in a 30px ring, as the design draws each network.
+		expect(icon.getBoundingClientRect().width).toBeGreaterThan(12);
+		expect(profiles[0]!.getBoundingClientRect().width).toBe(30);
 	});
 
 	it('renders the same link set in the footer, after Home, and marks the current page', () => {

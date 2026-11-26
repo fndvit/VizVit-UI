@@ -179,7 +179,8 @@ describe('StickySectionTitle', () => {
 		expect(pinned.height).toBeGreaterThan(pinned.width * 2);
 		expect(pinned.left).toBeCloseTo(section.getBoundingClientRect().left, 0);
 		expect(pinned.top).toBeGreaterThanOrEqual(pinLine(container) - 2);
-		expect(pinned.top).toBeLessThan(200);
+		// Just under the pin line — which the nav's height (the splash offset) sets.
+		expect(pinned.top).toBeLessThan(pinLine(container) + 60);
 		expect(pinned.height).toBeLessThan(heading.getBoundingClientRect().width);
 		// Only the bold drawing shows, whole.
 		expect(Math.min(...opacities(traveller, 'bold'))).toBe(1);

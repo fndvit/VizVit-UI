@@ -340,8 +340,9 @@
 	h2 {
 		position: relative;
 		margin: 0;
-		font-size: var(--text-xl);
-		font-weight: 300;
+		font-size: var(--vit-type-h2);
+		font-weight: var(--vit-weight-xthin);
+		line-height: 1.2;
 		color: var(--color-ink-muted);
 		font-variant-numeric: tabular-nums;
 	}
@@ -385,22 +386,22 @@
 		padding: var(--space-4) 0 var(--space-5);
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		/* The gutter the rail runs down — `TimelineEntry` places its node
-		   half of it away from its inner edge. */
-		column-gap: 6rem;
-		row-gap: var(--space-5);
+		/* The gutter the rail runs down — `TimelineEntry` hangs its node off
+		   the line, half of this away from its own inner edge. */
+		column-gap: 12rem;
+		row-gap: var(--space-4);
 	}
 
 	/* Each entry spans two rows, so the next one — on the other side —
-	   starts beside its lower half: the design's stagger, not a table. */
+	   starts beside its lower half: the design's stagger, not a table. The
+	   left column starts in from the year's number, as drawn. */
 	li.left {
 		grid-column: 1;
-		padding-left: var(--space-3);
+		padding-left: clamp(0rem, 8vw - 2rem, 6.625rem);
 	}
 
 	li.right {
 		grid-column: 2;
-		padding-right: var(--space-3);
 	}
 
 	/* A year the reader has scrolled to: its entries arrive one after
@@ -426,21 +427,22 @@
 		}
 	}
 
-	/* THE SHORT FORMAT: one column off a rail at the left edge, a line an
-	   entry — the narrow screen's drawing, at any width. `TimelineEntry`
-	   places its node 2.25rem left of the line's start. */
-	.short.rail::before {
-		left: 1.25rem;
+	/* THE SHORT FORMAT: one column off a rail near the left edge, a line
+	   an entry. The year's number stands to the LEFT of the rail and its
+	   dotted rule crosses it; `TimelineEntry` hangs its node off the line
+	   and starts its text 5.875rem to the right of it. */
+	.short.rail {
+		--rail-short-line: 7.375rem;
 	}
 
-	.short header {
-		padding-left: 3.5rem;
+	.short.rail::before {
+		left: var(--rail-short-line);
 	}
 
 	.short ol {
 		grid-template-columns: minmax(0, 1fr);
-		row-gap: var(--space-2);
-		padding: var(--space-3) 0 var(--space-4) 3.5rem;
+		row-gap: 0.875rem;
+		padding: var(--space-3) 0 var(--space-4) calc(var(--rail-short-line) + 5.875rem);
 	}
 
 	.short li.left,
@@ -495,21 +497,18 @@
 	}
 
 	@media (max-width: 720px) {
-		.rail::before {
-			left: 1.25rem;
+		.rail::before,
+		.short.rail::before {
+			left: 0.25rem;
 		}
 
 		header {
-			padding-left: 2.5rem;
+			padding-left: 1.25rem;
 		}
 
 		ol,
 		.short ol {
 			grid-template-columns: minmax(0, 1fr);
-			padding-left: 2.5rem;
-		}
-
-		.short header {
 			padding-left: 2.5rem;
 		}
 

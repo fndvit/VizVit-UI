@@ -147,32 +147,84 @@
 		white-space: nowrap;
 	}
 
+	/* The design's measures, taken on its 1440px frame (a 1180px column):
+	   a section's title is the page-title step of the scale, 95px under the
+	   nav, with its text 10px beneath it. */
 	section {
 		margin-bottom: var(--space-6);
 	}
 
+	section:first-of-type {
+		margin-top: 4.5rem;
+	}
+
+	.section-heading {
+		margin: 0 0 0.625rem;
+		font-size: var(--vit-type-display);
+		font-weight: var(--vit-weight-xthin);
+		line-height: 1.2;
+		color: var(--color-navy);
+	}
+
+	/* The intros: small body, Thin, in a 380px column. */
+	section :global(.intro) {
+		max-width: 24rem;
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.2;
+		color: var(--color-navy);
+	}
+
 	.measure {
-		max-width: 32rem;
+		max-width: 24rem;
 	}
 
+	/* The board: 180px pictures, their text beside them. */
 	.board {
-		margin-top: var(--space-4);
+		--vit-team-figure-base: 11.25rem;
+		margin-top: var(--space-3);
 	}
 
+	/* The list, and the page's picture in a 385px column at the right edge,
+	   starting beside the heading's foot. */
 	.collaborators {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		grid-template-columns: minmax(0, 1fr) 24rem;
 		gap: var(--space-5);
 		align-items: start;
+		padding-top: var(--space-2);
+	}
+
+	.pictures {
+		margin-top: -2.25rem;
 	}
 
 	.collaborators.alone {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	@media (max-width: 720px) {
+	@media (min-width: 901px) {
+		/* The décor has the margin between the board and the collaborators. */
+		section:last-of-type {
+			margin-top: 10rem;
+		}
+	}
+
+	@media (max-width: 900px) {
+		section:first-of-type {
+			margin-top: var(--space-4);
+		}
+
+		.section-heading {
+			font-size: var(--vit-type-h1);
+		}
+
 		.collaborators {
 			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.pictures {
+			margin-top: 0;
 		}
 	}
 </style>

@@ -243,12 +243,13 @@
 	.tagline {
 		top: 71%;
 		left: 22%;
-		width: 44%;
-		max-width: 26ch;
+		/* The design's statement: 30 of 1440 wide, thin, in a block 610 wide. */
+		width: 42.5%;
+		max-width: 38.125rem;
 		margin: 0;
-		font-size: clamp(1.25rem, 2cqw, 1.75rem);
-		font-weight: 300;
-		line-height: 1.15;
+		font-size: clamp(1.25rem, 2.08cqw, var(--vit-type-statement));
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.125;
 		color: var(--color-navy);
 	}
 

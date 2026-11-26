@@ -21,9 +21,10 @@
 	font-family:
 		'neue-haas-grotesk-display', 'Neue Haas Grotesk Display Pro', 'Neue Haas Grotesk Display',
 		'Helvetica Neue', Helvetica, var(--font-sans);
-	font-size: var(--text-base);
+	font-size: var(--vit-type-body);
+	font-weight: var(--vit-weight-thin);
 	line-height: var(--leading-body);
-	color: var(--color-ink);
+	color: var(--vit-site-ink);
 	background: var(--color-surface);
 }
 
@@ -37,17 +38,35 @@
 }
 
 .vit-site :where(h1) {
-	font-size: var(--text-2xl);
+	font-size: var(--vit-type-display);
+	font-weight: var(--vit-weight-xthin);
 }
 
 /* THE SECTION HEADING — the h2 that opens a band — and the step below it
    for a band within one. */
 .vit-site :where(h2) {
-	font-size: var(--text-xl);
+	font-size: var(--vit-type-h1);
+	font-weight: var(--vit-weight-thin);
+}
+
+/* A band within a band, and a card's title. */
+.vit-site :where(h3) {
+	font-size: var(--vit-type-h2);
+	font-weight: var(--vit-weight-thin);
+}
+
+.vit-site :where(h4) {
+	font-size: var(--vit-type-h3);
+	font-weight: var(--vit-weight-medium);
+}
+
+/* Emphasis inside thin text is the Bold cut, as the guide sets it. */
+.vit-site :where(strong, b) {
+	font-weight: var(--vit-weight-bold);
 }
 
 .vit-site :where(.page.chrome h1) {
-	font-size: var(--text-xl);
+	font-size: var(--vit-type-h2);
 }
 
 .vit-site :where(.section-heading) {
@@ -55,7 +74,8 @@
 }
 
 .vit-site :where(.subsection-heading) {
-	font-size: var(--text-lg);
+	font-size: var(--vit-type-h3);
+	font-weight: var(--vit-weight-medium);
 	margin-block: var(--space-4) var(--space-2);
 }
 

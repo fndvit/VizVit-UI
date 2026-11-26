@@ -194,21 +194,26 @@
 		position: sticky;
 		top: 0;
 		z-index: var(--z-raised);
-		border-bottom: 1px solid var(--color-hairline);
 		background: var(--color-surface);
+		box-shadow: var(--vit-nav-shadow);
 	}
 
+	/* The bar is exactly the height the token names: the mark (5rem wide)
+	   centred in it, as the design draws it. */
 	nav {
 		display: flex;
 		align-items: center;
 		gap: var(--space-4);
 		flex-wrap: wrap;
+		box-sizing: border-box;
+		min-height: var(--vit-splash-offset);
+		padding-block: 0;
 	}
 
 	/* The mark at the nav's height; the name is in the link for screen readers. */
 	.logo :global(a) {
 		display: block;
-		width: 3rem;
+		width: 5rem;
 		text-decoration: none;
 	}
 
@@ -224,7 +229,7 @@
 	ul {
 		list-style: none;
 		display: flex;
-		gap: var(--space-3);
+		gap: 1.25rem;
 		margin: 0;
 		padding: 0;
 	}
@@ -236,9 +241,12 @@
 		display: inline-flex;
 		flex-direction: column;
 		text-decoration: none;
-		color: var(--color-ink-secondary);
+		color: var(--vit-site-ink);
+		font-size: var(--vit-type-nav);
+		font-weight: var(--vit-weight-light, 300);
+		line-height: 1.2;
+		white-space: nowrap;
 		padding: var(--space-1) 0;
-		transition: color var(--transition-fast);
 	}
 
 	.links :global(a[data-label])::after {
@@ -246,18 +254,13 @@
 		height: 0;
 		overflow: hidden;
 		visibility: hidden;
-		font-weight: 700;
+		font-weight: var(--vit-weight-bold, 700);
 		user-select: none;
 		pointer-events: none;
 	}
 
-	.links :global(a:hover) {
-		color: var(--color-ink);
-	}
-
 	.links :global(a[aria-current='page']) {
-		color: var(--color-ink);
-		font-weight: 700;
+		font-weight: var(--vit-weight-bold, 700);
 	}
 
 	.account :global(a) {
@@ -309,6 +312,7 @@
 
 		.menu.open {
 			display: flex;
+			padding-block-end: var(--space-3);
 		}
 
 		.links {

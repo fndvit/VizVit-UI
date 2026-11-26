@@ -102,6 +102,22 @@ describe('TransparencyPage, read-only', () => {
 		expect(agreements[1].textContent?.trim()).toBe(sampleDocuments[1].title);
 	});
 
+	it('sets the grants under a label across their head, the other two beside a label up their edge', () => {
+		const { container } = mountPage(TransparencyPage, { props });
+		const page = host(container);
+
+		expect(page.querySelector('[data-category="grant"] .topped .top-label')).not.toBeNull();
+		expect(page.querySelector('[data-category="grant"] .labelled-block')).toBeNull();
+		for (const category of ['agreement', 'contract']) {
+			expect(page.querySelector(`[data-category="${category}"] .labelled-block`)).not.toBeNull();
+			expect(page.querySelector(`[data-category="${category}"] .topped`)).toBeNull();
+		}
+		// Named once: the list carries the label, the drawn one is for the eye.
+		expect(
+			page.querySelector('[data-category="grant"] ul')?.getAttribute('aria-label')
+		).toBeTruthy();
+	});
+
 	it('drops a category with no document, and a band’s links with no item', () => {
 		const { container } = mountPage(TransparencyPage, {
 			props: {

@@ -1,9 +1,12 @@
+import { page } from 'vitest/browser';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import type { ProjectCardData } from '../../../content/types.js';
 import ProjectFeature from '../../projects/ProjectFeature.svelte';
 import ProjectShowcase from '../../projects/ProjectShowcase.svelte';
 import ProjectTile from '../../projects/ProjectTile.svelte';
+import '../../../styles/tokens.css';
+import '../../../styles/base.css';
 
 /**
  * The three drawings /what-we-do makes of a project. What each must get
@@ -38,6 +41,88 @@ describe('ProjectFeature', () => {
 		const { container } = render(ProjectFeature, { project: project({ images }) });
 
 		expect(sources(container)).toEqual(['/a.jpg', '/b.jpg', '/c.jpg']);
+	});
+
+	/**
+	 * The design's composition, measured: on a 980 row the prints are the
+	 * squares the design draws (384, 278, 184, 276) at its places, and the
+	 * words stand in the corner the prints leave — beside them, never over one.
+	 */
+	it.each([
+		{
+			align: 'right' as const,
+			prints: [
+				[0, 103, 384],
+				[402, 0, 278],
+				[402, 302, 184],
+				[604, 302, 276]
+			],
+			text: [700, 0]
+		},
+		{
+			align: 'left' as const,
+			prints: [
+				[298, 0, 384],
+				[702, 109, 278],
+				[298, 412, 184],
+				[0, 320, 280]
+			],
+			text: [0, 0]
+		}
+	])('sets four prints around the words on the design grid, words $align', async (expected) => {
+		await page.viewport(1440, 900);
+		const host = document.createElement('div');
+		host.style.width = '980px';
+		document.body.append(host);
+		try {
+			const images = ['/a.jpg', '/b.jpg', '/c.jpg', '/d.jpg'].map((url) => ({
+				url,
+				href: null,
+				label: null
+			}));
+			const { container } = render(
+				ProjectFeature,
+				{ project: project({ images }), align: expected.align },
+				{ baseElement: host }
+			);
+			const row = container.querySelector<HTMLElement>('.feature')!;
+			const origin = row.getBoundingClientRect();
+			const at = (element: Element) => {
+				const box = element.getBoundingClientRect();
+				return [
+					Math.round(box.left - origin.left),
+					Math.round(box.top - origin.top),
+					Math.round(box.width),
+					Math.round(box.height)
+				];
+			};
+
+			const cells = [...row.querySelectorAll('.cell')].map(at);
+			cells.forEach(([left, top, width, height], index) => {
+				const [x, y, side] = expected.prints[index]!;
+				expect(Math.abs(left - x), `print ${index + 1} left`).toBeLessThanOrEqual(2);
+				expect(Math.abs(top - y), `print ${index + 1} top`).toBeLessThanOrEqual(3);
+				expect(Math.abs(width - side), `print ${index + 1} side`).toBeLessThanOrEqual(2);
+				expect(Math.abs(height - width), `print ${index + 1} square`).toBeLessThanOrEqual(1);
+			});
+
+			const [textLeft, textTop, textWidth, textHeight] = at(row.querySelector('.text')!);
+			expect(Math.abs(textLeft - expected.text[0]!)).toBeLessThanOrEqual(2);
+			expect(textTop).toBe(expected.text[1]);
+			expect(Math.abs(textWidth - 280)).toBeLessThanOrEqual(2);
+			// No print stands under the words' own box.
+			for (const [left, top, width, height] of cells) {
+				const apart =
+					left >= textLeft + textWidth ||
+					left + width <= textLeft ||
+					top >= textTop + textHeight ||
+					top + height <= textTop;
+				expect(apart).toBe(true);
+			}
+		} finally {
+			host.remove();
+			await page.viewport(414, 896);
+		}
 	});
 
 	it('shows the cover alone for a project with no gallery', () => {

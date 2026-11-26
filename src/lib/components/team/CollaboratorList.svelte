@@ -105,8 +105,15 @@
 		padding-left: var(--space-4);
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
-		font-size: var(--text-sm);
+		/* The design's list: small body, Thin, on a 25px line; the names Bold. */
+		color: var(--color-navy);
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.5625;
+	}
+
+	strong {
+		font-weight: var(--vit-weight-bold);
 	}
 
 	a {
