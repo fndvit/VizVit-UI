@@ -212,6 +212,71 @@ describe('TimelineRail', () => {
 	});
 });
 
+describe('TimelineEntry, short', () => {
+	const mount = async (format: 'short' | 'expanded' = 'short') => {
+		await page.viewport(1280, 900);
+		return render(TimelineRailProbe, {
+			props: { milestones: sampleTimeline, format, open: 'all' }
+		});
+	};
+
+	it('prints each entry on one line, every one from the same left edge, the rail to their left', async () => {
+		const { container } = await mount();
+		const entries = [...container.querySelectorAll<HTMLElement>('article.entry')];
+		const rail = container.querySelector('.rail')?.getBoundingClientRect();
+		if (!rail) throw new Error('no rail');
+
+		expect(new Set(entries.map((one) => Math.round(one.getBoundingClientRect().left))).size).toBe(
+			1
+		);
+		for (const one of entries) {
+			const parts = [...one.querySelectorAll<HTMLElement>('.meta, h3, .body')].map((part) =>
+				part.getBoundingClientRect()
+			);
+			// One line: every part overlaps every other vertically, and they run left to right.
+			const top = Math.max(...parts.map((box) => box.top));
+			const bottom = Math.min(...parts.map((box) => box.bottom));
+			expect(bottom).toBeGreaterThan(top);
+			for (const [index, box] of parts.entries()) {
+				if (index > 0) expect(box.left).toBeGreaterThanOrEqual(parts[index - 1]!.right - 0.5);
+				expect(box.right).toBeLessThanOrEqual(rail.right + 0.5);
+			}
+			const node = one.querySelector('.node')?.getBoundingClientRect();
+			expect(node && node.right).toBeLessThan(one.getBoundingClientRect().left);
+		}
+	});
+
+	it('cuts a text too long for its line on screen only: whole in the document and under the pointer', async () => {
+		const { container } = await mount();
+		const body = container.querySelector<HTMLElement>('.body.brief');
+		if (!body) throw new Error('no text');
+		const style = getComputedStyle(body);
+		expect(style.whiteSpace).toBe('nowrap');
+		expect(style.textOverflow).toBe('ellipsis');
+		expect(body.getAttribute('title')).toBe(body.textContent);
+	});
+
+	it('changing the format moves the entries to their new places instead of cutting to them', async () => {
+		const { container, rerender } = await mount('expanded');
+		const title = container.querySelector(`#${timelineEntryId(12)} h3`);
+
+		await rerender({ format: 'short' });
+
+		// The same title, not a new one — and its entry is travelling.
+		expect(container.querySelector(`#${timelineEntryId(12)} h3`)).toBe(title);
+		const travelling = [...container.querySelectorAll('li')].filter((item) =>
+			item.getAnimations().some((animation) => !(animation instanceof CSSAnimation))
+		);
+		expect(travelling.length).toBeGreaterThan(0);
+		expect(container.querySelector('.rail')?.classList.contains('switching')).toBe(true);
+		await expect
+			.poll(() => container.querySelector('.rail')?.classList.contains('switching'), {
+				timeout: 3000
+			})
+			.toBe(false);
+	});
+});
+
 describe('TimelineEntry, expanded', () => {
 	const mount = async () => {
 		await page.viewport(1280, 900);
@@ -321,6 +386,14 @@ describe('TimelineEntry, expanded', () => {
 				? Math.abs(line.right - nodeBox.left)
 				: Math.abs(line.left - nodeBox.right);
 			expect(gap).toBeLessThan(1.5);
+			// And the other end is right at the title: a hairline away, on either side.
+			const title = one.querySelector('h3')?.getBoundingClientRect();
+			if (!title) throw new Error('no title');
+			const reach = one.classList.contains('left')
+				? line.left - title.right
+				: title.left - line.right;
+			expect(reach).toBeGreaterThan(0);
+			expect(reach).toBeLessThan(10);
 			// The node is centred on the rail.
 			const rail = container.querySelector('.rail')?.getBoundingClientRect();
 			if (!rail) throw new Error('no rail');

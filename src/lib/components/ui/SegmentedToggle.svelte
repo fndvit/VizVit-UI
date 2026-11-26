@@ -96,14 +96,14 @@
 		display: inline-flex;
 		padding: 2px;
 		border: 1px solid var(--color-brand);
-		border-radius: var(--radius);
+		border-radius: 999px;
 		background: var(--color-surface);
 	}
 
 	.option {
-		padding: var(--space-1) var(--space-3);
+		padding: 0.2rem var(--space-3);
 		border: 0;
-		border-radius: calc(var(--radius) - 2px);
+		border-radius: 999px;
 		background: transparent;
 		color: inherit;
 		font: inherit;

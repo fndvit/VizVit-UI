@@ -5,6 +5,7 @@
 	import { collectionEditing } from '../../edit/collection.svelte.js';
 	import type { CollectionRef } from '../../edit/types.js';
 	import type { TimelineFormat } from '../../utils/milestone-list-contract.js';
+	import { untrack } from 'svelte';
 	import { timelineYearId, timelineYears } from '../../utils/milestones.js';
 	import TimelineEntry from './TimelineEntry.svelte';
 	import type { MilestoneEditMap } from './TimelineMilestone.svelte';
@@ -35,7 +36,15 @@
 	 * the one list a host loads serves this and the oldest-first track.
 	 *
 	 * On a narrow screen the rail moves to the left edge and every entry
-	 * hangs off it in one column.
+	 * hangs off it in one column — and so it does, at any width, in the
+	 * `short` format: one line an entry, all from the same left edge.
+	 *
+	 * CHANGING THE FORMAT is a move, not a cut. The entry the reader was
+	 * looking at stays where it was on the screen (the page is scrolled by
+	 * however far it moved in the document), and every entry in sight
+	 * travels from where its title stood to where it stands now, while the
+	 * pictures fold in or away. Under reduced motion the first half still
+	 * happens and the second does not.
 	 *
 	 * Collection editing follows `Timeline`'s rule: an add slot before each
 	 * entry and one at the end, a remove on each frame, and NO reorder — the
@@ -67,6 +76,74 @@
 	let unfolded = $state<Record<string, boolean>>({});
 	/** Set for one frame around an on-demand unfold, so it does not animate. */
 	let instant = $state(false);
+
+	/** Set for the length of a change of format: what arrives with it fades in. */
+	let switching = $state(false);
+	const SWITCH_MS = 600;
+
+	interface Stand {
+		left: number;
+		top: number;
+	}
+	/** Where the titles in sight stood before the format changed, by entry id. */
+	let stood: { titles: Record<string, Stand>; anchor: string | null } | null = null;
+
+	const titleOf = (entry: Element): Element | null => entry.querySelector('h3');
+
+	// Before the document changes: where each title in sight stands, and
+	// which entry the reader is at — the first whose title is on screen,
+	// once the rail's top has scrolled away (at the page's top the heading
+	// is the anchor, and nothing needs correcting).
+	$effect.pre(() => {
+		void format;
+		const rail = untrack(() => root);
+		if (!rail || typeof window === 'undefined') return;
+		const screen = window.innerHeight;
+		const titles: Record<string, Stand> = {};
+		let anchor: string | null = null;
+		const scrolled = rail.getBoundingClientRect().top < 0;
+		for (const entry of rail.querySelectorAll('article[id]')) {
+			const box = titleOf(entry)?.getBoundingClientRect();
+			if (!box || box.height === 0 || box.bottom < -screen || box.top > 2 * screen) continue;
+			titles[entry.id] = { left: box.left, top: box.top };
+			if (scrolled && anchor === null && box.top >= 0 && box.top < screen) anchor = entry.id;
+		}
+		stood = { titles, anchor };
+	});
+
+	// After it has: hold the reader's entry still, then let the others travel.
+	$effect(() => {
+		void format;
+		const rail = untrack(() => root);
+		const before = stood;
+		stood = null;
+		if (!rail || !before || Object.keys(before.titles).length === 0) return;
+		const now = (id: string): DOMRect | undefined => {
+			const entry = rail.querySelector(`#${CSS.escape(id)}`);
+			return entry ? titleOf(entry)?.getBoundingClientRect() : undefined;
+		};
+		const was = before.anchor ? before.titles[before.anchor] : undefined;
+		const held = before.anchor ? now(before.anchor) : undefined;
+		if (was && held && Math.abs(held.top - was.top) >= 1) {
+			window.scrollBy({ top: held.top - was.top, behavior: 'instant' });
+		}
+		if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+		for (const [id, from] of Object.entries(before.titles)) {
+			const to = now(id);
+			const item = rail.querySelector(`#${CSS.escape(id)}`)?.closest('li');
+			if (!to || !item || typeof item.animate !== 'function') continue;
+			const dx = from.left - to.left;
+			const dy = from.top - to.top;
+			if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+			item.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
+				duration: SWITCH_MS,
+				easing: 'cubic-bezier(0.3, 0.8, 0.3, 1)'
+			});
+		}
+		switching = true;
+		const done = setTimeout(() => (switching = false), SWITCH_MS + 100);
+		return () => clearTimeout(done);
+	});
 
 	const isFolded = (year: string, index: number): boolean =>
 		folding && !allOpen && index > 0 && !unfolded[year];
@@ -180,6 +257,8 @@
 	class={`rail ${format}`}
 	class:folding={folding && !allOpen}
 	class:instant
+	class:switching
+	style={`--switch-ms: ${SWITCH_MS}ms`}
 	role="region"
 	aria-label={config.messages.timeline_label()}
 >
@@ -241,6 +320,8 @@
 		left: 50%;
 		width: 1px;
 		background: var(--color-navy);
+		/* Between two formats the line travels with the entries. */
+		transition: left var(--switch-ms) var(--rail-ease);
 	}
 
 	.year {
@@ -314,12 +395,12 @@
 	   starts beside its lower half: the design's stagger, not a table. */
 	li.left {
 		grid-column: 1;
-		padding-left: var(--space-6);
+		padding-left: var(--space-3);
 	}
 
 	li.right {
 		grid-column: 2;
-		padding-right: var(--space-6);
+		padding-right: var(--space-3);
 	}
 
 	/* A year the reader has scrolled to: its entries arrive one after
@@ -345,8 +426,61 @@
 		}
 	}
 
+	/* THE SHORT FORMAT: one column off a rail at the left edge, a line an
+	   entry — the narrow screen's drawing, at any width. `TimelineEntry`
+	   places its node 2.25rem left of the line's start. */
+	.short.rail::before {
+		left: 1.25rem;
+	}
+
+	.short header {
+		padding-left: 3.5rem;
+	}
+
 	.short ol {
-		row-gap: var(--space-3);
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: var(--space-2);
+		padding: var(--space-3) 0 var(--space-4) 3.5rem;
+	}
+
+	.short li.left,
+	.short li.right {
+		grid-column: 1;
+		/* Beats the inline span: one column has nothing to stagger against. */
+		grid-row: auto !important;
+		min-width: 0;
+		padding-inline: 0;
+	}
+
+	/* What a change of format brings in — the pictures, the one-line text —
+	   arrives as the entries reach their places: the collage drawn from its
+	   top edge down, the text faded in. */
+	.switching :global(.stage),
+	.switching :global(.brief) {
+		animation: format-in var(--switch-ms) var(--rail-ease) both;
+	}
+
+	@keyframes format-in {
+		from {
+			opacity: 0;
+			clip-path: inset(0 0 100% 0);
+		}
+
+		to {
+			opacity: 1;
+			clip-path: inset(0 0 0 0);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.rail::before {
+			transition: none;
+		}
+
+		.switching :global(.stage),
+		.switching :global(.brief) {
+			animation: none;
+		}
 	}
 
 	.add-slot {
@@ -369,8 +503,13 @@
 			padding-left: 2.5rem;
 		}
 
-		ol {
-			grid-template-columns: 1fr;
+		ol,
+		.short ol {
+			grid-template-columns: minmax(0, 1fr);
+			padding-left: 2.5rem;
+		}
+
+		.short header {
 			padding-left: 2.5rem;
 		}
 

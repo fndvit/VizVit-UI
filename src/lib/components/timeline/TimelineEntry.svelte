@@ -32,8 +32,10 @@
 	 * ONE entry of the /timeline rail: its date and place, its title in the
 	 * colour of its kind, and — in the `expanded` format — its pictures as an
 	 * irregular collage (`EntryCollage`). `short` prints the date, the title
-	 * and the text under it, always shown and with no picture: the same
-	 * list, readable straight down.
+	 * and the text on ONE line, always shown and with no picture: the same
+	 * list, readable straight down a single left edge. A text too long for
+	 * its line is cut with an ellipsis on screen only — it is whole in the
+	 * document, and under the pointer as the line's `title`.
 	 *
 	 * The TEXT and where the entry leads are there on demand: under the
 	 * pointer, on keyboard focus (an entry with something to say is a tab
@@ -232,7 +234,13 @@
 		</div>
 		{#if !expanded && (milestone.body || (editing && edit?.body !== undefined))}
 			<Editable edit={edit?.body} value={milestone.body ?? ''}>
-				{#snippet children(text, attrs)}<p class="body brief" {...attrs}>{text}</p>{/snippet}
+				{#snippet children(text, attrs)}<p
+						class="body brief"
+						title={editing ? undefined : text}
+						{...attrs}
+					>
+						{text}
+					</p>{/snippet}
 			</Editable>
 		{/if}
 		{#if expanded && (reveals || pictures.length > 0)}
@@ -310,7 +318,9 @@
 		gap: var(--space-1);
 		/* The block an expanded entry with pictures reserves: the collage
 		   alone at rest, the text and a smaller collage when asked. */
-		--entry-stage: 17rem;
+		--entry-stage: 23rem;
+		/* The room left between the title and the hairline that points at it. */
+		--entry-tick-gap: 0.375rem;
 		/* The node's side, and half the gutter `TimelineRail` leaves for the
 		   rail (3rem of its 6rem; 1.25rem of its 2.5rem inset when narrow). */
 		--entry-node: 1.75rem;
@@ -369,28 +379,24 @@
 		transform: translate(-50%, -50%);
 	}
 
-	/* From the title to the node's near edge — never under it. */
+	/* From the node's near edge — never under it — to just short of the
+	   title: the same short hairline on both sides, lying in the rail's
+	   gutter, so it always ends right at the text it points at. */
 	.connector {
-		position: relative;
+		position: absolute;
+		top: 50%;
 		z-index: 1;
-		flex: 1 1 var(--space-4);
-		min-width: var(--space-4);
+		width: calc(var(--entry-reach) - var(--entry-node) / 2 - var(--entry-tick-gap));
 		height: 1px;
 		background: var(--color-navy);
 	}
 
 	.left .connector {
-		margin-right: calc(-1 * var(--entry-reach) + var(--entry-node) / 2);
+		right: calc(-1 * var(--entry-reach) + var(--entry-node) / 2);
 	}
 
-	/* On the right the title starts where the date does, so its line lies
-	   in the gutter instead of pushing the title along. */
 	.right .connector {
-		position: absolute;
-		top: 50%;
 		left: calc(-1 * var(--entry-reach) + var(--entry-node) / 2);
-		width: calc(var(--entry-reach) - var(--entry-node) / 2 - var(--space-2));
-		min-width: 0;
 	}
 
 	/* The reserved block. With pictures its height is fixed and the two
@@ -452,9 +458,92 @@
 		max-width: 34rem;
 	}
 
-	/* The short format's text: under the title, always there. */
+	/* THE SHORT FORMAT: one line an entry — the date and place, the title,
+	   the text — every one starting from the same left edge, the rail to
+	   their left. The date keeps a column of its own so the titles line up
+	   under each other; the text takes what is left and is cut where the
+	   line ends. */
+	.entry.short {
+		--entry-node: 1.25rem;
+		--entry-reach: 2.25rem;
+		flex-direction: row;
+		align-items: baseline;
+		gap: var(--space-3);
+	}
+
+	.short .meta {
+		flex: 0 0 11rem;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	/* Not the node's frame here: the node and its hairline hang off the
+	   whole line, at its left edge and on its middle. */
+	.short .title-row {
+		position: static;
+		flex: 0 1 auto;
+		min-width: 0;
+		max-width: 55%;
+	}
+
+	.short h3 {
+		min-width: 0;
+		overflow: hidden;
+		font-size: var(--text-base);
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.short .node {
+		left: calc(-1 * var(--entry-reach));
+		right: auto;
+		transform: translate(-50%, -50%);
+	}
+
+	.short .connector {
+		left: calc(-1 * var(--entry-reach) + var(--entry-node) / 2);
+		right: auto;
+	}
+
 	.brief {
-		margin-top: var(--space-1);
+		flex: 1 1 0;
+		min-width: 0;
+		max-width: none;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		color: var(--color-ink-secondary);
+	}
+
+	/* Editing: the text is being written, so all of it shows. */
+	.entry.short.editing {
+		flex-wrap: wrap;
+	}
+
+	.entry.short.editing .brief {
+		flex-basis: 100%;
+		overflow: visible;
+		white-space: normal;
+	}
+
+	/* THE EXPANDED FORMAT, on the rail's left: everything is set against
+	   the rail — the date, the title and the text end at it, the collage
+	   fills the column — so the title stands a hairline away from its node
+	   exactly as one on the right does. */
+	@media (min-width: 721px) {
+		.entry.expanded.left {
+			text-align: right;
+		}
+
+		.expanded.left .title-row,
+		.expanded.left .links {
+			justify-content: flex-end;
+		}
+
+		.expanded.left .body {
+			margin-left: auto;
+		}
 	}
 
 	/* What is left of the stage: the collage fills it and follows it. It
@@ -463,7 +552,6 @@
 		flex: 1 1 0;
 		min-height: 45%;
 		margin-top: var(--space-2);
-		max-width: 30rem;
 	}
 
 	/* Editing: everything shown, nothing borrowed — the collage keeps the
@@ -580,6 +668,26 @@
 
 		.connector {
 			display: none;
+		}
+
+		/* No room for one line: the date and the title share the first, the
+		   text — still one line, still cut — takes the second. */
+		.entry.short {
+			--entry-reach: 1.25rem;
+			flex-wrap: wrap;
+			row-gap: 0;
+		}
+
+		.short .meta {
+			flex: 0 0 auto;
+		}
+
+		.short .title-row {
+			max-width: 100%;
+		}
+
+		.short .brief {
+			flex-basis: 100%;
 		}
 	}
 </style>

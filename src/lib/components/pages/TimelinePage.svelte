@@ -229,6 +229,45 @@
 		margin-block: var(--space-4);
 	}
 
+	/* The filters: compact outlined pills, the chosen one filled — the same
+	   drawing as the format switch beside the heading. The chip itself is
+	   the shared `GhostButton`; this page only dresses it. */
+	.controls :global(button.chip) {
+		padding: 0.2rem var(--space-3);
+		border: 1px solid var(--color-navy);
+		border-radius: 999px;
+		background: transparent;
+		color: var(--color-navy);
+		font-size: var(--text-sm);
+		line-height: 1.5;
+		transition:
+			background var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
+	}
+
+	.controls :global(button.chip:hover) {
+		border-color: var(--color-brand);
+		color: var(--color-brand);
+	}
+
+	.controls :global(button.chip[aria-pressed='true']) {
+		border-color: var(--color-brand);
+		background: var(--color-brand);
+		color: var(--color-surface);
+	}
+
+	.controls :global(button.chip:focus-visible) {
+		outline: 2px solid var(--color-navy);
+		outline-offset: 2px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.controls :global(button.chip) {
+			transition: none;
+		}
+	}
+
 	.history {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
