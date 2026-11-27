@@ -2,13 +2,19 @@
 	@component CrossfadeVideo
 
 	One responsive video: a desktop element and a mobile element, each with the
-	same three `<source>`s (webm → "safe" mp4 → mp4), plus the play / ended /
-	replay state that every scrolly video on the site used to re-implement.
+	same `<source>`s (webm → "safe" mp4, and a main mp4 when one is given), plus
+	the play / ended / replay state that every scrolly video on the site used to
+	re-implement.
 
 	Only one of the two elements is ever displayed (`desktopClass` /
-	`mobileClass` carry the breakpoint), but both exist so the browser picks the
-	right encode without a JS media query — the arrangement the feature
-	components already used.
+	`mobileClass` carry the breakpoint), and only the displayed one is given
+	its `<source>`s, its poster and its `play()` calls. A `<video>` hidden with
+	`display: none` still downloads, so sourcing both made every device fetch
+	both encodes. Which one is displayed is read from the computed style once
+	the component is on the page and again on resize — the breakpoint stays in
+	the host's CSS, the component never learns the media query. Where neither
+	class hides anything (no stylesheet), both elements are displayed and both
+	are sourced.
 
 	Playback comes in two flavours:
 	- **managed** (default): the component plays from the first frame whenever
@@ -24,14 +30,15 @@
 	source first, ignore its alpha channel (the transparent area paints opaque
 	white — or, on older WebKit, the clip never plays), and never fall back to
 	the mp4s behind it. There is no feature test for transparent VP9, so the
-	engine is read from the user agent
-	once the component is on the page (`isAppleWebKit`); the server renders
-	all three sources, and a WebKit client rebuilds the elements without the
-	webm right after mount — one extra element setup, on that engine only.
+	engine is read from the user agent once the component is on the page
+	(`isAppleWebKit`).
+
+	Both decisions need the browser, so the server renders the two elements
+	with no `<source>` at all and the client builds the sourced ones on mount.
 
 	@prop {string} [srcBase] - Folder the standard file names expand from:
-		`<srcBase>/desktop.webm`, `/desktop-safe.mp4`, `/desktop.mp4` and the
-		matching `mobile.*`. Ignored when `sources` is given.
+		`<srcBase>/desktop.webm`, `/desktop-safe.mp4` and the matching
+		`mobile.*`. Ignored when `sources` is given.
 	@prop {CrossfadeVideoSources} [sources] - Explicit per-breakpoint sources,
 		for folders that don't follow the `desktop.*` / `mobile.*` naming.
 	@prop {boolean} [active=true] - Whether this video is the one on screen.
@@ -54,14 +61,17 @@
 	@prop {() => void} [onended] - Called once when the video reaches its end.
 -->
 <script lang="ts" module>
-	/** The three encodes one breakpoint offers, in `<source>` order. */
+	/** The encodes one breakpoint offers, in `<source>` order. */
 	export type CrossfadeVideoTrack = {
 		/** VP9/webm, preferred where it decodes. */
 		webm: string;
-		/** Conservatively encoded mp4, for players that choke on the main one. */
+		/** Conservatively encoded mp4 (yuv420p), the one every mp4 player takes. */
 		mp4Safe: string;
-		/** Main h.264 mp4. */
-		mp4: string;
+		/**
+		 * Main h.264 mp4, offered last. Optional: a browser only reaches it when
+		 * the safe mp4 fails to load, so most folders need not ship one.
+		 */
+		mp4?: string;
 	};
 
 	/** Both breakpoints' encodes. */
@@ -114,13 +124,11 @@
 		sources ?? {
 			desktop: {
 				webm: `${srcBase}/desktop.webm`,
-				mp4Safe: `${srcBase}/desktop-safe.mp4`,
-				mp4: `${srcBase}/desktop.mp4`
+				mp4Safe: `${srcBase}/desktop-safe.mp4`
 			},
 			mobile: {
 				webm: `${srcBase}/mobile.webm`,
-				mp4Safe: `${srcBase}/mobile-safe.mp4`,
-				mp4: `${srcBase}/mobile.mp4`
+				mp4Safe: `${srcBase}/mobile-safe.mp4`
 			}
 		}
 	);
@@ -129,25 +137,57 @@
 	 * Whether to leave the webm `<source>` out — true on Apple's WebKit, which
 	 * drops transparent VP9's alpha (or does not play it) and never falls back
 	 * once it has picked it.
-	 * Decided on mount: the server cannot know the browser, so it renders every
-	 * source and the client drops the webm, rebuilding the elements, if needed.
+	 * Decided on mount: the server cannot know the browser.
 	 */
 	let skipWebm = $state(false);
-	onMount(() => {
-		skipWebm = isAppleWebKit();
-	});
-
-	/** Recreating the elements is the only way a `<source>` swap takes effect. */
-	const srcKey = $derived(`${skipWebm}|${resolved.desktop.webm}|${resolved.mobile.webm}`);
 
 	let desktopEl = $state<HTMLVideoElement | null>(null);
 	let mobileEl = $state<HTMLVideoElement | null>(null);
 	let ended = $state(false);
 
-	/** Both elements, in the order they are played/paused. */
-	const elements = $derived([desktopEl, mobileEl]);
+	/**
+	 * Which of the two elements the host's CSS displays. Neither until the
+	 * component is on the page, so nothing is sourced — and nothing downloads —
+	 * before the breakpoint is known.
+	 */
+	let shown = $state({ desktop: false, mobile: false });
 
-	/** Rewinds and plays both elements. Autoplay rejections are expected. */
+	/**
+	 * Whether an element is displayed by its own classes.
+	 *
+	 * @param el - The `<video>` element, or `null` before it is bound.
+	 * @returns `true` unless the element computes to `display: none`.
+	 */
+	function isDisplayed(el: HTMLVideoElement | null): boolean {
+		return el !== null && getComputedStyle(el).display !== 'none';
+	}
+
+	/** Re-reads which element is displayed; a no-op when nothing changed. */
+	function measureShown() {
+		const next = { desktop: isDisplayed(desktopEl), mobile: isDisplayed(mobileEl) };
+		if (next.desktop !== shown.desktop || next.mobile !== shown.mobile) shown = next;
+	}
+
+	onMount(() => {
+		skipWebm = isAppleWebKit();
+		measureShown();
+		// A resize (or a rotation) can cross the host's breakpoint.
+		window.addEventListener('resize', measureShown);
+		return () => window.removeEventListener('resize', measureShown);
+	});
+
+	/**
+	 * Recreating the elements is the only way a `<source>` change takes effect,
+	 * so the key carries everything that decides the `<source>` children.
+	 */
+	const srcKey = $derived(
+		`${skipWebm}|${shown.desktop}|${shown.mobile}|${resolved.desktop.webm}|${resolved.mobile.webm}`
+	);
+
+	/** The displayed element(s) — the only ones played and paused. */
+	const elements = $derived([shown.desktop ? desktopEl : null, shown.mobile ? mobileEl : null]);
+
+	/** Rewinds and plays the displayed element. Autoplay rejections are expected. */
 	function playFromStart() {
 		ended = false;
 		for (const el of elements) {
@@ -184,6 +224,17 @@
 	});
 </script>
 
+<!-- One breakpoint's `<source>` children, in the order the browser tries them. -->
+{#snippet trackSources(track: CrossfadeVideoTrack)}
+	{#if !skipWebm}
+		<source src={track.webm} type="video/webm" />
+	{/if}
+	<source src={track.mp4Safe} type="video/mp4" />
+	{#if track.mp4}
+		<source src={track.mp4} type="video/mp4" />
+	{/if}
+{/snippet}
+
 {#key srcKey}
 	<!-- Desktop -->
 	<video
@@ -192,15 +243,13 @@
 		playsinline
 		{autoplay}
 		{loop}
-		{poster}
+		poster={shown.desktop ? poster : undefined}
 		onended={handleEnded}
 		class="{className} {desktopClass}"
 	>
-		{#if !skipWebm}
-			<source src={resolved.desktop.webm} type="video/webm" />
+		{#if shown.desktop}
+			{@render trackSources(resolved.desktop)}
 		{/if}
-		<source src={resolved.desktop.mp4Safe} type="video/mp4" />
-		<source src={resolved.desktop.mp4} type="video/mp4" />
 	</video>
 
 	<!-- Mobile -->
@@ -210,15 +259,13 @@
 		playsinline
 		{autoplay}
 		{loop}
-		{poster}
+		poster={shown.mobile ? poster : undefined}
 		onended={handleEnded}
 		class="{className} {mobileClass}"
 	>
-		{#if !skipWebm}
-			<source src={resolved.mobile.webm} type="video/webm" />
+		{#if shown.mobile}
+			{@render trackSources(resolved.mobile)}
 		{/if}
-		<source src={resolved.mobile.mp4Safe} type="video/mp4" />
-		<source src={resolved.mobile.mp4} type="video/mp4" />
 	</video>
 
 	{#if ended && replayable}
