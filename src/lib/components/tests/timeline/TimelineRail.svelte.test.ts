@@ -64,11 +64,14 @@ describe('TimelineRail', () => {
 		expect(band?.querySelector('.fold')?.getBoundingClientRect().height).toBe(0);
 
 		band?.scrollIntoView({ block: 'start' });
-		await expect.poll(() => folded(container)[1]).toBe(false);
+		// The observer answers on a rendered frame: slow on a loaded CI runner.
+		await expect.poll(() => folded(container)[1], { timeout: 10_000 }).toBe(false);
 		// One at a time: 2024's line is on screen too, and waits its turn.
 		expect(folded(container)[2]).toBe(true);
 		await expect
-			.poll(() => band?.querySelector('.fold')?.getBoundingClientRect().height ?? 0)
+			.poll(() => band?.querySelector('.fold')?.getBoundingClientRect().height ?? 0, {
+				timeout: 10_000
+			})
 			.toBeGreaterThan(20);
 		window.scrollTo(0, 0);
 	});
