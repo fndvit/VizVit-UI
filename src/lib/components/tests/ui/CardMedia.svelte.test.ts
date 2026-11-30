@@ -16,6 +16,9 @@ function lightness(element: Element): number {
 	return (r! + g! + b!) / (3 * 255);
 }
 
+/** Bytes no decoder accepts as a picture, so `<img>` fires `error` with no request made. */
+const UNDECODABLE_PICTURE = 'data:image/webp;base64,bm90IGEgcGljdHVyZQ==';
+
 describe('CardMedia', () => {
 	// The review's rule: a picture still to be added shows as a grey block,
 	// so it is obvious content is missing — never as nothing.
@@ -54,13 +57,14 @@ describe('CardMedia', () => {
 	it('falls back to the block when the picture cannot be fetched', async () => {
 		const { container } = render(CardMedia, {
 			// Eager: a lazy picture out of sight is never asked for, so it never fails.
-			props: { src: '/no-such-picture.webp', alt: 'A map', loading: 'eager' }
+			// A picture that cannot be DECODED, carried in the address itself: the
+			// browser fails it without asking anyone. A path that 404s was the dev
+			// server's to answer, and with the whole suite running it took longer
+			// than any timeout worth writing — the test failed one run in two.
+			props: { src: UNDECODABLE_PICTURE, alt: 'A map', loading: 'eager' }
 		});
 
-		// The failed fetch is the dev server's to answer: slow when the whole suite runs.
-		await expect
-			.poll(() => container.querySelector('.placeholder'), { timeout: 10_000 })
-			.not.toBeNull();
+		await expect.poll(() => container.querySelector('.placeholder')).not.toBeNull();
 		expect(container.querySelector('img')).toBeNull();
 		expect(container.querySelector('.placeholder')?.getAttribute('aria-label')).toBe('A map');
 	});
