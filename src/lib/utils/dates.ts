@@ -38,3 +38,27 @@ export function formatDate(isoValue: string, locale: Locale): string {
 export function yearOf(isoDate: string): string {
 	return isoDate.slice(0, 4);
 }
+
+/**
+ * A timeline entry's date at the precision it is KNOWN to: the day as
+ * «05/11/2026» (the rail's compact form, digits only), the month as
+ * «novembre de 2026», the year alone. `occurredOn` is always a whole date —
+ * the column is one — so an imprecise entry stores the first of its month or
+ * year, and printing that day would state something nobody recorded.
+ *
+ * Date-only values are calendar days, rendered verbatim in UTC like
+ * `formatDate` does.
+ */
+export function formatDateAt(
+	isoDate: string,
+	precision: 'day' | 'month' | 'year',
+	locale: Locale
+): string {
+	if (precision === 'year') return yearOf(isoDate);
+	return new Intl.DateTimeFormat(
+		LOCALE_TAG[locale],
+		precision === 'month'
+			? { month: 'long', year: 'numeric', timeZone: 'UTC' }
+			: { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }
+	).format(new Date(`${isoDate.slice(0, 10)}T00:00:00Z`));
+}

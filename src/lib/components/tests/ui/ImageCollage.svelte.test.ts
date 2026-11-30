@@ -27,6 +27,37 @@ describe('ImageCollage', () => {
 		expect(areas.every((area) => area.length > 0)).toBe(true);
 	});
 
+	it('staggered: the small pictures start above the large one, the fourth ends below it, and no two overlap', () => {
+		const { container } = render(ImageCollage, {
+			props: { images: images.slice(0, 4), composition: 'staggered' }
+		});
+
+		const collage = container.querySelector<HTMLElement>('.collage')!;
+		collage.style.width = '836px';
+		const [big, first, second, fourth] = [...container.querySelectorAll('.cell')].map((cell) =>
+			cell.getBoundingClientRect()
+		);
+		expect(first!.top).toBeLessThan(big!.top);
+		expect(fourth!.bottom).toBeGreaterThan(big!.bottom);
+		// The design's squares: 384, 184, 184 and 232 of the collage's 836.
+		expect(Math.round(big!.width)).toBe(384);
+		expect(Math.round(first!.height)).toBe(184);
+		expect(Math.round(second!.height)).toBe(184);
+		expect(Math.round(fourth!.height)).toBe(232);
+		// Apart: a column's gap between neighbours, a row's between the small two.
+		expect(first!.left - big!.right).toBeCloseTo(18, 0);
+		expect(second!.top - first!.bottom).toBeCloseTo(15, 0);
+		expect(fourth!.left - first!.right).toBeCloseTo(18, 0);
+	});
+
+	it('with no images, draws a grey placeholder frame only when asked to', () => {
+		const { container } = render(ImageCollage, { props: { images: [], placeholder: true } });
+
+		expect(container.querySelectorAll('.collage.empty .cell')).toHaveLength(1);
+		expect(container.querySelector('.collage .placeholder')).not.toBeNull();
+		expect(container.querySelector('img')).toBeNull();
+	});
+
 	it('renders nothing for no images, and the alt on the large image only', () => {
 		expect(
 			render(ImageCollage, { props: { images: [] } }).container.querySelector('.collage')

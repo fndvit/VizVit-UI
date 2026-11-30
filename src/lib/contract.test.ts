@@ -101,6 +101,8 @@ const CONTRACT_MODULES = [
 	'config/edit-messages.ts',
 	'content/types.ts',
 	'content/pages.ts',
+	'content/projects.ts',
+	'content/story.ts',
 	'edit/types.ts',
 	'edit/helpers.ts',
 	'utils/weekly-list-contract.ts',
@@ -109,7 +111,8 @@ const CONTRACT_MODULES = [
 	'forms/types.ts',
 	'utils/paths.ts',
 	'utils/document-title.ts',
-	'components/ui/figure/paths.ts'
+	'components/ui/figure/paths.ts',
+	'components/ui/tile-shapes.ts'
 ] as const;
 
 describe('the contract subpath', () => {

@@ -20,6 +20,7 @@
 </script>
 
 <script lang="ts">
+	import { getUiConfig } from '../../config/context.js';
 	import type { CollaboratorData } from '../../content/types.js';
 	import AddSlot from '../../edit/chrome/AddSlot.svelte';
 	import EditFrame from '../../edit/chrome/EditFrame.svelte';
@@ -40,6 +41,11 @@
 	}
 
 	let { collaborators, editFor, collection }: Props = $props();
+
+	const config = getUiConfig();
+	// «Name in Project»: the word between the two is wording, so it follows
+	// the locale like every other string on the page.
+	const joiner = $derived(config.messages.collaborators_in());
 
 	// The structural half (add slot, removal for rows with an id) — see
 	// collectionEditing.
@@ -77,7 +83,7 @@
 					<EditPanel {rows} />
 				{/snippet}
 				<strong>{collaborator.personName}</strong>
-				·
+				{joiner}
 				{#if collaborator.url}
 					<a href={collaborator.url} rel="external noopener">{collaborator.affiliation}</a>
 				{:else}
@@ -99,10 +105,24 @@
 		padding-left: var(--space-4);
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		/* The design's list: small body, Thin, on a 25px line; the names Bold. */
+		color: var(--color-navy);
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.5625;
+	}
+
+	strong {
+		font-weight: var(--vit-weight-bold);
 	}
 
 	a {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	a:hover {
 		color: var(--color-brand);
 	}
 

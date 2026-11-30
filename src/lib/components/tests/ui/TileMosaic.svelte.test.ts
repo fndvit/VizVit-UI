@@ -76,7 +76,9 @@ describe('TileMosaic, under the pointer', () => {
 	});
 
 	it('turns at once under the pointer and settles back slowly, so a hand leaves a wake', () => {
-		const { container } = render(TileMosaic, { props: { cols: 2, rows: 2, seed: 2, density: 1 } });
+		const { container } = render(TileMosaic, {
+			props: { cols: 2, rows: 2, seed: 2, density: 1, hover: true }
+		});
 		const svg = container.querySelector<SVGSVGElement>('svg')!;
 		const shape = container.querySelector<SVGElement>('g.tile > .shape')!;
 
@@ -88,8 +90,23 @@ describe('TileMosaic, under the pointer', () => {
 		expect(seconds(getComputedStyle(shape).transitionDuration)).toBe(5);
 	});
 
+	it('rests by default: no cell feels the pointer, so no tile turns — until a host asks for the hover', () => {
+		const props = { cols: 2, rows: 2, seed: 2, density: 1 };
+		const resting = render(TileMosaic, { props });
+		const answering = render(TileMosaic, { props: { ...props, hover: true } });
+
+		const cellEvents = (container: Element) =>
+			getComputedStyle(container.querySelector('g.tile > .cell')!).pointerEvents;
+		expect(resting.container.querySelector('svg')?.classList.contains('hover')).toBe(false);
+		expect(cellEvents(resting.container)).toBe('none');
+		expect(answering.container.querySelector('svg')?.classList.contains('hover')).toBe(true);
+		expect(cellEvents(answering.container)).toBe('all');
+	});
+
 	it('feels the pointer through a still, unseen cell rather than the shape that turns', () => {
-		const { container } = render(TileMosaic, { props: { cols: 4, rows: 4, seed: 2, density: 1 } });
+		const { container } = render(TileMosaic, {
+			props: { cols: 4, rows: 4, seed: 2, density: 1, hover: true }
+		});
 
 		for (const group of container.querySelectorAll<SVGGElement>('svg > g.tile')) {
 			const shape = group.firstElementChild!;

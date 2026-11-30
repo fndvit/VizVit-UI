@@ -8,6 +8,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 | Version                       | Released   | What it is                                                                               |
 | ----------------------------- | ---------- | ---------------------------------------------------------------------------------------- |
 | [Unreleased](./unreleased.md) | —          | On `main`, not yet in a tagged version                                                   |
+| [0.36.0](./0.36.0.md)         | 2026-11-30 | The site's redesign: six pages, story blocks, the timeline rail, portraits, type scale   |
 | [0.35.2](./0.35.2.md)         | 2026-11-06 | `CrossfadeVideo` plays the mp4 on Safari and iOS, never the transparent webm             |
 | [0.35.1](./0.35.1.md)         | 2026-10-08 | Edit mode: an empty inline-editable block shows a placeholder                            |
 | [0.35.0](./0.35.0.md)         | 2026-09-30 | `SplashHero` and the `TimelineAreas` scrolly on the home page; `tools` category          |

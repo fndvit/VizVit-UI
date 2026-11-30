@@ -177,6 +177,8 @@ export interface UiMessages {
 	 * a link's text and address are one editorial gesture, so both are keys.
 	 */
 	nav_whoWeAre(): string;
+	/** The word between a collaborator and what they collaborated in: «Ada **in** World water map». */
+	collaborators_in(): string;
 	nav_whatWeDo(): string;
 	nav_getInvolved(): string;
 	nav_weeklies(): string;
@@ -198,7 +200,46 @@ export interface UiMessages {
 	timeline_searchPlaceholder(): string;
 	timeline_filterLabel(): string;
 	timeline_empty(): string;
+	/**
+	 * The /timeline page (`TimelinePage`): the three chips, the format switch
+	 * and its two options, the year scrubber's name, and the two links under
+	 * an entry that is about a project. `timeline_goToProject` may carry `**`
+	 * runs around the project's name, like `timeline_toProject`.
+	 */
+	milestone_kind_collaboration(): string;
+	milestone_kind_passion(): string;
+	milestone_kind_appearance(): string;
+	/** /transparency's document title: the page has no single heading of its own. */
+	nav_transparency(): string;
+	/** The three columns of /transparency's financial reports, named in the plural. */
+	document_category_agreement(): string;
+	document_category_grant(): string;
+	document_category_contract(): string;
+	timeline_formatLabel(): string;
+	timeline_formatExpanded(): string;
+	timeline_formatShort(): string;
+	timeline_yearsLabel(): string;
+	timeline_goToProject(params: { project: string }): string;
+	timeline_behindTheScenes(): string;
 	back_label(): string;
+	/**
+	 * /what-we-do's links, each a sentence with `**bold**` runs (`ArrowLink`,
+	 * and the mask over a passion project's picture): to a project's own
+	 * story, to the project itself on its own site, and the two «See all»
+	 * under the groups. Where the last two LEAD is not wording — it is
+	 * `PROJECT_SEE_ALL_HREF`, the timeline filtered by the kind.
+	 */
+	projects_behindTheScenes(): string;
+	projects_toProject(): string;
+	projects_seeAllCollaborations(): string;
+	projects_seeAllPassion(): string;
+	/**
+	 * A project's own page: the line over its title, and the way back up the
+	 * page's left edge — a sentence with a `**bold**` run, set on its side
+	 * (`VerticalLabel`).
+	 */
+	projects_storyKicker(): string;
+	projects_backToWhatWeDo(): string;
 	weeklie_sources(): string;
 	weeklie_keepExploring(): string;
 	/**

@@ -110,6 +110,17 @@
 
 		<div class="menu" id="site-menu" class:open={isMenuOpen}>
 			<ul class="links">
+				<!-- Home first, as in the footer: the mark links there too, but a
+				     reader looks for the word. -->
+				<li>
+					<Link
+						href="/"
+						data-label={msg.nav_home()}
+						aria-current={isCurrent('/') ? 'page' : undefined}
+					>
+						{msg.nav_home()}
+					</Link>
+				</li>
 				{#each links as link (link.href)}
 					{@const map = list.mapFor(link)}
 					<li>
@@ -125,7 +136,11 @@
 							label={map?.label ?? link.label}
 						>
 							{#snippet control()}
-								<Link href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
+								<Link
+									href={link.href}
+									data-label={link.label}
+									aria-current={isCurrent(link.href) ? 'page' : undefined}
+								>
 									{link.label}
 								</Link>
 							{/snippet}
@@ -149,20 +164,24 @@
 				</ul>
 			{/if}
 
-			<ul class="locales" aria-label={msg.lang_switcherLabel()}>
-				{#each config.locales as locale (locale)}
-					<li>
-						<Link
-							href={currentPath + currentUrl.search}
-							{locale}
-							data-sveltekit-reload
-							aria-current={config.locale() === locale ? 'true' : undefined}
-						>
-							{locale}
-						</Link>
-					</li>
-				{/each}
-			</ul>
+			<!-- A switcher needs something to switch to: a host offering one
+			     language (its `locales`) gets none. -->
+			{#if config.locales.length > 1}
+				<ul class="locales" aria-label={msg.lang_switcherLabel()}>
+					{#each config.locales as locale (locale)}
+						<li>
+							<Link
+								href={currentPath + currentUrl.search}
+								{locale}
+								data-sveltekit-reload
+								aria-current={config.locale() === locale ? 'true' : undefined}
+							>
+								{locale}
+							</Link>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 		</div>
 	</nav>
 </header>
@@ -175,59 +194,73 @@
 		position: sticky;
 		top: 0;
 		z-index: var(--z-raised);
-		border-bottom: 1px solid var(--color-hairline);
 		background: var(--color-surface);
+		box-shadow: var(--vit-nav-shadow);
 	}
 
+	/* The bar is exactly the height the token names: the mark (5rem wide)
+	   centred in it, as the design draws it. */
 	nav {
 		display: flex;
 		align-items: center;
 		gap: var(--space-4);
 		flex-wrap: wrap;
+		box-sizing: border-box;
+		min-height: var(--vit-splash-offset);
+		padding-block: 0;
 	}
 
 	/* The mark at the nav's height; the name is in the link for screen readers. */
 	.logo :global(a) {
 		display: block;
-		width: 3rem;
+		width: 5rem;
 		text-decoration: none;
 	}
 
+	/* The mark at the left edge, everything else at the right. */
 	.menu {
 		display: flex;
 		flex: 1;
 		align-items: center;
-		justify-content: space-between;
+		justify-content: flex-end;
 		gap: var(--space-4);
 	}
 
 	ul {
 		list-style: none;
 		display: flex;
-		gap: var(--space-3);
+		gap: 1.25rem;
 		margin: 0;
 		padding: 0;
 	}
 
+	/* The current page is the bold one — no rule under it. A link holds the
+	   width of its bold form at all times (the hidden copy of its label), so
+	   moving between pages never nudges its neighbours. */
 	.links :global(a) {
+		display: inline-flex;
+		flex-direction: column;
 		text-decoration: none;
-		color: var(--color-ink-secondary);
+		color: var(--vit-site-ink);
+		font-size: var(--vit-type-nav);
+		font-weight: var(--vit-weight-light, 300);
+		line-height: 1.2;
+		white-space: nowrap;
 		padding: var(--space-1) 0;
-		border-bottom: 2px solid transparent;
-		transition: color var(--transition-fast);
 	}
 
-	.links :global(a:hover) {
-		color: var(--color-ink);
+	.links :global(a[data-label])::after {
+		content: attr(data-label);
+		height: 0;
+		overflow: hidden;
+		visibility: hidden;
+		font-weight: var(--vit-weight-bold, 700);
+		user-select: none;
+		pointer-events: none;
 	}
 
 	.links :global(a[aria-current='page']) {
-		color: var(--color-ink);
-		border-bottom-color: var(--color-brand);
-	}
-
-	.account {
-		margin-left: auto;
+		font-weight: var(--vit-weight-bold, 700);
 	}
 
 	.account :global(a) {
@@ -235,7 +268,6 @@
 		color: var(--color-ink-secondary);
 		font-weight: 600;
 		padding: var(--space-1) 0;
-		border-bottom: 2px solid transparent;
 		transition: color var(--transition-fast);
 	}
 
@@ -245,7 +277,7 @@
 
 	.account :global(a[aria-current='page']) {
 		color: var(--color-ink);
-		border-bottom-color: var(--color-brand);
+		font-weight: 700;
 	}
 
 	.locales :global(a) {
@@ -280,6 +312,7 @@
 
 		.menu.open {
 			display: flex;
+			padding-block-end: var(--space-3);
 		}
 
 		.links {

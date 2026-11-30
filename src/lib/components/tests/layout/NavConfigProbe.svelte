@@ -1,7 +1,7 @@
 <script lang="ts">
 	import UiProvider from '../../../config/UiProvider.svelte';
 	import Nav from '../../layout/Nav.svelte';
-	import type { SiteLink } from '../../../config/types.js';
+	import type { Locale, SiteLink } from '../../../config/types.js';
 
 	/**
 	 * Nav under a UiConfig whose canonicalPathname strips a locale prefix —
@@ -10,13 +10,16 @@
 	interface Props {
 		links: SiteLink[];
 		url: URL;
+		/** The languages the host offers; the config's default when unset. */
+		locales?: readonly Locale[];
 	}
 
-	let { links, url }: Props = $props();
+	let { links, url, locales }: Props = $props();
 
-	const config = {
+	const config = $derived({
+		...(locales ? { locales } : {}),
 		canonicalPathname: (u: URL) => u.pathname.replace(/^\/(en|es)(?=\/|$)/, '') || '/'
-	};
+	});
 </script>
 
 <UiProvider {config}>

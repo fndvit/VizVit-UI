@@ -1,5 +1,5 @@
 import type { TimelineAreaData } from '../../content/types.js';
-import { transparencyHref } from '../../utils/milestone-list-contract.js';
+import { timelineHref } from '../../utils/milestone-list-contract.js';
 
 /**
  * Where an area's «To our … timeline» link goes — the one rule, where it
@@ -13,6 +13,6 @@ export function areaDestination(
 	base: string
 ): string | null {
 	if (area.href) return area.href;
-	if (area.category) return transparencyHref({ category: area.category }, base);
+	if (area.category) return timelineHref({ category: area.category }, base);
 	return null;
 }

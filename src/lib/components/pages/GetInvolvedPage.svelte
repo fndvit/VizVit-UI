@@ -1,139 +1,269 @@
 <script module lang="ts">
 	import type { CopyEditFor } from '../../content/pages.js';
-	import type { JobOpeningData } from '../../content/types.js';
+	import type { PageItemData } from '../../content/types.js';
 	import type { CollectionRef } from '../../edit/types.js';
-	import type { JobEditMap } from '../jobs/JobList.svelte';
+	import type { PageItemEditMap } from '../features/FeatureItem.svelte';
 
 	/**
-	 * What a CMS may open on /get-involved. The five «why get in touch» rows
-	 * are copy blocks and edit through `copy` like the headings; `jobs` names
-	 * the openings' collection, which turns on the list's add slot and removes.
+	 * What a CMS may open on /get-involved. The services and the calls to
+	 * action are `page_items` rows: `itemFor` answers per row (both lists ask
+	 * it), and `services` / `actions` name each list's collection — its
+	 * `scope` is the section — which turns on that list's add slot and
+	 * removes. The gallery's pictures are the record form's, like every
+	 * picture list.
 	 */
 	export interface GetInvolvedPageEdit {
 		copy?: CopyEditFor<'get-involved'>;
-		jobFor?: (job: JobOpeningData) => JobEditMap | undefined;
-		jobs?: CollectionRef;
+		itemFor?: (item: PageItemData) => PageItemEditMap | undefined;
+		services?: CollectionRef;
+		actions?: CollectionRef;
 	}
 </script>
 
 <script lang="ts">
 	import { getUiConfig } from '../../config/context.js';
-	import { GET_INVOLVED_REASON_KEYS, type PageCopy } from '../../content/pages.js';
+	import type { ItemSection, PageCopy, PageMedia } from '../../content/pages.js';
 	import Editable from '../../edit/Editable.svelte';
-	import ContactForm, { type ContactFormInstance } from '../contact/ContactForm.svelte';
-	import JobList from '../jobs/JobList.svelte';
+	import FeatureList from '../features/FeatureList.svelte';
 	import PageShell from '../layout/PageShell.svelte';
+	import CardMedia from '../ui/CardMedia.svelte';
 	import CopyIntro from '../ui/CopyIntro.svelte';
-	import DecorShapes from '../ui/DecorShapes.svelte';
+	import ImageCollage from '../ui/ImageCollage.svelte';
+	import PageDecor from '../ui/PageDecor.svelte';
 
 	/**
-	 * The contact page: the reasons to write beside the contact form, the
-	 * funding band, the open roles. The form arrives preflighted by the host
-	 * against its own schema (the website's `contactForm.preflight(...)`; a
-	 * CMS mirror passes the package's inert mock) — the one prop the hosts
-	 * fill differently.
+	 * What the foundation can do for a visitor, and how to answer back: the
+	 * services as five labelled blocks laid off the grid, the page's photos
+	 * and «Love what we do?» with its calls to action. The page lists no
+	 * open roles: the foundation does not want a careers band here.
 	 *
-	 * The reasons list derives from `GET_INVOLVED_REASON_KEYS`, in that
-	 * order, and does NOT skip a block with no row yet — the same answer
-	 * CopyIntro gives, and the one `PageCopy` states.
+	 * The contact FORM is not here: it lives on `ContactPage`
+	 * (/get-involved/contact), and «Send us a mail» is one of the `actions`
+	 * rows pointing at it. So this module takes no form, and renders the same
+	 * for a site and for a CMS mirror.
+	 *
+	 * `items` is keyed by section, the way the host's repository lists them
+	 * (`PAGE_ITEM_SECTIONS['get-involved']`); an empty section renders
+	 * nothing.
 	 */
 	interface Props {
 		content: PageCopy<'get-involved'>;
-		jobs: JobOpeningData[];
-		form: ContactFormInstance;
+		items: Record<ItemSection<'get-involved'>, PageItemData[]>;
+		media: PageMedia<'get-involved'>;
 		edit?: GetInvolvedPageEdit;
 	}
 
-	let { content, jobs, form, edit }: Props = $props();
+	let { content, items, media, edit }: Props = $props();
 
 	const config = getUiConfig();
 	const msg = $derived(config.messages);
 </script>
 
-<PageShell title={msg.nav_getInvolved()}>
-	<Editable edit={config.messageEdit?.('nav_getInvolved')} value={msg.nav_getInvolved()}>
-		{#snippet children(text, attrs)}<h1 {...attrs}>{text}</h1>{/snippet}
-	</Editable>
+<PageShell title={msg.nav_getInvolved()} variant="full">
+	<div class="frame">
+		<PageDecor preset="get-involved" />
 
-	<section class="contact" aria-labelledby="contact-heading">
-		<div class="contact-text">
-			<Editable edit={edit?.copy?.('contact_heading')} value={content.contact_heading}>
-				{#snippet children(text, attrs)}
-					<h2 class="section-heading" id="contact-heading" {...attrs}>{text}</h2>
-				{/snippet}
-			</Editable>
-			<CopyIntro text={content.contact_intro} edit={edit?.copy?.('contact_intro')} />
-			<ul class="reasons">
-				{#each GET_INVOLVED_REASON_KEYS as key (key)}
-					<!-- The li itself is the editable node: no extra span, so the
-					     read-only markup stays the website's. -->
-					<Editable edit={edit?.copy?.(key)} value={content[key]}>
-						{#snippet children(text, attrs)}<li {...attrs}>{text}</li>{/snippet}
+		<div class="inner">
+			<section class="services" aria-labelledby="services-heading">
+				<header>
+					<Editable edit={edit?.copy?.('services_heading')} value={content.services_heading}>
+						{#snippet children(text, attrs)}
+							<h1 class="display" id="services-heading" {...attrs}>{text}</h1>
+						{/snippet}
 					</Editable>
-				{/each}
-			</ul>
-		</div>
-		<ContactForm {form} />
-	</section>
+					<CopyIntro text={content.services_intro} edit={edit?.copy?.('services_intro')} />
+				</header>
+				<FeatureList
+					items={items.services}
+					variant="rail"
+					scatter="quintet"
+					editFor={edit?.itemFor}
+					collection={edit?.services}
+				/>
+			</section>
 
-	<section class="funding" aria-labelledby="funding-heading">
-		<div>
-			<Editable edit={edit?.copy?.('funding_heading')} value={content.funding_heading}>
-				{#snippet children(text, attrs)}
-					<h2 class="section-heading" id="funding-heading" {...attrs}>{text}</h2>
-				{/snippet}
-			</Editable>
-			<CopyIntro text={content.funding_body} edit={edit?.copy?.('funding_body')} />
-		</div>
-		<DecorShapes flip />
-	</section>
+			{#if media.gallery.length === 2}
+				<!-- The design's pair: the wide photo, and a narrower one to its
+				     right standing lower. Decorative, like every collage. -->
+				<div class="gallery pair">
+					{#each media.gallery as image, index (image.url + index)}
+						<div class="photo"><CardMedia src={image.url} alt="" /></div>
+					{/each}
+				</div>
+			{:else if media.gallery.length > 0}
+				<div class="gallery">
+					<ImageCollage images={media.gallery} />
+				</div>
+			{/if}
 
-	<section aria-labelledby="careers-heading">
-		<Editable edit={edit?.copy?.('careers_heading')} value={content.careers_heading}>
-			{#snippet children(text, attrs)}
-				<h2 class="section-heading" id="careers-heading" {...attrs}>{text}</h2>
-			{/snippet}
-		</Editable>
-		<CopyIntro text={content.careers_intro} edit={edit?.copy?.('careers_intro')} />
-		<JobList {jobs} editFor={edit?.jobFor} collection={edit?.jobs} />
-	</section>
+			<section class="support" aria-labelledby="support-heading">
+				<Editable edit={edit?.copy?.('support_heading')} value={content.support_heading}>
+					{#snippet children(text, attrs)}
+						<h2 class="display" id="support-heading" {...attrs}>{text}</h2>
+					{/snippet}
+				</Editable>
+				<CopyIntro text={content.support_body} edit={edit?.copy?.('support_body')} />
+				<FeatureList
+					items={items.actions}
+					variant="links"
+					editFor={edit?.itemFor}
+					collection={edit?.actions}
+				/>
+			</section>
+		</div>
+	</div>
 </PageShell>
 
 <style>
-	.contact {
+	/* The décor's box: edge to edge, so the clusters reach the page's margins. */
+	.frame {
+		position: relative;
+	}
+
+	.inner {
+		position: relative;
+		z-index: 1;
+		max-width: var(--content-max);
+		margin: 0 auto;
+		padding: var(--space-6) var(--space-3);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+	}
+
+	/* The design's measures, taken on its 1440px frame (a 1180px column).
+	   Titles are the page-title step of the scale. */
+	.display {
+		margin: 0 0 var(--space-4);
+		font-size: var(--vit-type-display);
+		font-weight: var(--vit-weight-xthin);
+		line-height: 1.2;
+		color: var(--color-navy);
+	}
+
+	/* Every text of the page is the small body size, Thin, on the face's own
+	   line; the example under a service is Medium. Spelled against the
+	   pieces this page composes, whose own sizes are another page's. */
+	.inner :global(.intro),
+	.inner :global(.feature .body),
+	.inner :global(.feature .highlight) {
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
+		line-height: 1.2;
+		color: var(--color-navy);
+	}
+
+	.inner :global(.feature .highlight) {
+		margin-top: 0.625rem;
+		font-weight: var(--vit-weight-medium);
+		color: var(--color-brand);
+	}
+
+	.inner :global(.arrow-link) {
+		font-size: var(--vit-type-caption);
+	}
+
+	/* The intro reads as a 370px column under the heading, as drawn. */
+	.services header {
+		max-width: 23rem;
+	}
+
+	.services {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+	}
+
+	/* The photos stand right of centre — 784px of the column, flush with its
+	   right edge — and the next heading reaches up beside the second one. */
+	.gallery {
+		width: min(100%, 49rem);
+		margin-top: var(--space-4);
+		margin-left: auto;
+		margin-bottom: calc(-6.25rem - var(--space-6));
+	}
+
+	/* 450×373 and 314×368, 20px apart, the second 155px lower. */
+	.pair {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		gap: var(--space-5);
+		grid-template-columns: 450fr 314fr;
+		gap: 1.25rem;
 		align-items: start;
 	}
 
-	.reasons {
-		padding-left: var(--space-4);
+	.pair .photo:first-child {
+		aspect-ratio: 450 / 373;
+	}
+
+	.pair .photo:last-child {
+		aspect-ratio: 314 / 368;
+		margin-top: 31%;
+	}
+
+	.pair .photo :global(img),
+	.pair .photo :global(.placeholder) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border-radius: 0;
+		object-fit: cover;
+	}
+
+	/* «Love what we do?»: a 384px column, its text the body size. */
+	.support {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
-		color: var(--color-ink-secondary);
+		max-width: 24rem;
 	}
 
-	.funding {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: var(--space-5);
-		margin-block: var(--space-6);
-		padding: var(--space-4);
-		background: var(--color-cream);
-		border-radius: var(--radius-lg);
+	.support .display {
+		margin-bottom: 0.8rem;
 	}
 
-	@media (max-width: 720px) {
-		.contact {
-			grid-template-columns: 1fr;
+	.support :global(.intro) {
+		margin-bottom: 1.375rem;
+		font-size: var(--vit-type-body);
+	}
+
+	.support :global(.feature-list) {
+		gap: 0.8rem;
+	}
+
+	@media (min-width: 901px) {
+		.inner {
+			padding-top: 8rem;
 		}
 
-		.funding {
-			flex-direction: column;
-			align-items: flex-start;
+		/* The heading stands clear of the décor at the page's left edge, on
+		   two lines. */
+		.services .display {
+			margin-left: 7.4rem;
+			max-width: 17.5rem;
+		}
+
+		/* The services start level with the intro's foot, to its right. */
+		.services > :global(.scatter) {
+			margin-top: -5.5rem;
+		}
+	}
+
+	@media (max-width: 900px) {
+		.display {
+			font-size: var(--vit-type-h1);
+		}
+
+		.gallery {
+			margin-inline: 0;
+			margin-bottom: 0;
+		}
+
+		.pair .photo:last-child {
+			margin-top: 0;
+		}
+
+		.services header,
+		.support {
+			max-width: none;
 		}
 	}
 </style>

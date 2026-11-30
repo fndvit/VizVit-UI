@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PROJECT_SEE_ALL_HREF } from '../../../content/projects.js';
 import type { ProjectCardData } from '../../../content/types.js';
 import { samplePageCopy, sampleProject } from '../../../fixtures.js';
 import WhatWeDoPage from '../../pages/WhatWeDoPage.svelte';
@@ -35,9 +36,61 @@ describe('WhatWeDoPage, read-only', () => {
 			content.collaborations_heading,
 			content.passion_heading
 		]);
-		expect(page.querySelectorAll('.latest > article')).toHaveLength(1);
-		expect(page.querySelectorAll('.stack > article')).toHaveLength(collaborations.length);
-		expect(page.querySelectorAll('.grid > article')).toHaveLength(passion.length);
+		expect(page.querySelectorAll('.latest article.showcase')).toHaveLength(1);
+		expect(page.querySelectorAll('.stack > article.feature')).toHaveLength(collaborations.length);
+		expect(page.querySelectorAll('.tiles li > article.tile')).toHaveLength(passion.length);
+	});
+
+	it('alternates the side the collaborations’ words stand on', () => {
+		const two = [collaborations[0], { ...sampleProject, id: 5, slug: 'cinc', title: 'Cinc' }];
+		const { container } = mountPage(WhatWeDoPage, { props: { ...props, collaborations: two } });
+
+		expect(
+			[...host(container).querySelectorAll('.stack > article')].map((article) =>
+				article.classList.contains('text-right') ? 'right' : 'left'
+			)
+		).toEqual(['right', 'left']);
+	});
+
+	it('both bands carry a travelling title — a hidden second drawing of each heading', () => {
+		const { container } = mountPage(WhatWeDoPage, { props });
+		const page = host(container);
+		const travellers = [...page.querySelectorAll('.sticky-section .traveller')];
+
+		expect(travellers.map((one) => one.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
+		expect(travellers.map((one) => one.getAttribute('data-label'))).toEqual([
+			content.collaborations_heading,
+			content.passion_heading
+		]);
+		// One heading each: the travellers are not headings.
+		expect(page.querySelectorAll('#collaborations-heading, #passion-heading')).toHaveLength(2);
+	});
+
+	it('leads «See all» under each band to the timeline filtered by the kind', () => {
+		const { container } = mountPage(WhatWeDoPage, { props });
+		const seeAll = [...host(container).querySelectorAll('.see-all a')].map((a) =>
+			a.getAttribute('href')
+		);
+
+		expect(seeAll).toEqual([PROJECT_SEE_ALL_HREF.collaboration, PROJECT_SEE_ALL_HREF.passion]);
+	});
+
+	it('gives each passion tile the next title placement in turn', () => {
+		const { container } = mountPage(WhatWeDoPage, { props });
+
+		expect(
+			[...host(container).querySelectorAll('.tiles article')].map((article) =>
+				[...article.classList].find((name) => name.startsWith('title-'))
+			)
+		).toEqual(['title-left', 'title-below']);
+	});
+
+	it('draws the page’s margin décor, hidden from assistive technology', () => {
+		const { container } = mountPage(WhatWeDoPage, { props });
+		const decor = host(container).querySelector('.page-decor');
+
+		expect(decor?.getAttribute('data-preset')).toBe('what-we-do');
+		expect(decor?.getAttribute('aria-hidden')).toBe('true');
 	});
 
 	it('drops the showcase band when there is no latest project', () => {
