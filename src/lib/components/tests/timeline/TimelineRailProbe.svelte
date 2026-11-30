@@ -40,3 +40,9 @@
 {#if lead}<div style:height={lead}></div>{/if}
 <TimelineRail {milestones} {format} {open} {collection} {editFor} />
 {#if years}<YearScrubber {years} label="Anys" />{/if}
+<!--
+	Room below as well: without it the document ends at the rail's foot, and how
+	far a year can be scrolled up depends on the screen and the fonts. On a CI
+	runner a year stayed inside the foot of the screen its observer leaves out.
+-->
+{#if lead}<div style:height="100vh"></div>{/if}
