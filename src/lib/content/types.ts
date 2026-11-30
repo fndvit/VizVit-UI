@@ -4,6 +4,7 @@
  * package states them itself so consumers owe it no schema library.
  */
 import type { EditDescriptor } from '../edit/types.js';
+import type { StoryBlock } from './story.js';
 import type {
 	ArmsPose,
 	HeadMode,
@@ -12,6 +13,7 @@ import type {
 	LabelSide,
 	LegsPose
 } from '../components/ui/figure/paths.js';
+import type { ShapeMarkerName } from '../components/ui/tile-shapes.js';
 
 /** The bounds of one form field; Field turns them into length attributes. */
 export interface FieldConstraint {
@@ -90,6 +92,20 @@ export interface ProjectCardData {
 	imageUrl: string;
 	externalUrl: string | null;
 	hasStory: boolean;
+	/**
+	 * Who it was made with, as a whole line — «Collaboration with National
+	 * Geographic» — because the sentence is the editor's, not a name the page
+	 * wraps in one. Null for a project with no partner line (a passion
+	 * project, mostly).
+	 */
+	partner: string | null;
+	/**
+	 * The gallery: what a collaboration's feature row lays out as a collage
+	 * (`ImageCollage` renders the first four). `imageUrl` stays the COVER —
+	 * the tile, the showcase and the social image read it — and stands in
+	 * for an empty gallery. `PictureData` is declared below.
+	 */
+	images: PictureData[];
 }
 
 /**
@@ -100,6 +116,12 @@ export interface ProjectCardData {
 export interface ProjectArticleData extends ProjectCardData {
 	body: string | null;
 	previewImageUrl: string | null;
+	/**
+	 * The story as blocks of text and figures (`content/story.ts`). Empty for a
+	 * project whose page is still its `body` alone — `renderStory` reads that
+	 * body as one text block, so the page asks one question either way.
+	 */
+	story: StoryBlock[];
 }
 
 /**
@@ -114,6 +136,27 @@ export interface ArticleEdit {
 	title?: EditDescriptor;
 	excerpt?: EditDescriptor;
 	body?: EditDescriptor;
+}
+
+/**
+ * What a CMS may open in ONE block of a project's story: a text block's
+ * text (the mini-format, like the body) or a figure's caption. The pictures,
+ * the layout, and adding, removing and reordering blocks are structural —
+ * the record form's, not the page's.
+ */
+export interface StoryBlockEdit {
+	text?: EditDescriptor;
+	caption?: EditDescriptor;
+}
+
+/**
+ * `ArticleEdit` for a project's page, which has a story: `storyFor` answers
+ * per block by its STORED index (`StorySection.index`), so a block left out
+ * of the drawing never shifts its neighbours' descriptors. The body's own
+ * descriptor still edits the one block a story-less project's body reads as.
+ */
+export interface ProjectArticleEdit extends ArticleEdit {
+	storyFor?: (index: number) => StoryBlockEdit | undefined;
 }
 
 /**
@@ -144,6 +187,46 @@ export const MILESTONE_CATEGORIES = [
 ] as const;
 export type MilestoneCategory = (typeof MILESTONE_CATEGORIES)[number];
 
+/**
+ * What KIND of thing a timeline entry is, in DISPLAY ORDER — the /timeline
+ * page's chips and the colour of an entry's title. A second axis beside
+ * `category`, not a replacement: the category says which AREA of the
+ * foundation's work an entry belongs to (the lab, education, the tools) and
+ * is what an area's «To our … timeline» link filters by; the kind says what
+ * happened (a collaboration shipped, a passion project, a talk somewhere).
+ * An entry may have none — the foundation being constituted is neither.
+ *
+ * A tuple for the reason `MILESTONE_CATEGORIES` is one: a host's enum and
+ * its CHECK constraint derive from it.
+ */
+export const MILESTONE_KINDS = ['collaboration', 'passion', 'appearance'] as const;
+export type MilestoneKind = (typeof MILESTONE_KINDS)[number];
+
+/**
+ * How much of `occurredOn` is KNOWN, in order of decreasing precision. The
+ * column is a date, so an entry whose day (or month) nobody recorded still
+ * stores one — the first of the month, the first of January — and this says
+ * how much of it to print: «05/11/2026», «novembre de 2026», «2026».
+ */
+export const DATE_PRECISIONS = ['day', 'month', 'year'] as const;
+export type DatePrecision = (typeof DATE_PRECISIONS)[number];
+
+/**
+ * The project an entry is about, already resolved by the host: the two
+ * destinations the rail offers under it («Go to the … project», «behind the
+ * scenes») instead of one hand-typed `linkUrl`. Either may be missing — a
+ * project with no live site, or one with no story yet.
+ */
+export interface MilestoneProjectLink {
+	/** The project's row — what a CMS's project select shows as chosen. */
+	id: number;
+	title: string;
+	/** The project's own site (`projects.external_url`); null when it has none. */
+	externalUrl: string | null;
+	/** The project's page on this site (`/what-we-do/<slug>`); null when it has no story. */
+	storyPath: string | null;
+}
+
 /** One timeline milestone. */
 export interface MilestoneData {
 	id: number;
@@ -155,6 +238,17 @@ export interface MilestoneData {
 	body: string | null;
 	imageUrls: string[];
 	linkUrl: string | null;
+	/**
+	 * What the /timeline rail reads beyond the card. All optional, with the
+	 * defaults the rail applies (no kind, no place, a known day, no project),
+	 * so a host that has not migrated yet — and the home page's slice, which
+	 * renders none of them — owes nothing.
+	 */
+	kind?: MilestoneKind | null;
+	/** Where it happened — «Bologna, Italy» — one locale applied. */
+	location?: string | null;
+	datePrecision?: DatePrecision;
+	project?: MilestoneProjectLink | null;
 }
 
 /**
@@ -182,15 +276,73 @@ export interface TimelineAreaData {
 }
 
 /**
- * One picture of an area's collage and where it leads — a project's page, a
- * story on another site — or nowhere (`null`): then it is a picture and no
- * link. The website stores the list as one jsonb column (`timeline_areas.images`).
+ * One picture of a collage and where it leads — a project's page, a story on
+ * another site — or nowhere (`null`): then it is a picture and no link. The
+ * website stores a list of them as one jsonb column, in two places: an area's
+ * collage (`timeline_areas.images`) and a page's picture slot
+ * (`page_media.images`, see `PAGE_MEDIA_KEYS`). One shape for both, because
+ * `ImageCollage` renders either and a CMS edits either with one field kind.
  */
-export interface TimelineAreaImage {
+export interface PictureData {
 	url: string;
 	href: string | null;
 	/** What it shows — the project's name — for the hover's «To the … project». Localized in the store. */
 	label: string | null;
+}
+
+/** An area's picture, by the name it was first exported under (0.35.0). */
+export type TimelineAreaImage = PictureData;
+
+/**
+ * One item of a page's list — a mission point, a service, a call-to-action
+ * link — one locale already applied. The website's `page_items` table holds
+ * them under a page and a section (`PAGE_ITEM_SECTIONS`); which of the fields
+ * a list shows is the section's design, so every text is nullable and the
+ * store only insists that an item says SOMETHING (a title, a body or a
+ * highlight).
+ */
+export interface PageItemData {
+	id: number;
+	/** CMS-only: true renders the «Esborrany» badge. The public site never sets it. */
+	draft?: boolean;
+	/** The short upper-case word beside the item (EMPOWER); null for none. */
+	label: string | null;
+	/** The shape drawn beside the item — a name from `SHAPE_MARKERS`; null for none. */
+	marker: ShapeMarkerName | null;
+	title: string | null;
+	body: string | null;
+	/** The line set apart from the body — a highlighted example. */
+	highlight: string | null;
+	/** Where the item leads: a root path or an https URL; null for an item that is no link. */
+	href: string | null;
+}
+
+/**
+ * The kinds of public document /transparency lists under «Financial
+ * reports», in DISPLAY ORDER — one labelled column each. A tuple for the
+ * reason `MILESTONE_CATEGORIES` is one: the website's `documents.category`
+ * CHECK, a CMS's select and the page's columns all derive from it.
+ */
+export const DOCUMENT_CATEGORIES = ['agreement', 'grant', 'contract'] as const;
+export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number];
+
+/**
+ * One public document — an agreement, a grant, a contract — as its line in
+ * the list shows it, one locale already applied. The website's `documents`
+ * table holds them. The line is a link when the row says where the file is
+ * (`url`, an https URL: the foundation's public repository, a registry, the
+ * site's own storage — wherever it lives); without one it is the title alone.
+ */
+export interface DocumentData {
+	id: number;
+	/** CMS-only: true renders the «Esborrany» badge. The public site never sets it. */
+	draft?: boolean;
+	category: DocumentCategory;
+	title: string;
+	/** Where the file is; null for a document listed without one. */
+	url: string | null;
+	/** ISO date (2026-03-01) the document was signed or granted; null when unknown. Not drawn — the list's order is the store's. */
+	signedOn: string | null;
 }
 
 export interface TeamMemberData {
@@ -232,6 +384,17 @@ export interface TeamMemberData {
 	figureY?: number | null;
 	/** The figure's layer on the canvas (`FIGURE_LAYER`); a higher one draws above. */
 	figureZ?: number;
+	/**
+	 * What the member says in `TeamPortrait`'s speech bubble; null or absent
+	 * for none. Optional like the figure fields: a host that stores no quote
+	 * owes the package nothing.
+	 */
+	quote?: string | null;
+	/**
+	 * The mosaic tile the portrait stands on — a name from `SHAPE_MARKERS`;
+	 * null or absent for the photo alone.
+	 */
+	tile?: ShapeMarkerName | null;
 }
 
 export interface CollaboratorData {

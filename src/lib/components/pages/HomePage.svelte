@@ -58,13 +58,13 @@
 		content: PageCopy<'home'>;
 		areas: TimelineAreaData[];
 		themes: ThemeData[];
-		/** Called with the trimmed query after the search box's debounce. */
-		onsearch: (query: string) => void;
-		/** How the timeline moves: one slide at a time (`swipe`, the default) or as sections the page scrolls through. */
+		/** Called with the trimmed query after the search box's debounce; without it the page offers no search box. */
+		onsearch?: (query: string) => void;
+		/** What steps the timeline's stage: one area per turn of the wheel (`swipe`, the default) or the page's own scroll. */
 		timelineMotion?: 'swipe' | 'scroll';
-		/** How the reader enters it from the splash: a swipe (default) or the page's own scroll. */
+		/** Under `swipe`: how the reader enters it from the splash — a swipe (default) or the page's own scroll. */
 		timelineEntry?: 'swipe' | 'scroll';
-		/** How the reader leaves it for the weeklies: a swipe (default) or the page's own scroll. */
+		/** Under `swipe`: how the reader leaves it for the weeklies — a swipe (default) or the page's own scroll. */
 		timelineExit?: 'swipe' | 'scroll';
 		edit?: HomePageEdit;
 	}
@@ -150,14 +150,16 @@
 							edit={edit?.copy?.('weeklies_intro')}
 							role="lede"
 						/>
-						<SearchInput
-							placeholder={msg.weeklies_searchPlaceholder()}
-							label={msg.weeklies_searchPlaceholder()}
-							onsearch={(query) => onsearch(query)}
-							debounceMs={800}
-							placeholderEdit={placeholderProperty}
-							shape="pill"
-						/>
+						{#if onsearch}
+							<SearchInput
+								placeholder={msg.weeklies_searchPlaceholder()}
+								label={msg.weeklies_searchPlaceholder()}
+								{onsearch}
+								debounceMs={800}
+								placeholderEdit={placeholderProperty}
+								shape="pill"
+							/>
+						{/if}
 						<Editable
 							edit={config.messageEdit?.('weeklies_exploreOne')}
 							value={msg.weeklies_exploreOne()}
@@ -217,6 +219,9 @@
 	   with its own gutter. */
 	.weeklies-band,
 	.know-more {
+		/* One décor tile's side: the design's 103 of 1440. */
+		--home-tile: 6.4375rem;
+
 		position: relative;
 	}
 
@@ -230,28 +235,36 @@
 
 	/* Room above the lead for the cluster at the band's top-left corner. */
 	.weeklies-band {
-		padding-block: calc(6rem + var(--space-4)) var(--space-5);
+		padding-block: calc(var(--home-tile) + var(--space-5)) var(--space-5);
+	}
+
+	/* The design starts the band's lead a little inside the measure. */
+	.weeklies-band .inner {
+		padding-inline-start: calc(var(--space-3) + 3.0625rem);
 	}
 
 	/* The bands' headings: large and light, in navy, like the design. */
 	.band-heading {
 		margin: 0 0 var(--space-2);
-		font-size: var(--text-2xl);
-		font-weight: 300;
-		line-height: 1.1;
+		font-size: var(--vit-type-display);
+		font-weight: var(--vit-weight-xthin);
+		line-height: 1.2;
+		letter-spacing: -0.01em;
 		color: var(--color-navy);
 	}
 
 	.explore {
 		margin: var(--space-2) 0 0;
 		max-width: 60ch;
-		font-size: var(--text-sm);
-		font-weight: 300;
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
 		color: var(--color-navy);
 	}
 
+	/* Under the last picture's right edge, as the design sets it. */
 	.go {
-		margin: var(--space-4) 0 0;
+		margin: var(--space-5) 0 0;
+		padding-inline-end: 4.6875rem;
 		text-align: right;
 	}
 
@@ -264,15 +277,16 @@
 
 	.cluster-top {
 		top: 0;
-		width: 18rem;
-		height: 6rem;
+		width: calc(3 * var(--home-tile));
+		height: var(--home-tile);
 	}
 
-	/* Level with the «know more» heading, at the page's edge. */
+	/* Two tiles at the page's edge, ending level with the «know more»
+	   heading's top — so they start a little above the band. */
 	.cluster-know {
-		top: var(--space-5);
-		width: 12rem;
-		height: 6rem;
+		top: calc(var(--space-5) - 4.8125rem);
+		width: calc(2 * var(--home-tile));
+		height: var(--home-tile);
 	}
 
 	.know-more {
@@ -281,7 +295,7 @@
 
 	/* The design indents this block past the cluster beside it. */
 	.know-more .inner {
-		padding-inline-start: calc(var(--space-3) + 12rem);
+		padding-inline-start: calc(var(--space-3) + 6.1875rem);
 	}
 
 	.ctas {
@@ -298,8 +312,13 @@
 			display: none;
 		}
 
-		.know-more .inner {
+		.know-more .inner,
+		.weeklies-band .inner {
 			padding-inline-start: var(--space-3);
+		}
+
+		.go {
+			padding-inline-end: 0;
 		}
 	}
 </style>

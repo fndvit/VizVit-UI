@@ -13,7 +13,7 @@ describe('ArrowLink', () => {
 		expect(link.textContent?.replace(/\s+/g, ' ').trim()).toBe('A les weeklies');
 		expect(link.querySelector('strong')?.textContent).toBe('weeklies');
 		const arrow = link.querySelector('.arrow')!;
-		expect(arrow.getAttribute('aria-hidden')).toBe('true');
+		expect(arrow.closest('[aria-hidden="true"]')).not.toBeNull();
 		expect(arrow.textContent).toBe('');
 		expect(container.querySelectorAll('a')).toHaveLength(1);
 	});
@@ -28,5 +28,41 @@ describe('ArrowLink', () => {
 
 		const hostile = render(ArrowLink, { props: { href: 'javascript:alert(1)', text: 'x' } });
 		expect(hostile.container.querySelector('a')?.getAttribute('href') ?? null).toBeNull();
+	});
+
+	// The review's rule: the arrow and the text are never apart. In a column
+	// too narrow for the sentence, the arrow sits on the LAST line, right
+	// after the last word — not alone on a line of its own, not beside the
+	// middle of a wrapped block.
+	it.each([9, 14, 40])('keeps the arrow on the line of the last word in a %irem column', (rem) => {
+		const host = document.createElement('div');
+		host.style.width = `${rem}rem`;
+		document.body.append(host);
+		const { container } = render(ArrowLink, {
+			target: host,
+			props: { href: '/timeline', text: 'To our **lab timeline** and its many years' }
+		});
+
+		const link = container.querySelector('a')!;
+		const arrow = link.querySelector<HTMLElement>('.arrow')!.getBoundingClientRect();
+		// The last word's own box: the last text node before the tail.
+		const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+		let lastText: Text | null = null;
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			if (node.textContent?.trim()) lastText = node as Text;
+		}
+		const range = document.createRange();
+		const content = lastText!.textContent!;
+		range.setStart(lastText!, content.trimEnd().lastIndexOf(' ') + 1);
+		range.setEnd(lastText!, content.trimEnd().length);
+		const word = range.getBoundingClientRect();
+
+		expect(arrow.width).toBeGreaterThan(40);
+		const middle = arrow.top + arrow.height / 2;
+		expect(middle).toBeGreaterThan(word.top);
+		expect(middle).toBeLessThan(word.bottom);
+		expect(arrow.left).toBeGreaterThanOrEqual(word.right - 1);
+		expect(arrow.left - word.right).toBeLessThan(24);
+		host.remove();
 	});
 });

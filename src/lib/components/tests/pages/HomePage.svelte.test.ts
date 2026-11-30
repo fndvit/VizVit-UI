@@ -39,11 +39,11 @@ describe('HomePage, read-only', () => {
 			[...page.querySelectorAll('section.area .more a')].map((a) => a.getAttribute('href'))
 		).toEqual(
 			sampleAreas.flatMap((area) => {
-				const to = areaDestination(area, '/transparency');
+				const to = areaDestination(area, '/timeline');
 				return to ? [to] : [];
 			})
 		);
-		expect(page.querySelector('.see-all a')?.getAttribute('href')).toBe('/transparency');
+		expect(page.querySelector('.see-all a')?.getAttribute('href')).toBe('/timeline');
 
 		// The themes, in the weeklies band under its lead, each a link to its weeklies.
 		const themes = [...page.querySelectorAll<HTMLAnchorElement>('.weeklies-band .theme a')];
@@ -66,6 +66,11 @@ describe('HomePage, read-only', () => {
 		]);
 		expect(textOf(page, '.ctas strong')).toEqual(['equip', 'amb nosaltres']);
 		expect(page.querySelectorAll('.ctas .arrow')).toHaveLength(2);
+	});
+
+	it('offers no search box to a host that hands it no search', () => {
+		const { container } = mountPage(HomePage, { props: { ...props, onsearch: undefined } });
+		expect(host(container).querySelector('form[role="search"]')).toBeNull();
 	});
 
 	it('hands the search box the query and nothing else — the host navigates', async () => {

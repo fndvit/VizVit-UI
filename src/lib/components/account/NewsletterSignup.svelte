@@ -12,10 +12,11 @@
 	import TileMosaic from '../ui/TileMosaic.svelte';
 
 	/**
-	 * The newsletter band: a white card over a mosaic of big tiles in navy,
-	 * the mark's pink and cream — the heading and the blurb side by side,
-	 * then the way in, then the privacy line. The mosaic is décor; the card
-	 * carries everything a reader needs.
+	 * The newsletter band, as the design draws it: a pale band between two
+	 * strips of big tiles in navy, the mark's pink and cream — the heading
+	 * with the blurb under it on the left; on the right the way in, drawn as
+	 * the design's field with its arrow, and the privacy line under it. The
+	 * tiles are décor.
 	 */
 	interface Props {
 		/** From the root layout: null when logged out. */
@@ -45,12 +46,12 @@
 </script>
 
 <section class="newsletter" aria-labelledby="newsletter-title">
-	<div class="mosaic" aria-hidden="true">
-		<TileMosaic cols={14} rows={4} seed={23} density={0.84} hues={HUES} />
+	<div class="mosaic top" aria-hidden="true">
+		<TileMosaic cols={20} rows={1} seed={23} density={0.5} hues={HUES} />
 	</div>
 	<div class="inner band">
-		<div class="card">
-			<div class="head">
+		<div class="content">
+			<div class="copy">
 				<Editable edit={config.messageEdit?.('newsletter_title')} value={msg.newsletter_title()}>
 					{#snippet children(text, attrs)}<h2 id="newsletter-title" {...attrs}>{text}</h2>{/snippet}
 				</Editable>
@@ -59,154 +60,230 @@
 				</Editable>
 			</div>
 
-			{#if account === null}
-				<p class="prompt">
-					<Editable
-						edit={config.messageEdit?.('newsletter_promptLoggedOut')}
-						value={msg.newsletter_promptLoggedOut()}
-					>
-						{#snippet children(text, attrs)}<span {...attrs}>{text}</span>{/snippet}
-					</Editable>
-				</p>
-				<!-- The destinations are OPTIONAL catalog keys added after these
+			<div class="entry">
+				{#if account === null}
+					<p class="prompt">
+						<Editable
+							edit={config.messageEdit?.('newsletter_promptLoggedOut')}
+							value={msg.newsletter_promptLoggedOut()}
+						>
+							{#snippet children(text, attrs)}<span {...attrs}>{text}</span>{/snippet}
+						</Editable>
+					</p>
+					<!-- The destinations are OPTIONAL catalog keys added after these
 				     components first shipped; a host without them keeps the
 				     built-in paths, and the intent query rides on whatever the key
 				     resolves to. -->
-				<p class="ways">
-					<WordedLink
-						text="comments_signupLink"
-						href="comments_signupLinkHref"
-						fallback={AUTH_PATHS.signup}
-					>
-						{#snippet link(href, text)}
-							<Link href={withNewsletterIntent(href)} class="way primary">{text}</Link>
-						{/snippet}
-					</WordedLink>
-					<WordedLink
-						text="comments_loginLink"
-						href="comments_loginLinkHref"
-						fallback={AUTH_PATHS.login}
-					>
-						{#snippet link(href, text)}
-							<Link href={withNewsletterIntent(href)} class="way">{text}</Link>
-						{/snippet}
-					</WordedLink>
-				</p>
-			{:else if account.newsletterSubscribed}
-				<p class="prompt">
-					<Editable
-						edit={config.messageEdit?.('newsletter_subscribedNote')}
-						value={msg.newsletter_subscribedNote()}
-					>
-						{#snippet children(text, attrs)}<span {...attrs}>{text}</span>{/snippet}
-					</Editable>
-					<ActionLabel
-						edit={config.messageEdit?.('account_navLabel')}
-						value={msg.account_navLabel()}
-					>
-						{#snippet control()}<Link href="/account">{msg.account_navLabel()}</Link>{/snippet}
-					</ActionLabel>
-				</p>
-			{:else}
-				<form {...f}>
-					<input {...f.fields.action.as('hidden', 'subscribe')} />
-					<LocaleField field={f.fields.locale} />
-					<ActionLabel
-						edit={config.messageEdit?.('account_newsletterSubscribe')}
-						value={msg.account_newsletterSubscribe()}
-					>
-						{#snippet control()}
-							<Button type="submit" pending={f.pending}>
-								{msg.account_newsletterSubscribe()}
-							</Button>
-						{/snippet}
-					</ActionLabel>
-				</form>
-				{#if f.result}
-					<div class="feedback-slot">
-						<FormResultSlot result={f.result} successMessage={msg.account_newsletterSuccessOn()} />
-					</div>
+					<p class="ways">
+						<WordedLink
+							text="comments_signupLink"
+							href="comments_signupLinkHref"
+							fallback={AUTH_PATHS.signup}
+						>
+							{#snippet link(href, text)}
+								<Link href={withNewsletterIntent(href)} class="way primary">{text}</Link>
+							{/snippet}
+						</WordedLink>
+						<WordedLink
+							text="comments_loginLink"
+							href="comments_loginLinkHref"
+							fallback={AUTH_PATHS.login}
+						>
+							{#snippet link(href, text)}
+								<Link href={withNewsletterIntent(href)} class="way">{text}</Link>
+							{/snippet}
+						</WordedLink>
+					</p>
+				{:else if account.newsletterSubscribed}
+					<p class="prompt">
+						<Editable
+							edit={config.messageEdit?.('newsletter_subscribedNote')}
+							value={msg.newsletter_subscribedNote()}
+						>
+							{#snippet children(text, attrs)}<span {...attrs}>{text}</span>{/snippet}
+						</Editable>
+						<ActionLabel
+							edit={config.messageEdit?.('account_navLabel')}
+							value={msg.account_navLabel()}
+						>
+							{#snippet control()}<Link href="/account">{msg.account_navLabel()}</Link>{/snippet}
+						</ActionLabel>
+					</p>
+				{:else}
+					<form {...f}>
+						<input {...f.fields.action.as('hidden', 'subscribe')} />
+						<LocaleField field={f.fields.locale} />
+						<ActionLabel
+							edit={config.messageEdit?.('account_newsletterSubscribe')}
+							value={msg.account_newsletterSubscribe()}
+						>
+							{#snippet control()}
+								<Button type="submit" pending={f.pending}>
+									{msg.account_newsletterSubscribe()}
+								</Button>
+							{/snippet}
+						</ActionLabel>
+					</form>
+					{#if f.result}
+						<div class="feedback-slot">
+							<FormResultSlot
+								result={f.result}
+								successMessage={msg.account_newsletterSuccessOn()}
+							/>
+						</div>
+					{/if}
 				{/if}
-			{/if}
 
-			<Editable edit={config.messageEdit?.('newsletter_privacy')} value={msg.newsletter_privacy()}>
-				{#snippet children(text, attrs)}<p class="privacy" {...attrs}>{text}</p>{/snippet}
-			</Editable>
+				<Editable
+					edit={config.messageEdit?.('newsletter_privacy')}
+					value={msg.newsletter_privacy()}
+				>
+					{#snippet children(text, attrs)}<p class="privacy" {...attrs}>{text}</p>{/snippet}
+				</Editable>
+			</div>
 		</div>
+	</div>
+	<div class="mosaic bottom" aria-hidden="true">
+		<TileMosaic cols={20} rows={2} seed={29} density={0.45} hues={HUES} />
 	</div>
 </section>
 
 <style>
+	/* 409px at 1440: a strip of tiles (one tile, 72px), the copy, a strip
+	   again (120px of it showing). */
 	.newsletter {
-		position: relative;
 		overflow: clip;
-		background: var(--color-surface);
+		background: var(--vit-newsletter-band);
+		color: var(--vit-site-ink);
 	}
 
 	.mosaic {
-		position: absolute;
-		inset: 0;
+		overflow: hidden;
 	}
 
+	.mosaic.top {
+		aspect-ratio: 20 / 1;
+	}
+
+	.mosaic.bottom {
+		aspect-ratio: 12 / 1;
+	}
+
+	/* Set in from the nav's edges like the footer under it (235px at 1440). */
 	.inner {
-		position: relative;
-		padding-block: var(--space-6);
+		padding-block: 2.5rem 3rem;
+		padding-inline: calc(var(--space-3) + clamp(0rem, 7.3vw, 6.625rem));
 	}
 
-	.card {
-		max-width: 38rem;
-		margin-inline: auto;
-		padding: var(--space-5);
-		background: var(--color-surface);
-		color: var(--color-navy);
-	}
-
-	.head {
-		display: flex;
-		align-items: baseline;
-		gap: var(--space-4);
-		flex-wrap: wrap;
-		margin-bottom: var(--space-4);
+	.content {
+		display: grid;
+		grid-template-columns: minmax(0, 32.5rem) minmax(0, 30.75rem);
+		justify-content: space-between;
+		gap: var(--space-4) var(--space-5);
+		align-items: start;
 	}
 
 	h2 {
-		margin: 0;
-		font-size: var(--text-2xl);
-		font-weight: 300;
-		line-height: 1.1;
+		margin: 0 0 0.5rem;
+		font-size: var(--vit-type-display);
+		font-weight: var(--vit-weight-xthin, 100);
+		line-height: 1.2;
 	}
 
 	.intro {
-		flex: 1 1 14rem;
 		margin: 0;
-		font-weight: 300;
+		font-size: var(--vit-type-h3);
+		font-weight: var(--vit-weight-thin, 200);
+		line-height: 1.2;
+		color: var(--vit-newsletter-ink);
+	}
+
+	.intro :global(strong) {
+		font-weight: var(--vit-weight-medium, 500);
+	}
+
+	/* The way in sits level with the heading's middle. */
+	.entry {
+		padding-block-start: 1.3rem;
 	}
 
 	.prompt {
-		margin: 0 0 var(--space-3);
-		font-weight: 300;
+		margin: var(--space-2) 0 0;
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-light, 300);
 	}
 
-	/* The ways in, as pills: the first in navy, the second outlined. */
+	/* The ways in: the first drawn as the design's field — a thin navy
+	   outline, 37px tall, rounded — with the arrow after it; the second a
+	   plain link under it. */
 	.ways {
 		display: flex;
-		flex-wrap: wrap;
+		flex-direction: column;
+		align-items: flex-start;
 		gap: var(--space-2);
 		margin: 0;
 	}
 
-	.ways :global(a.way) {
-		display: inline-block;
-		padding: var(--space-2) var(--space-4);
-		border: 1px solid var(--color-navy);
-		border-radius: 999px;
-		color: var(--color-navy);
+	.ways :global(a.way.primary),
+	form :global(button) {
+		position: relative;
+		display: flex;
+		align-items: center;
+		box-sizing: border-box;
+		width: calc(100% - 3.625rem);
+		max-width: 27.1875rem;
+		height: 2.3125rem;
+		padding: 0 1.25rem;
+		border: 1px solid var(--vit-site-ink);
+		border-radius: 8px;
+		background: rgb(255 255 255 / 0.1);
+		color: var(--vit-site-ink);
+		font-size: var(--vit-type-lead);
+		font-weight: var(--vit-weight-thin, 200);
+		line-height: 1.3;
+		text-align: start;
 		text-decoration: none;
 	}
 
 	.ways :global(a.way.primary) {
-		background: var(--color-navy);
-		color: var(--color-surface);
+		align-self: stretch;
+	}
+
+	/* The arrow after the field: a 43px hairline with its head. */
+	.ways :global(a.way.primary)::after,
+	.ways :global(a.way.primary)::before {
+		content: '';
+		position: absolute;
+		top: 50%;
+		pointer-events: none;
+	}
+
+	.ways :global(a.way.primary)::after {
+		left: calc(100% + 0.9375rem);
+		width: 2.6875rem;
+		height: 1px;
+		background: currentColor;
+	}
+
+	.ways :global(a.way.primary)::before {
+		left: calc(100% + 0.9375rem + 2.6875rem - 0.5rem);
+		width: 0.45rem;
+		height: 0.45rem;
+		border-top: 1px solid currentColor;
+		border-right: 1px solid currentColor;
+		transform: translateY(-50%) rotate(45deg);
+	}
+
+	.ways :global(a.way:not(.primary)) {
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-light, 300);
+		color: var(--vit-site-ink);
+	}
+
+	.ways :global(a.way:focus-visible),
+	form :global(button:focus-visible) {
+		outline: 2px solid var(--vit-site-ink);
+		outline-offset: 3px;
 	}
 
 	form {
@@ -219,9 +296,35 @@
 		margin-top: var(--space-3);
 	}
 
+	/* Under the field, ending where the field ends. */
 	.privacy {
-		margin: var(--space-3) 0 0;
-		font-size: var(--text-sm);
-		font-weight: 300;
+		max-width: 27.1875rem;
+		margin: var(--space-2) 0 0;
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-light, 300);
+		text-align: end;
+		color: var(--color-ink);
+	}
+
+	@media (max-width: 900px) {
+		.content {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.entry {
+			padding-block-start: 0;
+		}
+
+		.privacy {
+			text-align: start;
+		}
+
+		.mosaic.top {
+			aspect-ratio: 10 / 1;
+		}
+
+		.mosaic.bottom {
+			aspect-ratio: 6 / 1;
+		}
 	}
 </style>

@@ -64,20 +64,31 @@
 {/if}
 
 <style>
-	img {
+	/* A picture that is not there yet is a GREY block, plainly: darker than
+	   any band of the page, so nobody reads it as an empty stretch of
+	   layout — it says «a picture goes here». The same grey shows behind a
+	   picture while it arrives. */
+	img,
+	.placeholder {
+		--vit-media-missing: color-mix(in srgb, var(--color-ink-muted) 34%, var(--color-surface));
+
 		border-radius: var(--radius);
-		background: var(--color-band-grey);
+		background: var(--vit-media-missing);
+	}
+
+	img {
 		object-fit: cover;
 	}
 
+	/* Never nothing: where the box it is given has no height of its own to
+	   lend, the block still stands a few lines tall. */
 	.placeholder {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		width: 100%;
-		border-radius: var(--radius);
-		background: var(--color-band-grey);
-		color: var(--color-ink-muted);
+		min-height: 3rem;
+		color: var(--color-ink-secondary);
 	}
 
 	.placeholder svg {

@@ -3,10 +3,12 @@
 	import { getUiConfig } from '../../config/context.js';
 	import type { TimelineAreaData } from '../../content/types.js';
 	import { getEditAdapter } from '../../edit/context.js';
+	import { areaMarker } from '../../utils/milestones.js';
 	import { type Motion, slidePositions } from './slide-scroll.js';
 	import { SLIDE_MS, createSwipeDriver } from './swipe-driver.js';
-	import { type Place, type RailGeometry, areaReveal, railPlaces } from './rail-flow.js';
-	import { clamp01, watchScroll } from '../../utils/scroll-progress.js';
+	import { areaRows } from './rail-flow.js';
+	import { watchScroll } from '../../utils/scroll-progress.js';
+	import ShapeMarker from '../ui/ShapeMarker.svelte';
 	import TileMosaic from '../ui/TileMosaic.svelte';
 	import TimelineArea, { type TimelineAreaEditMap } from './TimelineArea.svelte';
 	import AddSlot from '../../edit/chrome/AddSlot.svelte';
@@ -14,23 +16,42 @@
 	import type { CollectionRef } from '../../edit/types.js';
 
 	/**
-	 * The home timeline as a scrolly: a rail down the left with one node per
-	 * area, and the areas as full-height sections beside it. The rail sticks
-	 * while the sections flow past, and the node of the area on screen is the
-	 * current one — so at any scroll position the reader sees one area
-	 * expanded and the other two as dots with a label, which is the mock.
+	 * The home timeline: ONE rail down the left of the content, and every
+	 * area a node on it — the area's tile of the mosaic, ticked to its name.
 	 *
-	 * ONE document for every reader. The sections are ordinary content in
-	 * order; without JavaScript, under reduced motion, on a narrow viewport
-	 * or while a CMS edits, the same DOM reads top to bottom with every edit
-	 * frame reachable — only the rail's stickiness and the current mark are
-	 * progressive. No sentinel steps, no `inert`, nothing hidden: the
-	 * `./scrolly` subpath's `ScrollySteps` is a different shape (a fixed
-	 * background with steps over it) and wants a peer the hosts do not carry.
+	 * ONE document for every reader, read two ways.
 	 *
-	 * Where an area's link goes is the host's fact — the package has no
-	 * router — so `areaHref` answers it per area; `HomePage` builds it from
-	 * `common_seeAllHref` and the category.
+	 * PLAIN (what the server renders; a narrow screen, reduced motion, no
+	 * JavaScript, a CMS editing): the areas are sections one under another,
+	 * all open, each wearing its own node in the rail's gutter. Nothing is
+	 * pinned and nothing is hidden, so every edit frame is in reach.
+	 *
+	 * THE STAGE (a wide screen, JavaScript, motion allowed): a frame pinned
+	 * under the header for as long as its track scrolls (under half a screen per area)
+	 * past, and in it exactly one area OPEN — its name large, its text, its
+	 * link, its collage — while the others are closed to a line each on the
+	 * rail, in the areas' order: the ones before it stacked from the top,
+	 * the ones after it stacked up from the foot (`areaRows`). A step of the
+	 * scroll opens the next: the open area's content folds away, the next
+	 * one's unfolds, and every name travels to its new row and changes size
+	 * — all of it on ONE clock and one curve, nothing that overshoots or
+	 * comes back. The frame is the screen, so it is the same height at every
+	 * step. A closed name is a link to its area: it opens it.
+	 *
+	 * What STEPS the stage is the host's choice (`motion`): the page's own
+	 * scroll — the track simply scrolls past and the area the scroll has
+	 * reached is the open one — or the swipe, where a turn of the wheel is
+	 * one step (`swipe-driver.ts`). The stage is the same either way.
+	 *
+	 * On the stage the rail's own label IS the open area's visible name —
+	 * that is what lets one element grow from the closed line into the
+	 * heading — and the section's `<h3>` keeps its place and its role
+	 * without ink. Every area's content stays in the document in order;
+	 * focus landing in a closed area opens it.
+	 *
+	 * The clusters of tiles at the right are the screen's décor and ride
+	 * with it. Where an area's link goes is the host's fact — the package
+	 * has no router — so `areaHref` answers it per area.
 	 */
 	interface Props {
 		areas: TimelineAreaData[];
@@ -43,12 +64,12 @@
 		/** The closing «To our full timeline →» link, rendered bottom-right. */
 		seeAll?: Snippet;
 		/**
-		 * How the reader moves through the areas — and from the splash into
-		 * the first, and from the last on to what follows. `swipe` (the
-		 * default) is the stage: one slide at a time, with resistance, on a
-		 * wide screen with JavaScript and motion allowed. `scroll` is the
-		 * stacked flow everywhere: the areas are sections the page scrolls
-		 * through, the rail marking the one on screen.
+		 * What steps the stage — and takes the reader from the splash into
+		 * the first area, and from the last on to what follows. `swipe` (the
+		 * default): one area per turn of the wheel, with resistance. `scroll`:
+		 * the page's own scroll, the area it has reached being the open one.
+		 * Either way the stage is for a wide screen with JavaScript and motion
+		 * allowed; everywhere else the areas are plain content.
 		 */
 		motion?: Motion;
 		/**
@@ -88,94 +109,16 @@
 	const sectionId = (area: TimelineAreaData): string => `area-${area.id}`;
 
 	let root = $state<HTMLElement | null>(null);
-	/** Index of the area on screen; the first until the scroll says otherwise. */
+	/** Index of the open area; the first until the scroll says otherwise. */
 	let active = $state(0);
-
-	/**
-	 * Two ways to lay the areas out. STACKED is the document: every area a
-	 * full section in flow, one after the other — what the server renders,
-	 * what a reader without JavaScript, on a phone, or under reduced motion
-	 * gets, and what a CMS edits (every frame in reach). STAGE is the
-	 * swipe: a frame pinned to the screen for as long as a track of one
-	 * screen per area scrolls past, the areas laid over each other in it,
-	 * and the one the scroll has reached shown while the others wait off
-	 * the frame — the screen does not move, the slide changes. Snap points
-	 * down the track land each turn of the wheel on one slide.
-	 */
+	/** The stage is on: see the component's note. Off on the server and until the effect below says so. */
 	let stage = $state(false);
-	/** A pull is on: the slides follow the wheel at once (see the swipe effect). */
-	let pulling = $state(false);
 	/** A swipe is driving the scroll: the scroll pass leaves `active` to it. */
 	let moving = false;
-	/** On the stage, a rail node drives to its slide (set by the swipe effect); off it, the anchor jumps. */
+	/** On the stage, a rail name drives to its area (set by the swipe effect); off it, the anchor jumps. */
 	let jumpTo: ((index: number) => void) | null = null;
 
-	/**
-	 * In the stacked flow the nodes FOLLOW their headings: while an area's
-	 * heading is on screen its node rides level with it, ticked to it, and
-	 * only when the heading has scrolled past does the node park at the top
-	 * (with its label), or at the bottom while the heading is still to come
-	 * — so no step is ever named twice, by a parked label and a heading at
-	 * once. Measured on scroll; `null` until then (the server render and a
-	 * reader without JavaScript get the CSS places).
-	 */
-	let places = $state<Place[] | null>(null);
-	let nodeTops = $state<number[] | null>(null);
-	let rail = $state<HTMLElement | null>(null);
-
-	const REM = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-
-	/**
-	 * In the stacked flow an area's content ENTERS and LEAVES with the
-	 * scroll: coming up from the bottom edge it rises into place and
-	 * brightens over the lower third of the screen, and going out at the top
-	 * it fades and lifts over the same distance. Scroll-linked, so it reads
-	 * as the page's own motion rather than an animation that fires; written
-	 * straight to the section (`--vit-area-reveal`, `--vit-area-shift`),
-	 * which TimelineArea's layout reads. Nothing moves under reduced motion.
-	 */
-	function revealWithScroll(sections: HTMLElement[]): void {
-		const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		const screen = window.innerHeight;
-		const topEdge = navOffset();
-		sections.forEach((section) => {
-			const content = section.querySelector<HTMLElement>('.layout') ?? section;
-			const { reveal, shift } = areaReveal(content.getBoundingClientRect(), screen, topEdge, still);
-			section.style.setProperty('--vit-area-reveal', reveal.toFixed(3));
-			section.style.setProperty('--vit-area-shift', `${shift.toFixed(1)}px`);
-		});
-	}
-
-	/**
-	 * The rail's geometry is the tokens' (`--vit-rail-*`, in rem): the CSS
-	 * places the nodes by them and this reads the same values to decide the
-	 * places — one owner, the stylesheet, and no number retyped here.
-	 */
-	function railGeometry(list: HTMLElement): RailGeometry {
-		const style = getComputedStyle(list);
-		const rem = REM();
-		const px = (token: string) => (parseFloat(style.getPropertyValue(token)) || 0) * rem;
-		return {
-			top: px('--vit-rail-top'),
-			step: px('--vit-rail-step'),
-			stack: px('--vit-rail-stack'),
-			bottom: px('--vit-rail-bottom')
-		};
-	}
-
-	function followHeadings(sections: HTMLElement[]): void {
-		if (!rail) return;
-		const box = rail.getBoundingClientRect();
-		const centres = sections.map((section) => {
-			const heading = section.querySelector('h3') ?? section;
-			const rect = heading.getBoundingClientRect();
-			return rect.top + rect.height / 2 - box.top;
-		});
-		const flow = railPlaces(centres, box.height, railGeometry(rail));
-		places = flow.places;
-		nodeTops = flow.tops;
-		active = flow.active;
-	}
+	const rows = $derived(areaRows(areas.length, active));
 
 	$effect(() => {
 		if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -184,8 +127,7 @@
 		const wide = window.matchMedia('(min-width: 901px)');
 		const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 		const update = () => {
-			stage =
-				motion === 'swipe' && wide.matches && !still.matches && !(adapter?.isEditing ?? false);
+			stage = wide.matches && !still.matches && !(adapter?.isEditing ?? false);
 		};
 		update();
 		wide.addEventListener('change', update);
@@ -206,22 +148,52 @@
 	/** The screen the stage fills: the viewport under the nav. */
 	const screenHeight = (): number => window.innerHeight - navOffset();
 
-	/** On the stage: how many screens of the track have scrolled past, to the nearest. */
+	/**
+	 * How much scroll one area costs when the page's own scroll steps the
+	 * stage, as a share of the screen. Under half a screen: a turn of the
+	 * wheel or a short swipe opens the next area — a whole screen each made
+	 * a reader scroll through three screens of nothing moving. The swipe
+	 * motion keeps a full screen per area: its driver snaps to screens.
+	 */
+	const SCROLL_STEP = 0.45;
+	const stepShare = $derived(motion === 'swipe' ? 1 : SCROLL_STEP);
+	/** The scroll between one area and the next. */
+	const stepLength = (): number => screenHeight() * stepShare;
+
+	/** On the stage: how many steps of the track have scrolled past, to the nearest. */
 	function activeOnStage(region: HTMLElement, count: number): number {
 		const top = region.getBoundingClientRect().top - navOffset();
-		const screens = Math.round(-top / screenHeight());
-		return Math.min(count - 1, Math.max(0, screens));
+		const steps = Math.round(-top / stepLength());
+		return Math.min(count - 1, Math.max(0, steps));
 	}
 
 	/**
-	 * THE SWIPE: the stage's state machine lives in `swipe-driver.ts` behind
+	 * THE STEPS: the stage's state machine lives in `swipe-driver.ts` behind
 	 * a port; this effect fills the port from `window` and hands it the
 	 * events. The slide positions are measured on every ask, so a resize
-	 * moves them.
+	 * moves them. The driver's pull (the give before a step commits) is the
+	 * scroll's alone here: nothing on the stage leans with it, so nothing
+	 * has to come back when a pull is let go.
 	 */
 	$effect(() => {
 		if (!stage || !root || typeof window === 'undefined') return;
 		const region = root;
+		if (motion !== 'swipe') {
+			// The page's own scroll steps the stage: a name scrolls the track to
+			// its area's screen, and the scroll pass below opens it on the way.
+			jumpTo = (index) =>
+				window.scrollTo({
+					top:
+						region.getBoundingClientRect().top +
+						window.scrollY -
+						navOffset() +
+						index * stepLength(),
+					behavior: 'smooth'
+				});
+			return () => {
+				jumpTo = null;
+			};
+		}
 		const driver = createSwipeDriver(
 			{
 				scrollY: () => window.scrollY,
@@ -239,10 +211,7 @@
 				cancelFrame: (id) => cancelAnimationFrame(id),
 				later: (run, ms) => window.setTimeout(run, ms),
 				cancelLater: (id) => window.clearTimeout(id),
-				pull: (share) => {
-					region.style.setProperty('--vit-swipe-pull', share.toFixed(3));
-					pulling = share !== 0;
-				},
+				pull: () => {},
 				show: (area) => {
 					active = area;
 				},
@@ -285,76 +254,58 @@
 	});
 
 	$effect(() => {
-		if (!root || typeof window === 'undefined') return;
+		if (!root || !stage || typeof window === 'undefined') return;
 		const region = root;
-		const onStage = stage;
-		const sections = [...region.querySelectorAll<HTMLElement>('section.area')];
-		if (onStage) {
-			places = null;
-			nodeTops = null;
-			for (const section of sections) {
-				section.style.removeProperty('--vit-area-reveal');
-				section.style.removeProperty('--vit-area-shift');
-			}
-		}
+		const count = areas.length;
 		return watchScroll(() => {
-			const top = region.getBoundingClientRect().top;
-			region.style.setProperty(
-				'--vit-rail-reveal',
-				clamp01((window.innerHeight - top) / window.innerHeight).toFixed(3)
-			);
-			if (onStage) {
-				if (!moving) active = activeOnStage(region, sections.length);
-			} else {
-				// The reveal first: it moves each area's content (`--vit-area-shift`),
-				// and the nodes follow the headings where they END UP this frame,
-				// not where they were a frame ago.
-				revealWithScroll(sections);
-				followHeadings(sections);
-			}
+			if (!moving) active = activeOnStage(region, count);
 		});
 	});
+
+	/** Focus landing in a closed area (a Tab into its link) opens it: nothing is focused unseen. */
+	function openFocused(event: FocusEvent): void {
+		if (!jumpTo) return;
+		const section = (event.target as Element | null)?.closest?.('section.area');
+		const index = areas.findIndex((area) => sectionId(area) === section?.id);
+		if (index >= 0 && index !== active) jumpTo(index);
+	}
 </script>
 
 <div
 	class="areas"
 	class:stage
-	class:pulling
 	role="region"
 	aria-label={config.messages.timeline_areasLabel()}
-	style={`--n: ${areas.length}; --vit-slide-ms: ${SLIDE_MS}ms`}
+	style={`--n: ${areas.length}; --area-step: ${stepShare}; --vit-slide-ms: ${SLIDE_MS}ms`}
 	bind:this={root}
 >
 	<div class="frame" bind:this={frame}>
-		<!-- The decor rides with the screen, like the rail: two clusters at the
-	     right edge, top and bottom, behind whatever slides past. -->
+		<!-- The decor rides with the screen: two clusters at the right edge,
+		     behind whatever is open — the design's: two tiles over three at
+		     the top, a pair lower down. -->
 		<div class="decor" aria-hidden="true">
 			<div class="screen">
 				<div class="corner top">
-					<TileMosaic cols={2} rows={2} seed={31} density={1} />
+					<div class="tiles two"><TileMosaic cols={2} rows={1} seed={31} density={1} /></div>
+					<div class="tiles three"><TileMosaic cols={3} rows={1} seed={47} density={1} /></div>
 				</div>
 				<div class="corner bottom">
-					<TileMosaic cols={2} rows={2} seed={47} density={1} />
+					<div class="tiles two"><TileMosaic cols={2} rows={1} seed={12} density={1} /></div>
 				</div>
 			</div>
 		</div>
+		<!-- The rail: the line, and — on the stage — every area's node and
+		     name at its row. Off the stage the areas wear their own nodes and
+		     this list is not drawn. -->
 		<div class="rail-column">
-			<!-- Each node's place is its relation to the current one: the current
-		     sits at the top row, level with its area's heading; every other one
-		     — passed or to come — waits at the bottom of the screen, in the
-		     areas' order, so all the steps stay in view; and they move between
-		     those places as the reader swipes, the next rising to the row. -->
-			<ol class="rail" style={`--active: ${active}; --n: ${areas.length}`} bind:this={rail}>
+			<ol class="rail">
 				{#each areas as area, index (area.id)}
-					{@const place =
-						places?.[index] ??
-						(index === active ? 'current' : index < active ? 'passed' : 'upcoming')}
+					{@const at = rows[index]}
 					<li
-						class:current={place === 'current'}
-						class:passed={place === 'passed'}
-						class:upcoming={place === 'upcoming'}
-						class:following={places !== null}
-						style={`--i: ${index}; --r: ${index < active ? index : index - 1}${nodeTops ? `; top: ${nodeTops[index]?.toFixed(1)}px` : ''}`}
+						class:current={at?.place === 'current'}
+						class:passed={at?.place === 'passed'}
+						class:upcoming={at?.place === 'upcoming'}
+						style={`--row: ${at?.row ?? 0}`}
 					>
 						<a
 							href={`#${sectionId(area)}`}
@@ -365,23 +316,22 @@
 								jumpTo(index);
 							}}
 						>
-							<span class="dot" aria-hidden="true"></span>
+							<span class="node" aria-hidden="true"><ShapeMarker marker={areaMarker(area)} /></span>
 							<span class="label">{area.title}</span>
 						</a>
 					</li>
 				{/each}
 			</ol>
 		</div>
-		<div class="sections">
+		<div class="sections" onfocusin={openFocused}>
 			{#each areas as area, index (area.id)}
 				<TimelineArea
 					{area}
 					href={areaHref(area)}
 					id={sectionId(area)}
-					state={places?.[index] ??
-						(index === active ? 'current' : index < active ? 'passed' : 'upcoming')}
-					next={index === active + 1}
-					prev={index === active - 1}
+					state={rows[index]?.place ?? 'current'}
+					node={stage ? undefined : areaMarker(area)}
+					row={index}
 					edit={list.mapFor(area)}
 				/>
 			{/each}
@@ -402,315 +352,76 @@
 
 <style>
 	.areas {
-		/* How far in the timeline is; the effect above sets it from the scroll. */
-		--vit-rail-reveal: 1;
 		/* The side of a decor cluster; the full-timeline link keeps clear of it. */
-		--vit-corner: 10.5rem;
+		/* One décor tile's side: the design's 103 of 1440, smaller with the
+		   window so a cluster never reaches the pictures. */
+		--vit-corner-tile: clamp(4rem, 7.15vw, 6.4375rem);
+		--vit-corner: calc(2 * var(--vit-corner-tile));
+		/* The rail: a node's side, and the gutter from the line's column to
+		   where every name and heading starts. `TimelineArea` spells the same
+		   two for its own node. */
+		--vit-area-node: 2.4375rem;
+		--vit-area-gutter: 6.6875rem;
+		/* The line's weight. Every node stands BESIDE the line, its edge on
+		   the line's — the design never sets a shape over it. */
+		--vit-area-line: 2px;
+		/* On the stage: the first row, the room between two closed rows, and
+		   the foot the rows to come stand up from. */
+		--vit-area-top: 3.75rem;
+		--vit-area-step: clamp(3.5rem, 10.75vh, 6rem);
+		--vit-area-foot: clamp(5.5rem, 17.5vh, 9.75rem);
+		/* The rail row an area's heading stands on; each area sets its own (its index). */
+		--vit-area-row: 0;
+		/* The open name's size, and the closed one's. */
+		--vit-area-open: var(--vit-type-h1);
+		--vit-area-closed: var(--vit-type-lead);
+		/* How far below its open place an area still to come waits: from its
+		   row at the foot up to its row under the ones before it. The same
+		   for every one of them — its two ranks always add up to the last. */
+		--vit-area-drop: calc(
+			var(--device-h) - var(--vit-splash-offset) - var(--vit-area-foot) - var(--vit-area-top) -
+				(var(--n) - 1) * var(--vit-area-step)
+		);
+		/* One curve for everything that moves: it eases in and out and never
+		   passes its end. */
+		--vit-area-ease: cubic-bezier(0.65, 0, 0.35, 1);
 
 		position: relative;
 	}
 
-	/* The rail's column is wide enough for a parked label beside its node, so
-	   no label ever reaches the areas' headings; a long one wraps. */
 	.frame {
-		--vit-rail-width: 12rem;
-
 		position: relative;
 		display: grid;
-		grid-template-columns: var(--vit-rail-width) 1fr;
-		gap: var(--space-4);
-		padding-inline: var(--space-4) 0;
+		grid-template-columns: var(--vit-area-gutter) 1fr;
+		/* In the site's own column: the rail stands a little inside its left
+		   edge, the décor reaches the window's right. */
+		padding-inline: max(var(--space-4), calc((100% - var(--content-max)) / 2 + 8.8125rem)) 0;
 	}
 
-	/* THE STAGE: the region is the track, one screen per area; the frame is
-	   pinned to the screen for the track's length and the areas lie over
-	   each other inside it, the one reached shown, the others off the frame
-	   above or below. The swipe (the effect above) moves the scroll one
-	   screen at a time. */
-	/* The screen's REAL height: `dvh` leaves out whatever browser chrome
-	   takes, where `100vh` can run past the bottom edge and hide the lowest
-	   node; the token stays as the fallback. */
-	.stage {
-		height: calc(var(--n) * (var(--device-h) - var(--vit-splash-offset)));
-		height: calc(var(--n) * (100dvh - var(--vit-splash-offset)));
-	}
-
-	/* Pinned right under the fixed nav, the screen that is left. */
-	.stage .frame {
-		position: sticky;
-		top: var(--vit-splash-offset);
-		height: calc(var(--device-h) - var(--vit-splash-offset));
-		height: calc(100dvh - var(--vit-splash-offset));
-		box-sizing: border-box;
-		overflow: hidden;
-	}
-
-	.stage .sections {
-		position: relative;
-		height: calc(var(--device-h) - var(--vit-splash-offset));
-		height: calc(100dvh - var(--vit-splash-offset));
-	}
-
-	/* The cards move WHOLE, one screen up or down, on one curve: the current
-	   leaves through the top of the frame as the next comes in through the
-	   bottom (or back the other way), and the frame's overflow clips them. */
-	.stage .sections :global(section.area) {
-		position: absolute;
-		inset: 0;
-		min-height: 0;
-		overflow: hidden;
-		will-change: transform;
-		transition: transform var(--vit-slide-ms) cubic-bezier(0.65, 0, 0.35, 1);
-	}
-
-	.stage .sections :global(section.area.upcoming) {
-		transform: translateY(100%);
-		pointer-events: none;
-	}
-
-	.stage .sections :global(section.area.passed) {
-		transform: translateY(-100%);
-		pointer-events: none;
-	}
-
-	/* THE PULL: `--vit-swipe-pull` is the share of the threshold the wheel
-	   has covered, signed (down positive). The current card gives with it
-	   and the card it is heading for shows its edge; while a pull is on, the
-	   cards follow the wheel at once rather than easing. */
-	.stage {
-		--vit-swipe-pull: 0;
-		--vit-pull-down: max(var(--vit-swipe-pull), 0);
-		--vit-pull-up: max(calc(-1 * var(--vit-swipe-pull)), 0);
-	}
-
-	.stage .sections :global(section.area.current) {
-		transform: translateY(calc(var(--vit-swipe-pull) * -14vh));
-	}
-
-	.stage .sections :global(section.area.next) {
-		transform: translateY(calc(100% - var(--vit-pull-down) * 14vh));
-	}
-
-	.stage .sections :global(section.area.prev) {
-		transform: translateY(calc(-100% + var(--vit-pull-up) * 14vh));
-	}
-
-	.stage.pulling .sections :global(section.area) {
-		transition-duration: 90ms;
-		transition-timing-function: linear;
-	}
-
-	.stage .see-all {
-		position: absolute;
-		right: calc(var(--vit-corner) + var(--space-4));
-		bottom: var(--space-4);
-		margin: 0;
-		padding: 0;
-	}
-
-	/* The two clusters hang from a sticky screen inside a layer the size of
-	   the whole frame, so they hold their place while the areas slide past
-	   beneath, and the frame's end pushes the screen up: the clusters never
-	   reach the section below. (A zero-height sticky box would stay put
-	   until the region had wholly scrolled by, and the lower cluster would
-	   hang over whatever follows; a screen-tall one with a negative margin
-	   would too, since the margin widens the range the box may stick in.) */
-	.decor {
-		position: absolute;
-		inset: 0;
-		z-index: 0;
-		pointer-events: none;
-	}
-
-	.screen {
-		position: sticky;
-		top: 0;
-		height: var(--device-h);
-		height: 100dvh;
-	}
-
-	.corner {
-		position: absolute;
-		right: 0;
-		width: var(--vit-corner);
-		height: var(--vit-corner);
-	}
-
-	.corner.top {
-		top: 4rem;
-	}
-
-	.corner.bottom {
-		top: calc(var(--device-h) - 14.5rem);
-	}
-
-	/* `display: block` and no stretching: a sticky element inside a stretched
-	   grid cell would be as tall as the column and never stick. */
-	/* Above the sections: a parked label reads over a picture. */
+	/* The rail's column: the line, from the splash above to the foot. */
 	.rail-column {
-		display: block;
 		position: relative;
 		z-index: 2;
 	}
 
+	.rail-column::before {
+		content: '';
+		position: absolute;
+		/* From the frame's top — the splash's foot, or the nav's while the
+		   frame is pinned — to its foot, as the design runs it. */
+		top: 0;
+		bottom: 0;
+		left: 0;
+		width: var(--vit-area-line);
+		background: var(--color-navy);
+	}
+
+	/* Off the stage the areas wear their own nodes. */
 	.rail {
-		position: sticky;
-		top: var(--vit-splash-offset);
-		height: calc(var(--device-h) - var(--vit-splash-offset));
-		height: calc(100dvh - var(--vit-splash-offset));
-		box-sizing: border-box;
+		display: none;
 		margin: 0;
 		padding: 0;
 		list-style: none;
-	}
-
-	/* On the stage the frame is the screen and the rail is exactly as tall:
-	   an explicit height, since a percentage inside the frame's auto row
-	   would resolve to nothing. */
-	.stage .rail {
-		height: calc(var(--device-h) - var(--vit-splash-offset));
-		height: calc(100dvh - var(--vit-splash-offset));
-	}
-
-	/* Two places on the rail, and a move between them. The current node
-	   sits at the top row, level with its area's heading (TimelineArea pads
-	   for it); every other node — passed or to come — waits at the bottom of
-	   the screen, in the areas' order (`--r` is its rank among them), so all
-	   the steps stay in view. */
-	.rail li {
-		position: absolute;
-		left: 0;
-		transform: translateY(-50%);
-		transition:
-			top var(--vit-slide-ms) cubic-bezier(0.65, 0, 0.35, 1),
-			opacity 300ms ease;
-	}
-
-	.rail li.current {
-		top: var(--vit-rail-top);
-	}
-
-	.rail li.passed,
-	.rail li.upcoming {
-		top: calc(100% - var(--vit-rail-bottom) - (var(--n) - 2 - var(--r)) * var(--vit-rail-step));
-		opacity: calc(var(--vit-rail-reveal, 1) * 0.7);
-	}
-
-	/* Following a heading (the stacked flow, measured): the node is where the
-	   scroll puts it, at once, and a parked one keeps its label legible over
-	   whatever the page has there. */
-	.rail li.following {
-		transition: opacity 240ms ease;
-	}
-
-	.rail li.following .label {
-		padding-inline: 0.25rem;
-		background: var(--color-surface);
-	}
-
-	/* The track line the dots sit on, drawn from the top as the timeline
-	   rises into view (see the effect); the nodes come up with it. */
-	.rail::before {
-		content: '';
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		left: calc(0.75rem - 1px);
-		width: 1px;
-		background: var(--color-navy);
-		transform: scaleY(var(--vit-rail-reveal, 1));
-		transform-origin: top;
-		transition: transform 120ms linear;
-	}
-
-	.rail li {
-		opacity: var(--vit-rail-reveal, 1);
-	}
-
-	/* The tick from the node to its label — and, for the current one, to
-	   the area's heading, which stands where its label would. */
-	.rail li::after {
-		content: '';
-		position: absolute;
-		top: 50%;
-		left: 1.5rem;
-		width: 2rem;
-		height: 1px;
-		background: var(--color-navy);
-		transition: width 400ms cubic-bezier(0.65, 0, 0.35, 1);
-	}
-
-	.rail li.current::after {
-		width: calc(var(--vit-rail-width) + var(--space-4) - 1.5rem);
-	}
-
-	.rail li.current .label {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
-	.rail a {
-		position: relative;
-		z-index: 1;
-		display: flex;
-		align-items: center;
-		gap: calc(2rem + var(--space-2));
-		max-width: var(--vit-rail-width);
-		color: var(--color-navy);
-		text-decoration: none;
-		font-size: var(--text-sm);
-		font-weight: 700;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-	}
-
-	/* A navy core in a white ring in a navy line, the design's node. */
-	.dot {
-		flex: 0 0 auto;
-		width: 1.5rem;
-		height: 1.5rem;
-		border-radius: 50%;
-		background: var(--color-navy);
-		box-shadow: inset 0 0 0 4px var(--color-surface);
-		border: 1px solid var(--color-navy);
-		box-sizing: border-box;
-		transition: transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
-	}
-
-	.current .dot {
-		transform: scale(1.25);
-	}
-
-	/* Wraps inside the column rather than running on over the headings. */
-	.label {
-		min-width: 0;
-		max-width: calc(var(--vit-rail-width) - 2rem - var(--space-2) - 1.5rem);
-		line-height: 1.2;
-		/* Between words only: a long single word stays whole. */
-		overflow-wrap: normal;
-		transition: font-size 300ms ease;
-	}
-
-	.current .label {
-		font-size: var(--text-base);
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.rail li,
-		.rail::before,
-		.dot,
-		.label {
-			transition: none;
-		}
-	}
-
-	.rail a:focus-visible {
-		outline: 2px solid var(--color-brand);
-		outline-offset: 4px;
 	}
 
 	.sections {
@@ -728,17 +439,234 @@
 		margin: 0 0 var(--space-5);
 		padding-inline-end: calc(var(--vit-corner) + var(--space-4));
 		text-align: right;
-		font-size: var(--text-sm);
+		font-size: var(--vit-type-caption);
+		font-weight: var(--vit-weight-thin);
 	}
 
-	/* A phone keeps the scrolly: the rail becomes a strip that sticks to the
-	   top while the sections flow under it. Block layout, not the grid — a
-	   sticky element is held by its containing block, and in a one-column
-	   grid that would be the rail's own row rather than the whole timeline. */
+	/* The two clusters hang from a sticky screen inside a layer the size of
+	   the whole frame, so they hold their place while the page moves past
+	   beneath, and the frame's end pushes the screen up: the clusters never
+	   reach the section below. */
+	.decor {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+	}
+
+	.screen {
+		position: sticky;
+		top: 0;
+		height: var(--device-h);
+		height: 100dvh;
+	}
+
+	.corner {
+		position: absolute;
+		right: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+	}
+
+	.tiles {
+		height: var(--vit-corner-tile);
+	}
+
+	.tiles.two {
+		width: calc(2 * var(--vit-corner-tile));
+	}
+
+	.tiles.three {
+		width: calc(3 * var(--vit-corner-tile));
+	}
+
+	.corner.top {
+		top: 4.4375rem;
+	}
+
+	.corner.bottom {
+		top: calc(var(--device-h) - var(--vit-splash-offset) - 14rem);
+		top: calc(100dvh - var(--vit-splash-offset) - 14rem);
+	}
+
+	/* THE STAGE: the region is the track — the screen the frame fills, plus
+	   one step (`--area-step`, a share of the screen) for every area after
+	   the first; the frame is pinned to the screen for the track's length.
+	   `dvh` is the screen's REAL height where `100vh` can run past the
+	   bottom edge; the token stays as the fallback. */
+	.stage {
+		/* The widest the open area's collage may be and still stand clear of
+		   the names waiting below: the screen less the rows around it (the
+		   open one's, the closed ones between, the foot) and the text above
+		   the pictures, at the collage's own proportion (836 × 416). */
+		--vit-area-collage-fit: calc(
+			(
+					100dvh - var(--vit-splash-offset) - var(--vit-area-top) - (var(--n) - 2) *
+						var(--vit-area-step) - var(--vit-area-foot) - 9.5rem
+				) *
+				836 / 416
+		);
+		--track-screens: calc(1 + (var(--n) - 1) * var(--area-step, 1));
+		height: calc(var(--track-screens) * (var(--device-h) - var(--vit-splash-offset)));
+		height: calc(var(--track-screens) * (100dvh - var(--vit-splash-offset)));
+	}
+
+	.stage .frame {
+		position: sticky;
+		top: var(--vit-splash-offset);
+		height: calc(var(--device-h) - var(--vit-splash-offset));
+		height: calc(100dvh - var(--vit-splash-offset));
+		box-sizing: border-box;
+		overflow: hidden;
+	}
+
+	.stage .rail {
+		display: block;
+		position: absolute;
+		inset: 0;
+	}
+
+	/* A node's row. A passed area and the open one count from the top (the
+	   open one stands right under the ones before it); one still to come
+	   counts up from the foot. Moving between two steps is `top` changing. */
+	.rail li {
+		position: absolute;
+		/* Beside the line: the node's edge on the line's, never over it. */
+		left: var(--vit-area-line);
+		top: calc(var(--vit-area-top) + var(--row) * var(--vit-area-step));
+		transform: translateY(-50%);
+		transition: top var(--vit-slide-ms) var(--vit-area-ease);
+	}
+
+	.rail li.upcoming {
+		top: calc(100% - var(--vit-area-foot) - var(--row) * var(--vit-area-step));
+	}
+
+	/* The tick from the node to the name, under the node. */
+	.rail li::before {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: calc(var(--vit-area-node) / 2);
+		width: calc(
+			var(--vit-area-gutter) - var(--vit-area-line) - var(--vit-area-node) / 2 - 0.8125rem
+		);
+		height: 1px;
+		background: var(--color-navy);
+	}
+
+	.rail a {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: calc(var(--vit-area-gutter) - var(--vit-area-line) - var(--vit-area-node));
+		color: var(--color-navy);
+		text-decoration: none;
+	}
+
+	.node {
+		flex: 0 0 auto;
+		width: var(--vit-area-node);
+		height: var(--vit-area-node);
+		--vit-marker-size: var(--vit-area-node);
+	}
+
+	.node :global(svg) {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* The name: a small light line while its area is closed, the area's
+	   heading while it is open — one element, growing and shrinking in
+	   place as its row changes. */
+	.label {
+		font-size: var(--vit-area-closed);
+		font-weight: var(--vit-weight-thin);
+		letter-spacing: -0.01em;
+		line-height: var(--leading-tight);
+		white-space: nowrap;
+		transition: font-size var(--vit-slide-ms) var(--vit-area-ease);
+	}
+
+	.rail li.current .label {
+		font-size: var(--vit-area-open);
+	}
+
+	.rail a:focus-visible {
+		outline: 2px solid var(--color-brand);
+		outline-offset: 4px;
+	}
+
+	/* The areas lie over each other in the frame, each with its heading on
+	   its own row of the rail (`--vit-area-row`, its index: where its name
+	   stands while it is open). Only the open one's content shows. */
+	.stage .sections {
+		height: 100%;
+	}
+
+	.stage .sections :global(section.area) {
+		position: absolute;
+		inset: 0;
+		/* The heading's middle on the row: half the open name's line above it. */
+		padding-block: calc(
+				var(--vit-area-top) + var(--vit-area-row) * var(--vit-area-step) - var(--vit-area-open) *
+					var(--leading-tight) / 2
+			)
+			0;
+		pointer-events: none;
+	}
+
+	/* The rail's label is the name the reader sees; the heading keeps its
+	   place and its role. */
+	.stage .sections :global(section.area h3) {
+		opacity: 0;
+	}
+
+	/* The fold: an area's content is drawn from its top edge down as it
+	   opens, and back up as it closes, fading with it — and the content of
+	   one still to come waits UNDER ITS NAME at the foot, so it rises with
+	   the name and unfolds beneath it, clear of the one folding away above
+	   (both edges move on the one curve, and never meet). */
+	.stage .sections :global(section.area .layout) {
+		opacity: 0;
+		clip-path: inset(0 0 100% 0);
+		transition:
+			opacity var(--vit-slide-ms) var(--vit-area-ease),
+			clip-path var(--vit-slide-ms) var(--vit-area-ease),
+			transform var(--vit-slide-ms) var(--vit-area-ease);
+	}
+
+	.stage .sections :global(section.area.upcoming .layout) {
+		transform: translateY(var(--vit-area-drop));
+	}
+
+	.stage .sections :global(section.area.current) {
+		pointer-events: auto;
+	}
+
+	.stage .sections :global(section.area.current .layout) {
+		opacity: 1;
+		clip-path: inset(0 0 0 0);
+	}
+
+	.stage .see-all {
+		position: absolute;
+		right: calc(3 * var(--vit-corner-tile) + 0.8125rem);
+		bottom: 3rem;
+		margin: 0;
+		padding: 0;
+	}
+
 	@media (max-width: 900px) {
-		/* One column with the page's gutter; the rail is a strip on top. */
+		.areas {
+			--vit-area-node: 1.25rem;
+			--vit-area-gutter: 2.75rem;
+			--vit-area-line: 1px;
+		}
+
 		.frame {
-			display: block;
 			padding-inline: var(--space-3);
 		}
 
@@ -746,60 +674,8 @@
 			display: none;
 		}
 
-		.rail li::after {
-			display: none;
-		}
-
-		.rail li.current .label {
-			position: static;
-			width: auto;
-			height: auto;
-			clip-path: none;
-		}
-
-		.rail a {
-			gap: var(--space-2);
-		}
-
-		.rail-column {
-			position: sticky;
-			top: var(--vit-splash-offset);
-			z-index: var(--z-raised);
-			background: var(--color-surface);
-		}
-
-		.rail {
-			position: static;
-			display: flex;
-			flex-direction: row;
-			gap: var(--space-3);
-			height: auto;
-			padding: var(--space-2) 0;
-			overflow-x: auto;
-			scrollbar-width: none;
-		}
-
-		.rail::before {
-			display: none;
-		}
-
-		/* The strip lays its nodes out in a row; the three places are for the
-		   tall rail. */
-		.rail li,
-		.rail li.passed,
-		.rail li.current,
-		.rail li.upcoming {
-			position: static;
-			transform: none;
-			opacity: 1;
-		}
-
-		.rail a {
-			white-space: nowrap;
-		}
-
-		.current .label {
-			font-size: var(--text-sm);
+		.see-all {
+			padding-inline-end: 0;
 		}
 	}
 </style>
