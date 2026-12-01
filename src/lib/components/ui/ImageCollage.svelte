@@ -30,9 +30,27 @@
 		alt?: string;
 		/** The accessible name — and the mask's text — of a linked picture without a label. */
 		linkLabel?: string;
+		/**
+		 * With no pictures at all, draw the frame anyway as one grey
+		 * placeholder — so a page shows that pictures are still to be added
+		 * rather than closing up over the gap. Off by default: a host that
+		 * gives no pictures usually wants no collage.
+		 */
+		placeholder?: boolean;
+		/**
+		 * How the pictures are set out. `grid` (the default) is the plain
+		 * composition: everything on common rows. `staggered` is the home
+		 * timeline's, measured from the design: the two small pictures start
+		 * a little above the large one and the fourth hangs a little below
+		 * it, so no two edges but the columns' line up. Its first sliver of
+		 * height (29/836 of the width) is the small picture's alone —
+		 * a host tucks the collage up by that much to set the large picture
+		 * under its text.
+		 */
+		composition?: 'grid' | 'staggered';
 	}
 
-	let { images, alt = '', linkLabel }: Props = $props();
+	let { images, alt = '', linkLabel, placeholder = false, composition = 'grid' }: Props = $props();
 
 	const config = getUiConfig();
 	const fallback = $derived(linkLabel ?? config.messages.common_readMore());
@@ -55,8 +73,24 @@
 		4: ['1 / 1 / 3 / 2', '1 / 2 / 2 / 3', '2 / 2 / 3 / 3', '2 / 3 / 4 / 4']
 	};
 
+	/**
+	 * The staggered composition's areas, over the design's own measures (in
+	 * its pixels at 1440): columns 384 · 184 · 232 with 18 between; rows
+	 * 29 · 155 · 15 · 184 · 29 · 4 with nothing between — the small column
+	 * starts 29 above the large picture and its two squares stand 15 apart,
+	 * the fourth starts where the first small one ends and reaches 4 below
+	 * the large one.
+	 */
+	const STAGGERED: Record<number, readonly string[]> = {
+		1: ['2 / 1 / 6 / 4'],
+		2: ['2 / 1 / 6 / 2', '2 / 2 / 6 / 4'],
+		3: ['2 / 1 / 6 / 2', '1 / 2 / 3 / 3', '3 / 3 / 7 / 4'],
+		4: ['2 / 1 / 6 / 2', '1 / 2 / 3 / 3', '4 / 2 / 5 / 3', '3 / 3 / 7 / 4']
+	};
+
 	const shown = $derived(images.slice(0, 4));
-	const areas = $derived(LAYOUTS[shown.length] ?? []);
+	const layouts = $derived(composition === 'staggered' ? STAGGERED : LAYOUTS);
+	const areas = $derived(layouts[shown.length] ?? []);
 </script>
 
 {#snippet picture(image: { url: string; alt?: string }, index: number)}
@@ -68,7 +102,7 @@
 {/snippet}
 
 {#if shown.length > 0}
-	<div class="collage" class:one={shown.length === 1}>
+	<div class="collage" class:one={shown.length === 1} class:staggered={composition === 'staggered'}>
 		{#each shown as image, index (image.url + index)}
 			{@const door = linkDoor(image.href)}
 			{@const text = maskText(image.label)}
@@ -94,6 +128,12 @@
 			</div>
 		{/each}
 	</div>
+{:else if placeholder}
+	<div class="collage one empty" class:staggered={composition === 'staggered'}>
+		<div class="cell big" style:grid-area={layouts[1]?.[0]}>
+			<CardMedia src={null} {alt} />
+		</div>
+	</div>
 {/if}
 
 <style>
@@ -109,8 +149,24 @@
 		aspect-ratio: 4.25 / 2.25;
 	}
 
+	/* The home timeline's composition: the design's columns and rows as fr
+	   units of its own pixels, so every picture is the square it draws
+	   there at any width. One picture alone keeps the same frame. */
+	.collage.staggered,
+	.collage.staggered.one {
+		grid-template-columns: 384fr 184fr 232fr;
+		grid-template-rows: 29fr 155fr 15fr 184fr 29fr 4fr;
+		gap: 0 calc(100% * 18 / 836);
+		aspect-ratio: 836 / 416;
+	}
+
 	.collage.one {
 		aspect-ratio: 4 / 3;
+	}
+
+	/* No pictures yet: the four-picture frame's own shape, in grey. */
+	.collage.empty {
+		aspect-ratio: 4.25 / 2.25;
 	}
 
 	.cell {
@@ -119,8 +175,10 @@
 		min-height: 0;
 	}
 
+	/* Square-cornered prints, as the design draws them. */
 	.cell :global(img),
 	.cell :global(.placeholder) {
+		border-radius: 0;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;

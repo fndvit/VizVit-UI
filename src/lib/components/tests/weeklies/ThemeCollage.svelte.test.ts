@@ -27,11 +27,32 @@ describe('ThemeCollage', () => {
 		).toEqual(['first', 'second', 'third', 'fourth']);
 	});
 
-	it('draws a theme without a picture as a flat tint, and a picture as a decorative image', () => {
+	it('gives the four pictures one size, whatever the names are', () => {
+		const long = sampleThemes.map((theme, index) => ({
+			...theme,
+			name: index % 2 === 0 ? theme.name : `${theme.name} and a great deal more besides it`
+		}));
+		const { container } = render(ThemeCollage, { props: { themes: long, themeHref } });
+
+		const sides = [...container.querySelectorAll<HTMLElement>('.picture')].map((picture) => {
+			const box = picture.getBoundingClientRect();
+			return [Math.round(box.width), Math.round(box.height)];
+		});
+		expect(sides).toHaveLength(4);
+		expect(sides.every(([w, h]) => w > 0 && w === sides[0]![0] && h === w)).toBe(true);
+	});
+
+	it('draws a theme without a picture as the grey placeholder, and a picture as a decorative image', () => {
 		const { container } = render(ThemeCollage, { props: { themes: sampleThemes, themeHref } });
 
 		const pictures = [...container.querySelectorAll('.picture')];
 		expect(pictures.map((p) => p.classList.contains('blank'))).toEqual([false, false, false, true]);
+		expect(pictures.map((p) => p.querySelector('.placeholder') !== null)).toEqual([
+			false,
+			false,
+			false,
+			true
+		]);
 		expect(pictures.map((p) => p.querySelector('img')?.getAttribute('src') ?? null)).toEqual(
 			sampleThemes.map((theme) => theme.imageUrl)
 		);

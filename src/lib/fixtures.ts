@@ -1,17 +1,14 @@
 // Sample domain data for stories AND component tests — excluded from the
 // published tarball. Shared so a shape change breaks one fixture, not one per
 // consumer.
-import {
-	GET_INVOLVED_REASON_KEYS,
-	PAGE_COPY_KEYS,
-	type PageCopy,
-	type PageId
-} from './content/pages.js';
+import { PAGE_COPY_KEYS, type PageCopy, type PageId, type PageMedia } from './content/pages.js';
 import type {
 	CollaboratorData,
 	CommentThreadData,
+	DocumentData,
 	JobOpeningData,
 	MilestoneData,
+	PageItemData,
 	TimelineAreaData,
 	ProjectArticleData,
 	ProjectCardData,
@@ -21,6 +18,7 @@ import type {
 	WeeklyArticleData,
 	WeeklyCardData
 } from './content/types.js';
+import type { StoryBlock } from './content/story.js';
 import type { WeeklyListServerData } from './utils/weekly-list-contract.js';
 
 export const sampleWeekly: WeeklyCardData = {
@@ -44,7 +42,13 @@ export const sampleProject: ProjectCardData = {
 		'Visualització interactiva de l’impacte de la qualitat de l’aire en l’esperança de vida.',
 	imageUrl: '/images/placeholders/wide.svg',
 	externalUrl: null,
-	hasStory: true
+	hasStory: true,
+	partner: 'Col·laboració amb la Universitat de Chicago',
+	images: [
+		{ url: '/images/placeholders/wide.svg', href: null, label: null },
+		{ url: '/images/placeholders/square.svg', href: null, label: null },
+		{ url: '/images/placeholders/wide.svg', href: null, label: null }
+	]
 };
 
 export const sampleMember: TeamMemberData = {
@@ -171,6 +175,73 @@ export const sampleMilestones: MilestoneData[] = [
 	}
 ];
 
+/**
+ * The /timeline rail's set: three years, the three kinds and one entry with
+ * none, a place, a month-only and a year-only date, and one entry about a
+ * project (both of its links) beside one with a plain `linkUrl`.
+ */
+export const sampleTimeline: MilestoneData[] = [
+	{
+		id: 11,
+		occurredOn: '2026-11-05',
+		category: 'education',
+		kind: 'appearance',
+		location: 'Bolonya, Itàlia',
+		title: 'Xerrada a Visualizing Climate 2026',
+		body: 'Vam explicar la col·laboració amb l’Air Quality Life Index.',
+		imageUrls: ['/images/placeholders/photo-strip.svg', '/images/placeholders/square.svg'],
+		linkUrl: 'https://example.org/visualizing-climate'
+	},
+	{
+		id: 12,
+		occurredOn: '2026-10-28',
+		category: 'lab',
+		kind: 'passion',
+		title: 'TresCincuenta.es',
+		body: 'El repartiment dels escons, província a província.',
+		imageUrls: ['/images/placeholders/square.svg'],
+		linkUrl: null,
+		project: {
+			id: 3,
+			title: 'TresCincuenta',
+			externalUrl: 'https://trescincuenta.example.org',
+			storyPath: '/what-we-do/trescincuenta'
+		}
+	},
+	{
+		id: 13,
+		occurredOn: '2026-04-01',
+		datePrecision: 'month',
+		category: 'tools',
+		kind: 'collaboration',
+		title: 'Climate Disclosure Explorer',
+		body: null,
+		imageUrls: [],
+		linkUrl: null
+	},
+	{
+		id: 14,
+		occurredOn: '2025-01-01',
+		datePrecision: 'year',
+		category: 'education',
+		kind: 'appearance',
+		location: 'Barcelona',
+		title: 'Hackathon: humans in the loop',
+		body: null,
+		imageUrls: [],
+		linkUrl: null
+	},
+	{
+		id: 15,
+		occurredOn: '2024-02-12',
+		category: 'foundation',
+		title: 'Neix la Fundació VIT',
+		body: 'Es constitueix la fundació.',
+		imageUrls: [],
+		linkUrl: null
+	}
+];
+
 /** The home timeline's three areas, with the collage sizes the mock shows. */
 export const sampleAreas: TimelineAreaData[] = [
 	{
@@ -229,6 +300,22 @@ export const sampleJobs: JobOpeningData[] = [
 	}
 ];
 
+/** A member as the team page's portrait draws them: on a tile, with something to say. */
+export const samplePortraitMember: TeamMemberData = {
+	...sampleMember,
+	photoUrl: '/images/placeholders/cutout.svg',
+	tile: 'quarter-magenta',
+	quote: 'Les dades públiques són de tothom.'
+};
+
+/** The who-we-are page's own pictures, one list per declared slot. */
+export const sampleWhoWeAreMedia: PageMedia<'who-we-are'> = {
+	collaborators: [
+		{ url: '/images/placeholders/wide.svg', href: null, label: null },
+		{ url: '/images/placeholders/portrait.svg', href: null, label: null }
+	]
+};
+
 export const sampleCollaborators: CollaboratorData[] = [
 	{ personName: 'Joan Ribas', affiliation: 'Universitat de Barcelona', url: 'https://example.org' },
 	{ personName: 'Marta Vidal', affiliation: 'Institut Català d’Estadística', url: null }
@@ -246,14 +333,41 @@ export function samplePageCopy<P extends PageId>(page: P): PageCopy<P> {
 	) as PageCopy<P>;
 }
 
-/** The get-involved reasons as the copy fixture words them, in declared order. */
-export const sampleReasons = GET_INVOLVED_REASON_KEYS.map((key) => `Copy get-involved ${key}`);
-
 export const sampleProjectArticle: ProjectArticleData = {
 	...sampleProject,
 	body: 'Un projecte amb història.\n\n## Context\n\nEl segon bloc.',
 	previewImageUrl: '/images/placeholders/wide.svg',
-	externalUrl: 'https://aqli.example.org/index'
+	externalUrl: 'https://aqli.example.org/index',
+	story: []
+};
+
+/** A mixed story: text, a figure with its caption, a pair, an empty block an editor has yet to fill. */
+export const sampleStory: StoryBlock[] = [
+	{ type: 'text', text: 'Vam començar amb una pregunta.\n\n## Els esbossos\n\nPaper i llapis.' },
+	{
+		type: 'figure',
+		images: [{ url: '/images/placeholders/portrait.svg' }],
+		caption: 'El primer esbós del gràfic.',
+		layout: 'left'
+	},
+	{
+		type: 'figure',
+		images: [
+			{ url: '/images/placeholders/portrait.svg' },
+			{ url: '/images/placeholders/cutout.svg' },
+			{ url: '/images/placeholders/wide.svg' }
+		],
+		caption: null,
+		layout: 'pair'
+	},
+	{ type: 'text', text: '' },
+	{ type: 'text', text: 'I així va quedar.' }
+];
+
+/** The same project once its story is written: the body stays, and is no longer what the page reads. */
+export const sampleProjectStory: ProjectArticleData = {
+	...sampleProjectArticle,
+	story: sampleStory
 };
 
 export const sampleWeeklyArticle: WeeklyArticleData = {
@@ -296,5 +410,112 @@ export const sampleComments: CommentThreadData[] = [
 		createdAt: '2026-08-11T10:00:00Z',
 		reactions: [],
 		replies: []
+	}
+];
+
+/** A mission's three points: a shape, a title and a paragraph each (`FeatureList`, `marker`). */
+export const sampleMissionItems: PageItemData[] = [
+	{
+		id: 1,
+		label: null,
+		marker: 'square-magenta',
+		title: 'Alfabetització visual i de dades',
+		body: 'Ensenyem a llegir i a fer gràfics, perquè les dades siguin de tothom.',
+		highlight: null,
+		href: null
+	},
+	{
+		id: 2,
+		label: null,
+		marker: 'quarter-navy',
+		title: 'Més transparència en les dades públiques',
+		body: 'Obrim les dades que ja són públiques i les fem **comprensibles**.',
+		highlight: null,
+		href: null
+	},
+	{
+		id: 3,
+		label: null,
+		marker: 'disc-cream',
+		title: 'Referent de bones pràctiques',
+		body: 'Publiquem com treballem perquè altres ho puguin repetir.',
+		highlight: null,
+		href: '/transparency'
+	}
+];
+
+/** Services: a word down the edge, a sentence and its highlighted example (`rail`). */
+export const sampleServiceItems: PageItemData[] = [
+	{
+		id: 11,
+		label: 'Empower',
+		marker: null,
+		title: null,
+		body: 'Formem els vostres equips i comunitats per analitzar i visualitzar dades.',
+		highlight: 'Programes amb Observable per a municipis o escoles.',
+		href: null
+	},
+	{
+		id: 12,
+		label: 'Visualize',
+		marker: null,
+		title: null,
+		body: 'Convertim conjunts de dades complexos en visualitzacions a mida.',
+		highlight: 'Pressupostos municipals com a eines interactives.',
+		href: null
+	}
+];
+
+/** A page's calls to action: a title and a destination each (`links`). */
+export const sampleActionItems: PageItemData[] = [
+	{
+		id: 21,
+		label: null,
+		marker: null,
+		title: 'Llegeix els **estatuts**',
+		body: null,
+		highlight: null,
+		href: '/legal'
+	},
+	{
+		id: 22,
+		label: null,
+		marker: null,
+		title: 'Dona’ns suport a **Patreon**',
+		body: null,
+		highlight: null,
+		href: 'https://example.org/patreon'
+	}
+];
+
+/** /transparency's financial reports: a few lines per category, one of them with no file. */
+export const sampleDocuments: DocumentData[] = [
+	{
+		id: 31,
+		category: 'agreement',
+		title: 'Conveni amb la Fundació UdG per al màster en eines visuals',
+		url: 'https://example.org/docs/conveni-udg.pdf',
+		signedOn: '2025-09-01'
+	},
+	{
+		id: 32,
+		category: 'agreement',
+		title: 'Conveni de col·laboració amb l’Asociación Economía de la Salud',
+		url: null,
+		signedOn: null
+	},
+	{
+		id: 33,
+		category: 'grant',
+		title: 'Ajut de la National Geographic Society per a la plataforma Photocamp',
+		url: 'https://example.org/docs/ajut-natgeo.pdf',
+		signedOn: '2025-04-12'
+	},
+	{
+		id: 34,
+		category: 'contract',
+		title: 'Contracte de serveis amb la Universitat de Girona per a MPAth',
+		url: 'https://example.org/docs/contracte-udg.pdf',
+		signedOn: '2026-01-20'
 	}
 ];

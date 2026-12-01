@@ -108,6 +108,20 @@ export type {
 } from './components/ui/figure/paths.js';
 export type { TeamMemberData } from './content/types.js';
 
+// The marker vocabulary a row stores (a page item's `marker`, an area's):
+// which mosaic tile, in which hue. The DRAWING stays on `./primitives`
+// (`ShapeMarker`); what comes through is the tuple a host's zod enum and
+// CHECK constraint bind to, and the guard over an unknown value. A
+// zero-import leaf, like the figure vocabulary above.
+export {
+	MARKER_SHAPES,
+	MARKER_TONES,
+	SHAPE_MARKERS,
+	isShapeMarker,
+	shapeMarkerParts
+} from './components/ui/tile-shapes.js';
+export type { MarkerShape, MarkerTone, ShapeMarkerName } from './components/ui/tile-shapes.js';
+
 // The weeklies URL contract, both halves: the values a param stands for when
 // absent, the names it travels as, and the parse that reads one back. The read
 // half had three spellings across two repositories and this package's own test,
@@ -120,12 +134,20 @@ export {
 	weekliesHref
 } from './utils/weekly-list-contract.js';
 export { MEDIA_PREFIX, foldMediaUrl, resolveMediaReference } from './utils/media-reference.js';
+export { MILESTONE_LIST_PARAMS, TRANSPARENCY_PATH } from './utils/milestone-list-contract.js';
+// The /timeline page's URL contract and the two vocabularies its rows store
+// (the kind, how much of the date is known) — what a host's query schema, zod
+// enums and CHECK constraints derive from.
 export {
-	MILESTONE_LIST_PARAMS,
-	TRANSPARENCY_PATH,
-	transparencyHref
+	TIMELINE_DEFAULT_FORMAT,
+	TIMELINE_FORMATS,
+	TIMELINE_PARAMS,
+	TIMELINE_PATH,
+	timelineHref
 } from './utils/milestone-list-contract.js';
-export type { MilestoneListFilters } from './utils/milestone-list-contract.js';
+export type { TimelineFilters, TimelineFormat } from './utils/milestone-list-contract.js';
+export { DATE_PRECISIONS, MILESTONE_KINDS } from './content/types.js';
+export type { DatePrecision, MilestoneKind, MilestoneProjectLink } from './content/types.js';
 export type {
 	WeeklyListFilters,
 	WeeklyListPage,
@@ -135,8 +157,43 @@ export type {
 // The page-copy vocabulary: which blocks each static page reads. A host's
 // `+page.server.ts` builds `PageCopy<P>` from it and a CMS's producer binds
 // its own per-page format table to it, both on the server.
-export { GET_INVOLVED_REASON_KEYS, PAGE_COPY_KEYS } from './content/pages.js';
+export { PAGE_COPY_KEYS } from './content/pages.js';
 export type { CopyEditFor, CopyKey, PageCopy, PageId } from './content/pages.js';
+// The two other page formats, declared the same way: which picture slots and
+// which item lists each page has. A host's repository answers them and a CMS
+// binds its editors to them.
+export { PAGE_ITEM_SECTIONS, PAGE_MEDIA_KEYS } from './content/pages.js';
+export type { ItemPageId, ItemSection, MediaKey, MediaPageId, PageMedia } from './content/pages.js';
+export type { PageItemData, PictureData } from './content/types.js';
+// /transparency's public documents: the category vocabulary a host's CHECK
+// and a CMS's select derive from, and the shape a repository answers.
+export { DOCUMENT_CATEGORIES } from './content/types.js';
+export type { DocumentCategory, DocumentData } from './content/types.js';
+// What /what-we-do shows of the projects: the counts, the «See all»
+// destinations and the grouping a host's load applies to its one query.
+export { PROJECT_SEE_ALL_HREF, WHAT_WE_DO_SHOWN, projectGroups } from './content/projects.js';
+export type { ProjectGroups } from './content/projects.js';
+// A project's story — its «behind the scenes» page — as blocks: the vocabulary
+// a host's schema and the store's check derive from, and the one reading of it.
+export {
+	BODY_FALLBACK,
+	STORY_BLOCK_TYPES,
+	STORY_FIGURE_LAYOUTS,
+	STORY_FIGURE_PICTURES,
+	hasStory,
+	isEmptyStoryBlock,
+	renderStory
+} from './content/story.js';
+export type {
+	StoryBlock,
+	StoryBlockType,
+	StoryFigureBlock,
+	StoryFigureLayout,
+	StoryImage,
+	StorySection,
+	StoryTextBlock
+} from './content/story.js';
+export type { ProjectArticleEdit, StoryBlockEdit } from './content/types.js';
 export type {
 	ArticleEdit,
 	ProjectArticleData,

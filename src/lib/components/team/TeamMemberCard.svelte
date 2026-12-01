@@ -14,6 +14,14 @@
 	export interface TeamMemberEditMap {
 		role?: EditDescriptor;
 		bio?: EditDescriptor;
+		/** The speech bubble's text — `TeamPortrait` draws it; the card has no place for one. */
+		quote?: EditDescriptor;
+		/**
+		 * The tile a portrait stands on: a `select` row whose options are
+		 * filled from `SHAPE_MARKERS` unless the host names its own. Read by
+		 * `TeamPortrait` only.
+		 */
+		tile?: PropertyDescriptor;
 		name?: PropertyDescriptor;
 		photo?: PropertyDescriptor;
 		/**

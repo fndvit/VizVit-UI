@@ -27,12 +27,12 @@ beforeEach(() => {
 });
 
 describe('NewsletterSignup', () => {
-	it('is a card over the mosaic: heading and blurb, the way in, the privacy line', async () => {
+	it('sits between two strips of tiles: heading and blurb, the way in, the privacy line', async () => {
 		const { container } = renderBand(null);
 
-		expect(container.querySelector('.newsletter .mosaic svg')).not.toBeNull();
-		expect(container.querySelector('.card h2')?.id).toBe('newsletter-title');
-		expect(container.querySelector('.card .privacy')?.textContent).toBe(
+		expect(container.querySelectorAll('.newsletter .mosaic svg')).toHaveLength(2);
+		expect(container.querySelector('.copy h2')?.id).toBe('newsletter-title');
+		expect(container.querySelector('.entry .privacy')?.textContent).toBe(
 			'Tranquil·litat: respectem la teva privacitat.'
 		);
 	});

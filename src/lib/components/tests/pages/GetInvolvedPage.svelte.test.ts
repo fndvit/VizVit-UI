@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { JobOpeningData } from '../../../content/types.js';
-import { GET_INVOLVED_REASON_KEYS } from '../../../content/pages.js';
-import { sampleJobs, samplePageCopy, sampleReasons } from '../../../fixtures.js';
-import { createRemoteFormMock } from '../../../testing/remote-form.js';
-import type { ContactFormInstance } from '../../contact/ContactForm.svelte';
+import type { PageItemData } from '../../../content/types.js';
+import {
+	sampleActionItems,
+	sampleAreas,
+	samplePageCopy,
+	sampleServiceItems
+} from '../../../fixtures.js';
 import GetInvolvedPage from '../../pages/GetInvolvedPage.svelte';
 import {
 	AFFORDANCES,
@@ -18,26 +20,55 @@ import {
 } from './helpers.js';
 
 const content = samplePageCopy('get-involved');
-const jobs = sampleJobs.map((job, index) => ({ ...job, id: index + 1 }));
-const form = createRemoteFormMock<ContactFormInstance>();
-const props = { content, jobs, form };
+const items = { services: sampleServiceItems, actions: sampleActionItems };
+const media = { gallery: sampleAreas[0].images.slice(0, 2) };
+const props = { content, items, media };
 
 describe('GetInvolvedPage, read-only', () => {
-	it('titles itself from the nav key and renders the reasons in declared order, as bare list items', async () => {
+	it('titles the document from the nav key and heads the page with the services', async () => {
 		const { container } = mountPage(GetInvolvedPage, { props });
 		const page = host(container);
 
 		await expect.poll(() => document.title).toBe("Implica-t'hi — ViT");
-		expect(textOf(page, 'h1')).toEqual(["Implica-t'hi"]);
-		expect(textOf(page, 'h2')).toEqual([
-			content.contact_heading,
-			content.funding_heading,
-			content.careers_heading
-		]);
-		expect(textOf(page, '.reasons > li')).toEqual(sampleReasons);
-		expect(page.querySelectorAll('.reasons li > *')).toHaveLength(0);
-		expect(page.querySelector('form.form-stack')).not.toBeNull();
-		expect(page.querySelectorAll('section:last-of-type li')).toHaveLength(jobs.length);
+		expect(textOf(page, 'h1')).toEqual([content.services_heading]);
+		expect(textOf(page, 'h2')).toEqual([content.support_heading]);
+	});
+
+	it('lists the services, the gallery and the actions from their own props — and no contact form', () => {
+		const { container } = mountPage(GetInvolvedPage, { props });
+		const page = host(container);
+
+		expect(page.querySelectorAll('.services li')).toHaveLength(sampleServiceItems.length);
+		expect(page.querySelectorAll('.gallery img')).toHaveLength(media.gallery.length);
+		expect([...page.querySelectorAll('.support a')].map((a) => a.getAttribute('href'))).toEqual(
+			sampleActionItems.map((item) => item.href)
+		);
+		expect(page.querySelector('form')).toBeNull();
+		expect(page.querySelector('[data-preset="get-involved"]')).not.toBeNull();
+	});
+
+	it('sets two photos as the pair the design draws, and any other number as a collage', () => {
+		const pair = host(mountPage(GetInvolvedPage, { props }).container);
+		expect(pair.querySelectorAll('.gallery.pair .photo img')).toHaveLength(2);
+
+		const three = host(
+			mountPage(GetInvolvedPage, {
+				props: { ...props, media: { gallery: sampleAreas[0].images.slice(0, 3) } }
+			}).container
+		);
+		expect(three.querySelector('.gallery.pair')).toBeNull();
+		expect(three.querySelectorAll('.gallery img')).toHaveLength(3);
+	});
+
+	it('has no careers band, and drops the gallery without a picture', () => {
+		const { container } = mountPage(GetInvolvedPage, {
+			props: { ...props, media: { gallery: [] } }
+		});
+		const page = host(container);
+
+		expect(page.querySelector('.careers')).toBeNull();
+		expect(page.querySelector('.gallery')).toBeNull();
+		expect(textOf(page, 'h2')).toEqual([content.support_heading]);
 	});
 
 	it('renders zero editing affordances, and byte-identically whether or not descriptors are passed', () => {
@@ -45,7 +76,11 @@ describe('GetInvolvedPage, read-only', () => {
 		const described = mountPage(GetInvolvedPage, {
 			props: {
 				...props,
-				edit: { copy: copyEditFor('get-involved'), jobs: { entity: 'job_openings' } }
+				edit: {
+					copy: copyEditFor('get-involved'),
+					services: { entity: 'page_items', scope: 'get-involved/services' },
+					actions: { entity: 'page_items', scope: 'get-involved/actions' }
+				}
 			},
 			config: { messageEdit }
 		});
@@ -56,24 +91,29 @@ describe('GetInvolvedPage, read-only', () => {
 });
 
 describe('GetInvolvedPage, editing', () => {
-	it('opens every reason as its own block, asks jobFor per opening and offers the add slot', () => {
-		const jobFor = rowSpy<JobOpeningData>();
+	it('opens the copy, asks itemFor per row of both lists, and offers two add slots', () => {
+		const itemFor = rowSpy<PageItemData>();
 		const { container } = mountPage(GetInvolvedPage, {
 			props: {
 				...props,
-				edit: { copy: copyEditFor('get-involved'), jobFor, jobs: { entity: 'job_openings' } }
+				edit: {
+					copy: copyEditFor('get-involved'),
+					itemFor,
+					services: { entity: 'page_items', scope: 'get-involved/services' },
+					actions: { entity: 'page_items', scope: 'get-involved/actions' }
+				}
 			},
 			adapter: fullAdapter(),
 			config: { messageEdit }
 		});
 		const page = host(container);
 
-		expect(labelOf(page, 'h1')).toBe('Text nav_getInvolved');
-		expect(
-			[...page.querySelectorAll('.reasons > li')].map((li) => li.getAttribute('aria-label'))
-		).toEqual(GET_INVOLVED_REASON_KEYS.map((key) => `Bloc ${key}`));
-		expect(labelOf(page, '#funding-heading')).toBe('Bloc funding_heading');
-		expect(jobFor.mock.calls.map(([j]) => j)).toEqual(jobs);
-		expect(page.querySelectorAll('button.add')).toHaveLength(1);
+		expect(labelOf(page, 'h1')).toBe('Bloc services_heading');
+		expect(labelOf(page, '#support-heading')).toBe('Bloc support_heading');
+		expect(itemFor.mock.calls.map(([item]) => item)).toEqual([
+			...sampleServiceItems,
+			...sampleActionItems
+		]);
+		expect(page.querySelectorAll('button.add')).toHaveLength(2);
 	});
 });
