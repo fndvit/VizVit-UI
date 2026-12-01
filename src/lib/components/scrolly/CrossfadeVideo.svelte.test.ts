@@ -1,7 +1,12 @@
 /**
  * What CrossfadeVideo owns on behalf of every scrolly video: the pair of
- * breakpoint elements with their three encodes each, the managed playback
- * (`active`), and the replay affordance that appears once a clip has ended.
+ * breakpoint elements, of which only the displayed one carries its encodes,
+ * the managed playback (`active`), and the replay affordance that appears once
+ * a clip has ended.
+ *
+ * The package ships no utility CSS, so by default neither breakpoint class
+ * hides anything here and both elements count as displayed; the tests that are
+ * about the breakpoint inject the one rule they need.
  *
  * Runs in a real browser (the `client` project), but `play`/`pause` are still
  * stubbed: the assertions are about which calls the component makes, not about
@@ -32,26 +37,59 @@ function videos(container: HTMLElement): HTMLVideoElement[] {
 	return [...container.querySelectorAll('video')];
 }
 
+/** The `src` of each `<source>` under a video, in order. */
+function sourcesOf(video: HTMLVideoElement): (string | null)[] {
+	return [...video.querySelectorAll('source')].map((s) => s.getAttribute('src'));
+}
+
+/**
+ * Which element is displayed is decided on mount and rebuilds the elements;
+ * this lets that settle.
+ */
+const settle = () => new Promise((r) => setTimeout(r, 0));
+
+/**
+ * Renders with a stylesheet that hides one of the two elements, the way a
+ * host's breakpoint classes do.
+ *
+ * @param hidden - Which element the injected rule hides.
+ * @param props - Extra component props.
+ * @returns The render container and the undo for the injected rule.
+ */
+async function renderWithHidden(hidden: 'desktop' | 'mobile', props: Record<string, unknown> = {}) {
+	const style = document.createElement('style');
+	style.textContent = '.test-hidden { display: none; }';
+	document.head.append(style);
+	const { container } = render(CrossfadeVideo, {
+		props: {
+			srcBase: '/clips/tillage',
+			desktopClass: hidden === 'desktop' ? 'test-hidden' : 'test-shown',
+			mobileClass: hidden === 'mobile' ? 'test-hidden' : 'test-shown',
+			...props
+		}
+	});
+	await settle();
+	return { container, cleanup: () => style.remove() };
+}
+
 describe('CrossfadeVideo sources', () => {
-	it('renders a desktop and a mobile element, three sources each, from srcBase', () => {
+	it('renders a desktop and a mobile element, webm then safe mp4, from srcBase', async () => {
 		const { container } = render(CrossfadeVideo, { props: { srcBase: '/clips/tillage' } });
+		await settle();
 		const [desktop, mobile] = videos(container);
 
 		expect(videos(container)).toHaveLength(2);
-		expect([...desktop.querySelectorAll('source')].map((s) => s.getAttribute('src'))).toEqual([
+		expect(sourcesOf(desktop)).toEqual([
 			'/clips/tillage/desktop.webm',
-			'/clips/tillage/desktop-safe.mp4',
-			'/clips/tillage/desktop.mp4'
+			'/clips/tillage/desktop-safe.mp4'
 		]);
-		expect([...mobile.querySelectorAll('source')].map((s) => s.getAttribute('src'))).toEqual([
+		expect(sourcesOf(mobile)).toEqual([
 			'/clips/tillage/mobile.webm',
-			'/clips/tillage/mobile-safe.mp4',
-			'/clips/tillage/mobile.mp4'
+			'/clips/tillage/mobile-safe.mp4'
 		]);
-		// webm first, then the two mp4 fallbacks
+		// webm first, then the mp4 fallback
 		expect([...desktop.querySelectorAll('source')].map((s) => s.getAttribute('type'))).toEqual([
 			'video/webm',
-			'video/mp4',
 			'video/mp4'
 		]);
 	});
@@ -67,18 +105,82 @@ describe('CrossfadeVideo sources', () => {
 		expect(mobile.className).toContain('block lg:hidden');
 	});
 
-	it('takes explicit per-breakpoint sources over srcBase', () => {
+	it('takes explicit per-breakpoint sources over srcBase, main mp4 last when given', async () => {
 		const track = { webm: '/a.webm', mp4Safe: '/a-safe.mp4', mp4: '/a.mp4' };
 		const { container } = render(CrossfadeVideo, {
 			props: { srcBase: '/ignored', sources: { desktop: track, mobile: track } }
 		});
+		await settle();
 
 		for (const video of videos(container)) {
-			expect([...video.querySelectorAll('source')].map((s) => s.getAttribute('src'))).toEqual([
-				'/a.webm',
-				'/a-safe.mp4',
-				'/a.mp4'
+			expect(sourcesOf(video)).toEqual(['/a.webm', '/a-safe.mp4', '/a.mp4']);
+		}
+	});
+});
+
+describe('CrossfadeVideo breakpoint', () => {
+	it('sources only the element the host CSS displays', async () => {
+		const { container, cleanup } = await renderWithHidden('desktop');
+		try {
+			const [desktop, mobile] = videos(container);
+			expect(videos(container)).toHaveLength(2);
+			expect(sourcesOf(desktop)).toEqual([]);
+			expect(sourcesOf(mobile)).toEqual([
+				'/clips/tillage/mobile.webm',
+				'/clips/tillage/mobile-safe.mp4'
 			]);
+		} finally {
+			cleanup();
+		}
+	});
+
+	it('plays only the displayed element', async () => {
+		const { container, cleanup } = await renderWithHidden('mobile', { active: true });
+		try {
+			expect(play).toHaveBeenCalledTimes(1);
+			expect(play.mock.contexts[0]).toBe(videos(container)[0]);
+		} finally {
+			cleanup();
+		}
+	});
+
+	it('gives the poster to the displayed element only', async () => {
+		const { container, cleanup } = await renderWithHidden('mobile', { poster: '/poster.webp' });
+		try {
+			const [desktop, mobile] = videos(container);
+			expect(desktop.getAttribute('poster')).toBe('/poster.webp');
+			expect(mobile.hasAttribute('poster')).toBe(false);
+		} finally {
+			cleanup();
+		}
+	});
+
+	it('moves the sources when a resize crosses the breakpoint', async () => {
+		// One rule stands in for the host's media query; rewriting it is the
+		// viewport crossing the breakpoint.
+		const style = document.createElement('style');
+		style.textContent = '.bp-desktop { display: none; }';
+		document.head.append(style);
+		try {
+			const { container } = render(CrossfadeVideo, {
+				props: { srcBase: '/clips/tillage', desktopClass: 'bp-desktop', mobileClass: 'bp-mobile' }
+			});
+			await settle();
+			expect(sourcesOf(videos(container)[0])).toEqual([]);
+			expect(sourcesOf(videos(container)[1])).toHaveLength(2);
+
+			style.textContent = '.bp-mobile { display: none; }';
+			window.dispatchEvent(new Event('resize'));
+			await settle();
+
+			const [desktop, mobile] = videos(container);
+			expect(sourcesOf(desktop)).toEqual([
+				'/clips/tillage/desktop.webm',
+				'/clips/tillage/desktop-safe.mp4'
+			]);
+			expect(sourcesOf(mobile)).toEqual([]);
+		} finally {
+			style.remove();
 		}
 	});
 });
@@ -101,19 +203,12 @@ describe('CrossfadeVideo on Apple WebKit', () => {
 		const restore = reportAs(SAFARI_MAC);
 		try {
 			const { container } = render(CrossfadeVideo, { props: { srcBase: '/clips/tillage' } });
-			// The decision is taken on mount and rebuilds the elements; let it settle.
-			await new Promise((r) => setTimeout(r, 0));
+			await settle();
 
 			const [desktop, mobile] = videos(container);
 			expect(videos(container)).toHaveLength(2);
-			expect([...desktop.querySelectorAll('source')].map((s) => s.getAttribute('src'))).toEqual([
-				'/clips/tillage/desktop-safe.mp4',
-				'/clips/tillage/desktop.mp4'
-			]);
-			expect([...mobile.querySelectorAll('source')].map((s) => s.getAttribute('src'))).toEqual([
-				'/clips/tillage/mobile-safe.mp4',
-				'/clips/tillage/mobile.mp4'
-			]);
+			expect(sourcesOf(desktop)).toEqual(['/clips/tillage/desktop-safe.mp4']);
+			expect(sourcesOf(mobile)).toEqual(['/clips/tillage/mobile-safe.mp4']);
 			expect(container.querySelector('source[type="video/webm"]')).toBeNull();
 		} finally {
 			restore();
@@ -122,7 +217,7 @@ describe('CrossfadeVideo on Apple WebKit', () => {
 
 	it('keeps the webm first everywhere else (the test browser is Chromium)', async () => {
 		const { container } = render(CrossfadeVideo, { props: { srcBase: '/clips/tillage' } });
-		await new Promise((r) => setTimeout(r, 0));
+		await settle();
 
 		for (const video of videos(container)) {
 			expect(video.querySelector('source')?.getAttribute('type')).toBe('video/webm');
@@ -131,24 +226,27 @@ describe('CrossfadeVideo on Apple WebKit', () => {
 });
 
 describe('CrossfadeVideo playback', () => {
-	it('plays both elements when it is the active one', () => {
+	it('plays every displayed element when it is the active one', async () => {
 		render(CrossfadeVideo, { props: { srcBase: '/clips/tillage', active: true } });
+		await settle();
 		expect(play).toHaveBeenCalledTimes(2);
 	});
 
-	it('does not autoplay when it is not the active one', () => {
+	it('does not autoplay when it is not the active one', async () => {
 		const { container } = render(CrossfadeVideo, {
 			props: { srcBase: '/clips/tillage', active: false }
 		});
+		await settle();
 		expect(play).not.toHaveBeenCalled();
 		expect(pause).toHaveBeenCalledTimes(2);
 		for (const video of videos(container)) expect(video.hasAttribute('autoplay')).toBe(false);
 	});
 
-	it('leaves playback to the browser in autoplay mode', () => {
+	it('leaves playback to the browser in autoplay mode', async () => {
 		const { container } = render(CrossfadeVideo, {
 			props: { srcBase: '/clips/tillage', autoplay: true, loop: true, active: false }
 		});
+		await settle();
 		expect(play).not.toHaveBeenCalled();
 		expect(pause).not.toHaveBeenCalled();
 		for (const video of videos(container)) {
@@ -164,6 +262,7 @@ describe('CrossfadeVideo replay affordance', () => {
 		const { container } = render(CrossfadeVideo, {
 			props: { srcBase: '/clips/tillage', active: true, onended }
 		});
+		await settle();
 		expect(container.querySelector('button')).toBeNull();
 
 		await fireEvent(videos(container)[0], new Event('ended'));
@@ -184,6 +283,7 @@ describe('CrossfadeVideo replay affordance', () => {
 		const { container } = render(CrossfadeVideo, {
 			props: { srcBase: '/clips/tillage', active: true, onended }
 		});
+		await settle();
 
 		await fireEvent(videos(container)[0], new Event('ended'));
 		await fireEvent(videos(container)[1], new Event('ended'));
@@ -195,6 +295,7 @@ describe('CrossfadeVideo replay affordance', () => {
 		const { container } = render(CrossfadeVideo, {
 			props: { srcBase: '/clips/tillage', active: true, replayable: false }
 		});
+		await settle();
 
 		await fireEvent(videos(container)[0], new Event('ended'));
 

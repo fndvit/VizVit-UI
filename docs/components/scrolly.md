@@ -75,9 +75,18 @@ measured height where a collapsing mobile URL bar makes `vh` jump.
 ## CrossfadeVideo
 
 One responsive video: a desktop element and a mobile element, each with the
-same three `<source>`s (webm → "safe" mp4 → mp4), plus the play / ended /
-replay state. Both elements always exist so the browser picks the right encode
-without a JS media query; only one is displayed, by the breakpoint classes.
+same `<source>`s (webm → "safe" mp4, and a main mp4 when one is given), plus
+the play / ended / replay state. Both elements always exist and only one is
+displayed, by the breakpoint classes.
+
+Only the displayed element is given its `<source>`s, its poster and its
+`play()` calls. A `<video>` hidden with `display: none` still downloads, so
+sourcing both made every device fetch both encodes. Which element is displayed
+is read from its computed style once the component is on the page, and again on
+`resize` — the breakpoint stays in your CSS and the component never learns the
+media query. The server therefore renders both elements with no `<source>`;
+nothing downloads until the client has decided. Without a stylesheet that hides
+either class, both elements are displayed and both are sourced.
 
 Playback comes in two flavours. **Managed** (the default) plays from the first
 frame whenever `active` turns true and pauses when it turns false — that is the
@@ -85,22 +94,22 @@ prop to drive from a `ScrollySteps` step. **Native** (`autoplay`) hands
 playback to the browser, and `active` then only matters for whatever the caller
 crossfades with.
 
-| Prop            | Type                    | Notes                                                                                                                             |
-| --------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `srcBase?`      | `string`                | folder the standard names expand from: `<srcBase>/desktop.webm`, `/desktop-safe.mp4`, `/desktop.mp4`, and the matching `mobile.*` |
-| `sources?`      | `CrossfadeVideoSources` | explicit per-breakpoint sources, for folders that don't follow that naming; overrides `srcBase`                                   |
-| `active?`       | `boolean`               | whether this is the video on screen; drives managed playback. Default `true`                                                      |
-| `autoplay?`     | `boolean`               | native playback instead of managed. Default `false`                                                                               |
-| `loop?`         | `boolean`               | loop both elements                                                                                                                |
-| `poster?`       | `string`                | poster frame for both                                                                                                             |
-| `class?`        | `string`                | classes shared by both `<video>` elements                                                                                         |
-| `desktopClass?` | `string`                | extra classes carrying the desktop breakpoint; default `'hidden lg:block'`                                                        |
-| `mobileClass?`  | `string`                | extra classes carrying the mobile breakpoint; default `'block lg:hidden'`                                                         |
-| `replayable?`   | `boolean`               | whether reaching the end offers a replay. Default `true`                                                                          |
-| `replayClass?`  | `string`                | extra classes on the replay button, already `absolute inset-0` over the caller's positioned wrapper                               |
-| `replayLabel?`  | `string`                | replay `aria-label`; default `'Replay video'`                                                                                     |
-| `overlay?`      | `Snippet`               | replay button content; defaults to the built-in reload badge                                                                      |
-| `onended?`      | `() => void`            | called once when the video reaches its end                                                                                        |
+| Prop            | Type                    | Notes                                                                                                             |
+| --------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `srcBase?`      | `string`                | folder the standard names expand from: `<srcBase>/desktop.webm`, `/desktop-safe.mp4`, and the matching `mobile.*` |
+| `sources?`      | `CrossfadeVideoSources` | explicit per-breakpoint sources, for folders that don't follow that naming; overrides `srcBase`                   |
+| `active?`       | `boolean`               | whether this is the video on screen; drives managed playback. Default `true`                                      |
+| `autoplay?`     | `boolean`               | native playback instead of managed. Default `false`                                                               |
+| `loop?`         | `boolean`               | loop both elements                                                                                                |
+| `poster?`       | `string`                | poster frame for both                                                                                             |
+| `class?`        | `string`                | classes shared by both `<video>` elements                                                                         |
+| `desktopClass?` | `string`                | extra classes carrying the desktop breakpoint; default `'hidden lg:block'`                                        |
+| `mobileClass?`  | `string`                | extra classes carrying the mobile breakpoint; default `'block lg:hidden'`                                         |
+| `replayable?`   | `boolean`               | whether reaching the end offers a replay. Default `true`                                                          |
+| `replayClass?`  | `string`                | extra classes on the replay button, already `absolute inset-0` over the caller's positioned wrapper               |
+| `replayLabel?`  | `string`                | replay `aria-label`; default `'Replay video'`                                                                     |
+| `overlay?`      | `Snippet`               | replay button content; defaults to the built-in reload badge                                                      |
+| `onended?`      | `() => void`            | called once when the video reaches its end                                                                        |
 
 `bind:this` exposes `CrossfadeVideoHandle` — a `replay()` a host can call when
 a section scrolls back into view. The default replay badge draws its own icon
@@ -117,10 +126,9 @@ ignore its alpha channel — Safari 18 on a Mac paints the transparent area
 opaque white, older WebKit never plays the clip — and a `<video>` never falls
 back once it has chosen. There is no feature
 test for transparent VP9: the engine comes from the user agent
-(`isAppleWebKit`), read once the component is on the page. The server still
-renders all three sources, and a WebKit client rebuilds the elements without
-the webm right after mount — one extra element setup, on that engine only.
-Other browsers are untouched.
+(`isAppleWebKit`), read once the component is on the page — the same moment
+the displayed element is decided, so the sourced elements are built once.
+Other browsers keep the webm first.
 
 ## ScrollyStepIndicator
 
